@@ -18,7 +18,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useEffect, useRef, useState } from 'react'
 
-import { callApi } from '@/apiConnection'
+import { callApi, type ApiMethods } from '@/apiConnection'
 import { updaterToolTips } from '@/common/InfoToolTips'
 import { ExternalLink } from '@/components/common/ExternalLink'
 import { PageLayout } from '@/components/common/PageLayout'
@@ -86,10 +86,12 @@ export const Updater = () => {
 
   useTitle('Updater')
 
-  const apiCall = async (url: string, method?: string, data?: any[]) => {
+  const apiCall = async (url: string, method?: ApiMethods, data?: any[]) => {
     try {
-      const response = await callApi(url, method, data)
-      setMessages(oldMessages => [...oldMessages, { time: new Date(), message: response.data, color: 'green' }])
+      const response = await callApi(url, method, JSON.stringify(data))
+      if (!response.ok) throw new Error(response.statusText)
+      const message = await response.json()
+      setMessages(oldMessages => [...oldMessages, { time: new Date(), message, color: 'green' }])
     } catch {
       setMessages(oldMessages => [...oldMessages, { time: new Date(), message: 'Updater API error', color: 'red' }])
     }
@@ -117,7 +119,7 @@ export const Updater = () => {
 
   useEffect(() => {
     const updateJobs = async () => {
-      const { data } = await callApi('/updater/jobs', 'get')
+      const data = await (await callApi('/updater/jobs', 'get')).json()
       const jsonData = JSON.stringify(data)
       if (jsonData !== jsonDataRef.current) {
         jsonDataRef.current = jsonData
