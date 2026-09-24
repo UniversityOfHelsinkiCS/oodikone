@@ -10,4 +10,4 @@ WORKDIR /opt/app-root/src
 COPY . .
 RUN npm ci
 
-CMD ["node_modules/.bin/nodemon", "--exec", "node src/index.js", "--watch", "src", "--watch", "--ext", "ts, js, json", "--legacy-watch"]
+CMD ["node_modules/.bin/nodemon", "--exec", "node --import tsx src/index.ts", "--watch", "src", "--ext", "ts, js, json", "--legacy-watch"]

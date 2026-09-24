@@ -1,3 +1,16 @@
+FROM node:24-alpine AS build
+
+WORKDIR /opt/app-root/src
+
+ENV TZ="Europe/Helsinki"
+
+COPY ./.npmrc .
+COPY ./package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+
 FROM node:24-alpine
 
 WORKDIR /opt/app-root/src
@@ -12,9 +25,9 @@ ENV SENTRY_ENVIRONMENT=$SENTRY_ENVIRONMENT
 ARG SENTRY_RELEASE
 ENV SENTRY_RELEASE=$SENTRY_RELEASE
 
-COPY ./.npmrc .
-COPY ./package*.json ./
+COPY --from=build /opt/app-root/src/.npmrc .
+COPY --from=build /opt/app-root/src/package*.json ./
+COPY --from=build /opt/app-root/src/dist ./dist
 RUN npm ci --omit=dev
-COPY . .
 
-CMD ["node", "src/index.js"]
+CMD ["node", "dist/src/index.js"]
