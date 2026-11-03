@@ -1,0 +1,39 @@
+\documentclass{report}
+
+\usepackage[a4paper, left=1cm, right=1cm, bottom=2cm, top=1cm]{geometry}
+
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\usepackage{import}
+
+\setcounter{secnumdepth}{0}
+
+
+\begin{document}
+
+\noindent
+\begin{minipage}[b]{\textwidth}
+	\parbox{.5\textwidth}{
+		Matemaattisten tieteiden kandiohjelma\\
+		Helsingin yliopisto\\
+		Matemaattis-luonnontieteellinen tiedekunta\\
+		\today\\
+	}
+\hfill\includegraphics[width=70pt]{toska.pdf}
+\hrule
+\end{minipage}
+
+% No new page for ToC.
+\begingroup
+\let\clearpage\relax
+\tableofcontents % Rename to Degree programmes...
+\endgroup
+
+\import{.}{programme-template}
+\import{.}{programme-template}
+\import{.}{programme-template}
+\import{.}{programme-template}
+
+
+\end{document}
