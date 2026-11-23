@@ -23,6 +23,7 @@ import feedback from './routes/feedback'
 import health from './routes/health'
 import languageCenterData from './routes/languageCenterData'
 import login from './routes/login'
+import newsletter from './routes/newsletter'
 import population from './routes/population'
 import programmeModules from './routes/programmeModules'
 import providers from './routes/providers'
@@ -73,6 +74,7 @@ const routes = (app: Express, url: string) => {
   app.use(`${url}/close-to-graduation`, closeToGraduation)
   app.use(`${url}/study-programme-pins`, studyProgrammePins)
   app.use(`${url}/curriculum-periods`, curriculumPeriods)
+  app.use(`${url}/newsletter`, newsletter)
   app.use(`${url}/health`, health)
   app.get('', (_, res) => {
     res.status(404).json({ error: 'unknown endpoint' })
