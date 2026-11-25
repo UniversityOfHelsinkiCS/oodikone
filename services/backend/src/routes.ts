@@ -74,7 +74,7 @@ const routes = (app: Express, url: string) => {
   app.use(`${url}/close-to-graduation`, closeToGraduation)
   app.use(`${url}/study-programme-pins`, studyProgrammePins)
   app.use(`${url}/curriculum-periods`, curriculumPeriods)
-  app.use(`${url}/newsletter`, newsletter)
+  app.use(`${url}/newsletter`, auth.roles(['admin']), newsletter)
   app.use(`${url}/health`, health)
   app.get('', (_, res) => {
     res.status(404).json({ error: 'unknown endpoint' })

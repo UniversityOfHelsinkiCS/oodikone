@@ -46,7 +46,8 @@
     "nyc-config.cjs",
     ".lintstagedrc.mjs",
     "playwright/**/*.js",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "newsletter/build-from-api.mjs"
   ],
   "rules": {
     "constructor-super": "error",

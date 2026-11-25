@@ -1,0 +1,131 @@
+import * as echarts from 'echarts'
+
+import { ChartGraduationTimes } from '@oodikone/shared/types/graduations'
+import { BasicStats } from '@oodikone/shared/types/studyProgramme'
+
+type ChartOption = echarts.EChartsCoreOption
+type ChartSize = { width: number; height: number }
+
+export const graphColors = ['#7cb5ec', '#90ed7d', '#434348', '#f7a35c', '#FFF000', '#2b908f', '#f45b5b', '#91e8e1']
+const graduationTimeColors = { onTime: '#90a959', yearOver: '#fee191', wayOver: '#fb6962' }
+const labelColor = '#424949'
+
+export const renderChart = (option: ChartOption, { width, height }: ChartSize) => {
+  const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height })
+  try {
+    chart.setOption({ animation: false, ...option })
+    return chart.renderToSVGString()
+  } finally {
+    chart.dispose()
+  }
+}
+
+const findSeries = (stats: BasicStats, name: string) =>
+  stats.graphStats.find(series => series.name === name)?.data ?? []
+
+const pointLabel = (position: 'top' | 'bottom' | 'right') => ({ show: true, position, color: labelColor })
+
+/** Determines the point label position so that it doesn't overlap with the bottom */
+const labelPosition = (isHigher: boolean, value: number, maxValue: number) => {
+  const nearAxisThreshold = 0.1 * maxValue
+  if (isHigher) return 'top'
+  return value < nearAxisThreshold ? 'top' : 'bottom'
+}
+
+/** Colours should be the same as in the frontend LineGraph */
+const overviewSeriesColor = (stats: BasicStats, name: string) => {
+  const index = Math.max(
+    stats.graphStats.findIndex(series => series.name === name),
+    0
+  )
+  return graphColors[index % graphColors.length]
+}
+
+const acceptedGraduatedSeries = (stats: BasicStats) => {
+  const accepted = findSeries(stats, 'Accepted')
+  const graduated = findSeries(stats, 'Graduated')
+  const maxValue = Math.max(...accepted, ...graduated, 0)
+  const lineSeries = (name: string, values: number[], isHigher: (value: number, index: number) => boolean) => {
+    const color = overviewSeriesColor(stats, name)
+    return {
+      name,
+      type: 'line',
+      itemStyle: { color },
+      lineStyle: { color },
+      data: values.map((value, index) => ({
+        value,
+        label: pointLabel(labelPosition(isHigher(value, index), value, maxValue)),
+      })),
+    }
+  }
+  return [
+    lineSeries('Accepted', accepted, (value, index) => value >= (graduated[index] ?? 0)),
+    lineSeries('Graduated', graduated, (value, index) => value > (accepted[index] ?? 0)),
+  ]
+}
+
+export const acceptedGraduatedOption = (stats: BasicStats): ChartOption => ({
+  legend: { bottom: 0 },
+  grid: { top: 30, left: 20, right: 20, bottom: 40, containLabel: true },
+  xAxis: { type: 'category', data: stats.years.map(String) },
+  yAxis: { type: 'value', minInterval: 1, name: 'Students' },
+  labelLayout: { moveOverlap: 'shiftY' },
+  series: acceptedGraduatedSeries(stats),
+})
+
+export const graduationYearLabel = (year: string, averageSemesters: number) =>
+  `${year} (avg ${averageSemesters.toFixed(1)} semesters)`
+
+export const graduationTimesOption = (graduationTimes: ChartGraduationTimes): ChartOption => {
+  const categories = graduationTimes.medians.map(({ name, average }) => graduationYearLabel(name, average))
+  const series = [
+    { name: `On time (≤ ${graduationTimes.goal} semesters)`, key: 'onTime' },
+    { name: 'Max. year overtime', key: 'yearOver' },
+    { name: 'Overtime', key: 'wayOver' },
+  ] as const
+
+  // NOTE: Many magic numbers
+  return {
+    legend: { bottom: 0, itemGap: 24 },
+    grid: { top: 20, left: 20, right: 30, bottom: 40, containLabel: true },
+    xAxis: { type: 'value', minInterval: 1, name: 'Number of students', nameLocation: 'middle', nameGap: 28 },
+    yAxis: { type: 'category', data: categories, inverse: true },
+    series: series.map(({ name, key }) => ({
+      name,
+      type: 'bar',
+      stack: 'total',
+      itemStyle: { color: graduationTimeColors[key] },
+      data: graduationTimes.medians.map(({ statistics }) => statistics[key]),
+      label: { show: true, color: labelColor, formatter: ({ value }: { value: number }) => (value ? `${value}` : '') },
+    })),
+  }
+}
+
+/** Magic numbers to approximate chart height */
+export const graduationTimesChartHeight = (yearCount: number) => Math.max(yearCount, 1) * 45 + 80
+
+export const closeToGraduationCancelledOption = ({
+  closeToGraduation,
+  cancelled,
+  cancelledYear,
+}: {
+  closeToGraduation: number
+  cancelled: number
+  cancelledYear: string
+}): ChartOption => ({
+  // NOTE: More magic numbers
+  grid: { top: 30, left: 20, right: 20, bottom: 20, containLabel: true },
+  xAxis: { type: 'category', data: ['Close to graduation', `Cancelled (${cancelledYear})`] },
+  yAxis: { type: 'value', minInterval: 1, name: 'Students' },
+  series: [
+    {
+      type: 'bar',
+      barWidth: 80,
+      data: [
+        { value: closeToGraduation, itemStyle: { color: graduationTimeColors.onTime } },
+        { value: cancelled, itemStyle: { color: graduationTimeColors.wayOver } },
+      ],
+      label: { show: true, position: 'top', color: labelColor },
+    },
+  ],
+})
