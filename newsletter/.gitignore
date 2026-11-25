@@ -7,8 +7,10 @@
 *.run.*
 *.synctex.gz
 *.toc
-*.pdf
+
 *.png
 *.svg
+*.pdf
+*.tex
 !toskamopo.png
 !toska.pdf

@@ -1,0 +1,103 @@
+import { CloseToGraduationData } from '@oodikone/shared/routes/populations'
+import { DegreeProgrammeType, Name, SpecialGroups, YearType } from '@oodikone/shared/types'
+import { BasicStats, ProgrammeGraduationStats } from '@oodikone/shared/types/studyProgramme'
+import { getDegreeProgrammeType } from '../../util'
+import { getBasicStats, getGraduationStats, setBasicStats, setGraduationStats } from '../analyticsService'
+import { getCloseToGraduationData } from '../populations/closeToGraduation'
+import { getProgrammeName } from '../studyProgramme'
+import { getBasicStatsForStudytrack } from '../studyProgramme/studyProgrammeBasics'
+import { getGraduationStatsForStudyTrack } from '../studyProgramme/studyProgrammeGraduations'
+
+const YEAR_TYPE: YearType = 'ACADEMIC_YEAR'
+const SPECIAL_GROUPS: SpecialGroups = 'SPECIAL_EXCLUDED'
+const settings = { isAcademicYear: true, includeAllSpecials: false }
+
+/** Bachelor's programmes list the master's programmes graduates continued to, master's programmes the bachelor's programmes students came from */
+export type ProgrammesBeforeOrAfterDirection = 'after' | 'before'
+
+export type ProgrammesBeforeOrAfter = {
+  direction: ProgrammesBeforeOrAfterDirection
+  titles: string[]
+  rows: string[][]
+}
+
+export type NewsletterProgrammeData = {
+  code: string
+  name: string
+  basicStats: BasicStats
+  graduationStats: ProgrammeGraduationStats
+  programmesBeforeOrAfter: ProgrammesBeforeOrAfter | null
+  closeToGraduation: number
+  cancelled: { year: string; count: number }
+}
+
+const getCachedBasicStats = async (code: string) => {
+  const cached = await getBasicStats(code, null, YEAR_TYPE, SPECIAL_GROUPS)
+  if (cached) return cached
+  const stats = await getBasicStatsForStudytrack({ studyProgramme: code, combinedProgramme: '', settings })
+  await setBasicStats(stats, YEAR_TYPE, SPECIAL_GROUPS)
+  return stats
+}
+
+const getCachedGraduationStats = async (code: string) => {
+  const cached = await getGraduationStats(code, null, YEAR_TYPE, SPECIAL_GROUPS)
+  if (cached) return cached
+  const stats = await getGraduationStatsForStudyTrack({ studyProgramme: code, settings })
+  await setGraduationStats(stats, YEAR_TYPE, SPECIAL_GROUPS)
+  return stats
+}
+
+const nameToString = (name: string | number | Name) =>
+  typeof name === 'object' ? (name.fi ?? name.en ?? '') : String(name)
+
+const directionByDegreeType: Partial<Record<string, ProgrammesBeforeOrAfterDirection>> = {
+  [DegreeProgrammeType.BACHELOR]: 'after',
+  [DegreeProgrammeType.MASTER]: 'before',
+}
+
+export const buildProgrammesBeforeOrAfter = (
+  stats: Pick<ProgrammeGraduationStats, 'programmesBeforeOrAfterTableStats' | 'programmesBeforeOrAfterTitles'>,
+  degreeProgrammeType: string | null
+): ProgrammesBeforeOrAfter | null => {
+  const direction = degreeProgrammeType ? directionByDegreeType[degreeProgrammeType] : undefined
+  if (!direction || !stats.programmesBeforeOrAfterTableStats) return null
+
+  const titles = stats.programmesBeforeOrAfterTitles.map(String).filter(title => title !== 'Id')
+  const rows = stats.programmesBeforeOrAfterTableStats.map(([code, _id, name, ...counts]) => [
+    nameToString(code),
+    nameToString(name),
+    ...counts.map(nameToString),
+  ])
+  return { direction, titles, rows }
+}
+
+export const countCloseToGraduation = (
+  data: { bachelor: CloseToGraduationData[]; masterAndLicentiate: CloseToGraduationData[] },
+  code: string
+) => [...data.bachelor, ...data.masterAndLicentiate].filter(student => student.programme.code === code).length
+
+export const getLatestCancelled = (stats: BasicStats) => {
+  const cancelled = stats.graphStats.find(series => series.name === 'Cancelled')?.data ?? []
+  const lastIndex = stats.years.length - 1
+  return { year: String(stats.years[lastIndex] ?? ''), count: cancelled[lastIndex] ?? 0 }
+}
+
+export const getNewsletterProgrammeData = async (code: string): Promise<NewsletterProgrammeData> => {
+  const [name, degreeProgrammeType, basicStats, graduationStats, closeToGraduationData] = await Promise.all([
+    getProgrammeName(code),
+    getDegreeProgrammeType(code),
+    getCachedBasicStats(code),
+    getCachedGraduationStats(code),
+    getCloseToGraduationData(),
+  ])
+
+  return {
+    code,
+    name: name?.fi ?? name?.en ?? code,
+    basicStats,
+    graduationStats,
+    programmesBeforeOrAfter: buildProgrammesBeforeOrAfter(graduationStats, degreeProgrammeType),
+    closeToGraduation: countCloseToGraduation(closeToGraduationData, code),
+    cancelled: getLatestCancelled(basicStats),
+  }
+}

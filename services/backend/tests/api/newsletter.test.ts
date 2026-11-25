@@ -2,7 +2,16 @@ import { Express } from 'express'
 import request from 'supertest'
 import { describe, it, beforeAll, assert } from 'vitest'
 
-import { initTests } from '../utils'
+import { initTests, ResponseWithBody } from '../utils'
+
+type NewsletterResBody = { tex: string; files: Record<string, string> }
+
+const adminHeaders = {
+  'shib-session-id': 'test',
+  uid: 'mluukkai',
+  hygroupcn: 'grp-oodikone-users;grp-oodikone-basic-users;grp-toska',
+  hypersonsisuid: 'hy-hlo-1441871',
+}
 
 void describe('Newsletter', () => {
   let app: Express
@@ -10,26 +19,35 @@ void describe('Newsletter', () => {
     app = await initTests()
   })
 
-  it('should return ok response code', async () => {
+  it('should deny access from non-admin users', async () => {
     const res = await request(app)
-      .get('/newsletter')
+      .get('/newsletter?programmes=KH50_005')
       .set('shib-session-id', 'test')
-      .set('uid', 'mluukkai')
+      .set('uid', 'newsletter-basic-user')
       .set('hygroupcn', 'grp-oodikone-basic-users')
 
-    assert.strictEqual(res.status, 200)
+    assert.strictEqual(res.status, 403)
   })
 
-  it('should return correct LaTeX boilerplate', async () => {
-    const res = await request(app)
-      .get('/newsletter')
-      .set('shib-session-id', 'test')
-      .set('uid', 'mluukkai')
-      .set('hygroupcn', 'grp-oodikone-basic-users')
+  it('should require programmes', async () => {
+    const res = await request(app).get('/newsletter').set(adminHeaders)
 
-    assert.include(res.body.content, '\\documentclass')
-    assert.include(res.body.content, '\\begin{document}')
-    assert.include(res.body.content, '\\end{document}')
-    assert.strictEqual(res.status, 200)
+    assert.strictEqual(res.status, 422)
   })
+
+  it('should return LaTeX source and graphs of the programme', async () => {
+    const res = (await request(app)
+      .get('/newsletter?programmes=KH50_005')
+      .set(adminHeaders)) as ResponseWithBody<NewsletterResBody>
+
+    assert.strictEqual(res.status, 200)
+    assert.include(res.body.tex, '\\begin{document}')
+    assert.include(res.body.tex, '\\addcontentsline{toc}{chapter}{')
+    assert.include(res.body.tex, 'KH50\\_005')
+    assert.sameMembers(Object.keys(res.body.files), [
+      'KH50_005-accepted-graduated.svg',
+      'KH50_005-average-graduation.svg',
+      'KH50_005-close-to-graduation.svg',
+    ])
+  }, 60_000)
 })

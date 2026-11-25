@@ -4,7 +4,8 @@
 \usepackage[a4paper, left=1cm, right=1cm, bottom=2cm, top=1cm]{geometry}
 \usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
-\usepackage{import}
+\usepackage{booktabs}
+\usepackage{xltabular}
 
 \setcounter{secnumdepth}{0}
 
@@ -13,10 +14,9 @@
 \noindent
 \begin{minipage}[b]{\textwidth}
 	\parbox{.5\textwidth}{
-		Matemaattisten tieteiden kandiohjelma\
-		Helsingin yliopisto\
-		Matemaattis-luonnontieteellinen tiedekunta\
-		\today\
+		Oodikone\\
+		Helsingin yliopisto\\
+		\today\\
 	}
 \hfill\includegraphics[width=70pt]{toska.pdf}
 \hrule
@@ -25,27 +25,44 @@
 % No new page for ToC.
 \begingroup
 \let\clearpage\relax
-\tableofcontents % Rename to Degree programmes...
+\tableofcontents
 \endgroup
 
 
-\chapter*{Matikan kandi - KH50_001}
+\chapter*{Matikan kandi - KH50\_001}
 \addcontentsline{toc}{chapter}{Matikan kandi}
 
 \section{Accepted vs Graduated}
-\includegraphics[width=\textwidth]{KH50_001-accepted-graduated}
+\includegraphics[width=\textwidth,height=0.3\textheight,keepaspectratio]{KH50_001-accepted-graduated}
 
-\section{Average graduation times by graduation year}
-\includegraphics[width=\textwidth]{KH50_001-average-graduation}
-
-\section{Programmes after graduation}
-\includegraphics[width=\textwidth]{KH50_001-after-graduation}
-
-\section{Previous programme}
-\includegraphics[width=\textwidth]{KH50_001-previous-programme}
+\vfill
 
 \section{Close to graduation and cancelled}
-\includegraphics[width=\textwidth]{KH50_001-close-to-graduation}
+\includegraphics[width=\textwidth,height=0.22\textheight,keepaspectratio]{KH50_001-close-to-graduation}
+
+\vfill
+\clearpage
+
+\section{Average graduation times by graduation year}
+\includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{KH50_001-average-graduation}
+
+\vfill
+
+\section{Programmes graduates have continued to}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\textwidth}{@{}l>{\raggedright\arraybackslash}X*{3}{l}@{}}
+\toprule
+Code & Programme & 2023 & 2024 & 2025 \\
+\midrule
+\endhead
+MH50\_001 & Matematiikan maisteri & 1 & 2 & 3 \\
+\bottomrule
+\end{xltabular}
+}
+
+\vfill
+\clearpage
 
 
 \end{document}
