@@ -36,6 +36,13 @@ export const NavigationBar = () => {
             !fullStudyProgrammeRights.length
           )
             return false
+          if (
+            key === 'customPopulations' &&
+            !checkUserAccess(['admin', 'fullSisuAccess', 'studyGuidanceGroups', 'courseStatistics'], roles) &&
+            !iamGroups.includes('grp-kielikeskus-esihenkilot') &&
+            !fullStudyProgrammeRights.length
+          )
+            return false
 
           if (
             key === 'courseStatistics' &&

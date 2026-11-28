@@ -20,7 +20,15 @@ export const NavigationButton = ({ item }: { item: NavigationItem }) => {
   const { label, items } = item
 
   const showItem = (subItemKey: string) => {
-    if (['class', 'completedCoursesSearch', 'overview'].includes(subItemKey)) {
+    if (['class', 'overview'].includes(subItemKey)) {
+      return true
+    }
+
+    if (
+      (checkUserAccess(['admin', 'fullSisuAccess', 'studyGuidanceGroups', 'courseStatistics'], roles) ||
+        fullStudyProgrammeRights.length > 0) &&
+      subItemKey === 'completedCoursesSearch'
+    ) {
       return true
     }
 
@@ -41,7 +49,8 @@ export const NavigationButton = ({ item }: { item: NavigationItem }) => {
 
     if (
       subItemKey === 'closeToGraduation' &&
-      checkUserAccess(['admin', 'fullSisuAccess', 'studyGuidanceGroups'], roles)
+      (checkUserAccess(['admin', 'fullSisuAccess', 'studyGuidanceGroups'], roles) ||
+        fullStudyProgrammeRights.length > 0)
     ) {
       return true
     }

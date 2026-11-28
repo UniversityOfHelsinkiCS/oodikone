@@ -2,7 +2,7 @@ import { Outlet, useLocation } from 'react-router'
 
 import { AccessDeniedMessage } from '@/components/Routes/AccessDeniedMessage'
 import { useGetAuthorizedUserQuery } from '@/redux/auth'
-import { checkUserAccess, hasFullAccessToTeacherData } from '@/util/access'
+import { checkUserAccess, getFullStudyProgrammeRights, hasFullAccessToTeacherData } from '@/util/access'
 import { Role } from '@oodikone/shared/types'
 
 interface ProtectedRouteProps {
@@ -32,6 +32,12 @@ export const ProtectedRoute = ({ requiredRoles = [], requireUserHasRights = fals
     if (location.pathname.includes('languagecenterview')) {
       return iamGroups.includes('grp-kielikeskus-esihenkilot')
     }
+
+    if (location.pathname.includes('close-to-graduation')) {
+      const fullStudyProgrammeRights = getFullStudyProgrammeRights(programmeRights)
+      return fullStudyProgrammeRights.length > 0 || hasRequiredRoles
+    }
+
     if (location.pathname.includes('teachers')) {
       return hasRequiredRoles || hasFullAccessToTeacherData(roles, iamGroups)
     }
