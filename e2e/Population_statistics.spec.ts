@@ -41,7 +41,7 @@ test.describe('Population statistics tests', () => {
         await expect(
           page.getByTestId('PopulationSearch-info-box-content').getByText('Koulutusohjelmakohtainen populaatioiden')
         ).toBeVisible()
-        await page.getByLabel('close').click()
+        await page.getByLabel('close-infobox').click()
         await expect(page.getByTestId('PopulationSearch-info-box-content')).not.toBeVisible()
       })
 

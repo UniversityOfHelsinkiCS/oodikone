@@ -56,7 +56,7 @@ export const ExpandingInfoBox = ({
       <Dialog data-cy={`${cypress}-info-box-content`} maxWidth="lg" onClose={handleClose} open={open}>
         <DialogTitle></DialogTitle>
         <Button
-          aria-label="close"
+          aria-label="close-infobox"
           startIcon={<CloseIcon />}
           onClick={handleClose}
           sx={theme => ({

@@ -52,13 +52,13 @@ test.describe('University view', () => {
       await expect(page.getByTestId('faculty-progress-info-box-content')).toContainText(
         'Yliopistoon kuuluvien eri tiedekunnissa'
       )
-      await page.getByLabel('close').click()
+      await page.getByLabel('close-infobox').click()
 
       await page.getByTestId('faculty-bachelor-masters-progress-info-box-button').click()
       await expect(page.getByTestId('faculty-bachelor-masters-progress-info-box-content')).toContainText(
         'Aloitusvuosi on kandiohjelman'
       )
-      await page.getByLabel('close').click()
+      await page.getByLabel('close-infobox').click()
     })
   })
 
@@ -89,7 +89,7 @@ test.describe('University view', () => {
       await expect(page.getByTestId('average-graduation-times-info-box-content')).toContainText(
         'Opiskelijoiden keskimääräiset valmistumisajat'
       )
-      await page.getByLabel('close').click()
+      await page.getByLabel('close-infobox').click()
     })
   })
 })

@@ -259,7 +259,7 @@ test.describe('Degree programme overview', () => {
         await expect(
           page.getByTestId('study-track-overview-info-box-content').getByText('Opiskelijat, joiden')
         ).toBeVisible()
-        await page.getByLabel('close').click()
+        await page.getByLabel('close-infobox').click()
       })
 
       test('Progress of students section', async ({ page }) => {
@@ -267,7 +267,7 @@ test.describe('Degree programme overview', () => {
         await expect(
           page.getByTestId('progress-of-students-info-box-content').getByText('Kuvaa koulutusohjelmassa')
         ).toBeVisible()
-        await page.getByLabel('close').click()
+        await page.getByLabel('close-infobox').click()
       })
 
       test('Average graduation times section', async ({ page }) => {
@@ -275,7 +275,7 @@ test.describe('Degree programme overview', () => {
         await expect(
           page.getByTestId('average-graduation-times-info-box-content').getByText('Yksittäinen palkki')
         ).toBeVisible()
-        await page.getByLabel('close').click()
+        await page.getByLabel('close-infobox').click()
       })
     })
 
