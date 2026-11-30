@@ -1,6 +1,7 @@
 export { BannerModel } from './banner'
 export { CustomPopulationSearchModel } from './customPopulationSearch'
 export { ExcludedCourseModel } from './excludedCourse'
+export { NewsletterModel } from './newsletter'
 export { OpenUniPopulationSearchModel } from './openUniPopulationSearch'
 export { ProgressCriteriaModel } from './progressCriteria'
 export { StudyGuidanceGroupTagModel } from './studyGuidanceGroupTag'

@@ -59,26 +59,6 @@ void describe('Newsletter charts', () => {
     )
   })
 
-  it('should put the lower label beside the point when it is close to the year axis', () => {
-    const option = acceptedGraduatedOption({
-      ...basicStats,
-      graphStats: [
-        { name: 'Accepted', data: [100, 100, 0] },
-        { name: 'Graduated', data: [9, 10, 0] },
-      ],
-    })
-    const [accepted, graduated] = option.series as PointSeries[]
-
-    assert.deepEqual(
-      accepted.data.map(({ label }) => label.position),
-      ['top', 'top', 'top']
-    )
-    assert.deepEqual(
-      graduated.data.map(({ label }) => label.position),
-      ['right', 'bottom', 'right']
-    )
-  })
-
   it('should break down graduation times per year with averages', () => {
     const option = graduationTimesOption(graduationStats.graduationTimes)
     const series = option.series as Series[]

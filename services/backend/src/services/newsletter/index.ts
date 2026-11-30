@@ -1,4 +1,6 @@
-import fs from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import path from 'node:path'
 
 import logger from '../../util/logger'
 import {
@@ -9,6 +11,7 @@ import {
   renderChart,
 } from './charts'
 import { ProgrammesBeforeOrAfter, ProgrammesBeforeOrAfterDirection, NewsletterProgrammeData } from './data'
+import { now } from '@/util/clock'
 
 const CHART_WIDTH = 900
 
@@ -35,6 +38,8 @@ const latexTemplate = (programmes: string[]) => `
 \\usepackage[hidelinks]{hyperref}
 \\usepackage{booktabs}
 \\usepackage{xltabular}
+
+\\graphicspath{{../}}
 
 \\setcounter{secnumdepth}{0}
 
@@ -173,10 +178,38 @@ export const generateNewsletterCharts = (programmes: NewsletterProgrammeData[]) 
 
 export const NEWSLETTER_FILE_PATH = __dirname + '/newsletter.tex'
 
+export const generateNewsletterPdf = async (newsletter: { tex: string; files: Record<string, string> }) => {
+  const time = now()
+  const newsletterBuildDir = path.join(__dirname, '/build')
+  const newsletterDir = path.join(newsletterBuildDir, time.toISOString())
+
+  try {
+    await mkdir(newsletterDir)
+    await writeFile(path.join(newsletterDir, 'newsletter.tex'), newsletter.tex)
+
+    await Promise.all(
+      Object.entries(newsletter.files).map(async ([fileName, content]) => {
+        await writeFile(path.join(newsletterDir, fileName), content)
+        execFileSync('../svg-to-png.sh', [path.basename(fileName, '.svg')], { cwd: newsletterDir, stdio: 'inherit' })
+      })
+    )
+    execFileSync('../build.sh', ['newsletter'], { cwd: newsletterDir, stdio: 'inherit' })
+
+    const pdf = await readFile(path.join(newsletterDir, 'newsletter.pdf'))
+
+    return { pdf, time }
+  } catch (error) {
+    if (error instanceof Error) logger.error('Generating newsletter failed:', { message: error.message })
+    return { time: null, pdf: null }
+  } finally {
+    await rm(newsletterDir, { recursive: true, force: true })
+  }
+}
+
 /** Saves the given source to ./src/services/newsletter/newsletter.tex */
 export const generateNewsletterFile = async (source: string) => {
   try {
-    await fs.writeFile(NEWSLETTER_FILE_PATH, source)
+    await writeFile(NEWSLETTER_FILE_PATH, source)
   } catch (error) {
     logger.error('Error writing file newsletter.tex to ' + NEWSLETTER_FILE_PATH, { error })
     throw error
