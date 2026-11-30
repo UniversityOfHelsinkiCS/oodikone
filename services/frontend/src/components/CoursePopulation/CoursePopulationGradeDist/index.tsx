@@ -32,7 +32,7 @@ export const CoursePopulationGradeDist = ({
 
     students.forEach(student => {
       const courses = student.courses.filter(course => courseIds.includes(course.course_id))
-      const highestGrade = getHighestGradeOfCourseBetweenRange(courses, from, to)
+      const highestGrade = getHighestGradeOfCourseBetweenRange(courses, from, to)?.grade
       if (!highestGrade) {
         grades['No grade'] ??= []
         grades['No grade'].push(student.studentNumber)

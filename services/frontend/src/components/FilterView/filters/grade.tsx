@@ -5,8 +5,6 @@ import Typography from '@mui/material/Typography'
 
 import { getHighestGradeOfCourseBetweenRange } from '@/common'
 import { createFilter, FilterTrayProps } from '@/components/FilterView/filters/createFilter'
-import { FormattedStudent } from '@oodikone/shared/types'
-import { dateIsBetween } from '@oodikone/shared/util/datetime'
 
 type Options = { selected: string[] }
 type Args = { courseIds: string[]; from: string; to: string }
@@ -77,19 +75,15 @@ export const gradeFilter = createFilter<Options, Args, Precompute>({
           student =>
             [
               student.studentNumber,
-              student.courses.filter(
-                course =>
-                  args.courseIds.includes(course.course_id) &&
-                  dateIsBetween(new Date(course.date), new Date(args.from), new Date(args.to))
-              ),
-            ] as [string, FormattedStudent['courses']]
+              student.courses.filter(course => args.courseIds.includes(course.course_id)),
+            ] as const
         )
-        .map(([studentNumber, courses]) => [
-          studentNumber,
-          getHighestGradeOfCourseBetweenRange(courses, args.from, args.to),
-        ])
-        .reduce((acc, [studentNumber, grade]) => {
-          const fixedGrade = grade ?? 'No grade'
+        .map(
+          ([studentNumber, courses]) =>
+            [studentNumber, getHighestGradeOfCourseBetweenRange(courses, args.from, args.to)] as const
+        )
+        .reduce((acc, [studentNumber, courseAttainment]) => {
+          const fixedGrade = courseAttainment?.grade ?? 'No grade'
           acc[fixedGrade] ??= []
           acc[fixedGrade].push(studentNumber)
           return acc

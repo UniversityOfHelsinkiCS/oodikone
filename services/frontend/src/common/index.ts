@@ -192,21 +192,24 @@ export const getNewestProgrammeOfStudentAt = (
   return programmes.find(programme => dayjs(date).isSameOrAfter(programme.startDate)) ?? null
 }
 
+/** @returns newest course completion with the highest grade in given timeframe */
 export const getHighestGradeOfCourseBetweenRange = (
   courses: FormattedStudent['courses'],
   lowerBound: string,
   upperBound: string
 ) => {
-  const grades = courses
-    .filter(course => new Date(lowerBound) <= new Date(course.date) && new Date(course.date) <= new Date(upperBound))
+  const coursesWithSortValue = courses
+    .filter(course => new Date(lowerBound) <= new Date(course.date) && new Date(course.date) < new Date(upperBound))
     .map(course => {
-      if (course.grade === 'HT') return { grade: course.grade, sortValue: 2 }
-      if (course.grade === 'Hyv.' || course.grade === 'TT') return { grade: course.grade, sortValue: 1 }
-      if (!Number(course.grade)) return { grade: course.grade, sortValue: 0 }
-      return { grade: course.grade, sortValue: Number(course.grade) }
+      if (course.grade === 'Hyv.') return { ...course, sortValue: 6 }
+      if (course.grade === 'HT') return { ...course, sortValue: 0.67 }
+      if (course.grade === 'TT') return { ...course, sortValue: 0.5 }
+      if (!Number(course.grade)) return { ...course, sortValue: 0 }
+      return { ...course, sortValue: Number(course.grade) }
     })
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 
-  return maxBy(grades, grade => grade.sortValue)?.grade
+  return maxBy(coursesWithSortValue, grade => grade.sortValue)
 }
 
 export const getTargetCreditsForProgramme = (code: string) => {

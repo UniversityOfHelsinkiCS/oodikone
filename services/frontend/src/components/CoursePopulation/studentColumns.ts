@@ -19,6 +19,7 @@ export const useColumns = (): [string[], string[]] => {
       'programmes',
       'creditsTotal',
       'grade',
+      'attainmentCredits',
       'language',
       'attainmentDate',
       'enrollmentDate',

@@ -57,6 +57,7 @@ export type FormattedStudentData = {
   studyTrack: string | null
   updatedAt: string | null
   grade: string | null
+  attainmentCredits: number | null
   attainmentDate: string
   enrollmentDate: string
   language: string | null
@@ -101,7 +102,7 @@ export const GeneralTab = ({
     }
 
     return columns.flatMap(squashGroups)
-  }, [combinedProgramme, includePrimaryProgramme])
+  }, [columns, combinedProgramme, includePrimaryProgramme])
 
   const data = formattingFunction()
   const [visible, excelVisible] = columnFunction()

@@ -99,6 +99,17 @@ export const useGetColumnDefinitions = ({
       columnHelper.accessor('secondaryEmail', { header: 'secondary email' }),
       columnHelper.accessor('phoneNumber', { header: 'Phone number' }),
       columnHelper.group({
+        id: 'attainment',
+        header: 'Completion info',
+        columns: [
+          columnHelper.accessor('grade', { header: 'Grade' }),
+          columnHelper.accessor('attainmentCredits', { header: 'Credits gained' }),
+          columnHelper.accessor('attainmentDate', { header: 'Attainment date' }),
+          columnHelper.accessor('enrollmentDate', { header: 'Enrollment date' }),
+          columnHelper.accessor('language', { header: 'Completion language' }),
+        ],
+      }),
+      columnHelper.group({
         header: 'Credits',
         enableSorting: false,
         columns: [
@@ -154,7 +165,6 @@ export const useGetColumnDefinitions = ({
           }),
         ],
       }),
-      columnHelper.accessor('grade', { header: 'Grade' }),
 
       columnHelper.group({
         id: 'startDates',
@@ -279,9 +289,6 @@ export const useGetColumnDefinitions = ({
           )
         },
       }),
-      columnHelper.accessor('attainmentDate', { header: 'Attainment date' }),
-      columnHelper.accessor('enrollmentDate', { header: 'Enrollment date' }),
-      columnHelper.accessor('language', { header: 'Language' }),
       columnHelper.accessor('transferredFrom', {
         header: 'Transferred From',
         cell: cell => {

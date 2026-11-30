@@ -18,6 +18,7 @@ import {
   SISStudyRightElementModel,
 } from '../models'
 import { TagModel, TagStudentModel } from '../models/kone'
+import dayjs from 'dayjs'
 
 const byStudentNumber = async (studentNumber: string) => {
   const [student, tags] = await Promise.all([
@@ -155,7 +156,8 @@ export const getStartAndEndDates = async (from: number, to: number, separate: bo
   }
 
   const { startdate: startDate } = startSemester
-  const { enddate: endDate } = endSemester
+  // Semesters end date is always the start date of the next semester -> -1
+  const endDate = dayjs(endSemester.enddate).subtract(1, 'day').toDate()
 
   return { startDate, endDate }
 }

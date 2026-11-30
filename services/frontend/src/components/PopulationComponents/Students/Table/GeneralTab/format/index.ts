@@ -212,8 +212,9 @@ export const useFormat = ({
       tags: getTags(studentBlob),
       studyTrack: getStudyTracks(studentBlob),
       grade: courseInformation?.grade ?? null,
-      attainmentDate: courseInformation?.attainmentDate
-        ? formatDate(courseInformation.attainmentDate, DateFormat.ISO_DATE)
+      attainmentCredits: courseInformation?.credits ?? null,
+      attainmentDate: courseInformation?.date
+        ? formatDate(courseInformation.date, DateFormat.ISO_DATE)
         : 'No attainment',
       enrollmentDate: enrollmentDate ? formatDate(enrollmentDate, DateFormat.ISO_DATE) : 'No enrollment',
       language: courseInformation?.language ?? null,

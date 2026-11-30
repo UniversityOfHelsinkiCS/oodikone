@@ -335,18 +335,14 @@ export const useGeneratePrimitiveFunctions = (variant: Variant, allSemesters: Se
 
   const getCourseInformation = variantIsOneOf('coursePopulation')
     ? ({ courses }: StudentBlob, from: string | undefined, to: string | undefined, courseIds: string[]) => {
-        if (!from || !to) return { grade: '-', attainmentDate: '', language: '' }
+        const NONE = { grade: null, date: null, language: null, credits: null }
+        if (!from || !to) return NONE
 
         const validCourses = courses.filter(({ course_id }) => courseIds.includes(course_id))
-        const grade = getHighestGradeOfCourseBetweenRange(validCourses, from, to)
-        if (!grade) return { grade: '-', attainmentDate: '', language: '' }
+        const completion = getHighestGradeOfCourseBetweenRange(validCourses, from, to)
+        if (!completion?.grade) return NONE
 
-        const { date: attainmentDate, language } = validCourses
-          .filter(course => course.grade === grade)
-          .sort((a, b) => +new Date(b.date) - +new Date(a.date))
-          .pop() ?? { attainmentDate: '', language: '' }
-
-        return { grade, attainmentDate, language }
+        return { ...completion, credits: completion.passed ? completion.credits : null }
       }
     : nullFunction
 
