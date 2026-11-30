@@ -419,10 +419,10 @@ test.describe('Basic user', () => {
       // Check grade field in Students tab
       await page.getByText('Students (33)').click()
       await expect(
-        page.locator('tbody > tr').filter({ hasText: '394776' }).locator('td').nth(3).getByText('3')
+        page.locator('tbody > tr').filter({ hasText: '394776' }).locator('td').nth(2).getByText('3')
       ).toBeVisible()
       await expect(
-        page.locator('tbody > tr').filter({ hasText: '497388' }).locator('td').nth(3).getByText('2')
+        page.locator('tbody > tr').filter({ hasText: '497388' }).locator('td').nth(2).getByText('2')
       ).toBeVisible()
     })
 
