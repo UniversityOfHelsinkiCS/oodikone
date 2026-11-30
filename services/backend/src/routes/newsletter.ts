@@ -1,28 +1,65 @@
 import { Router } from 'express'
 
-import { generateNewsletterCharts, generateNewsletterSource } from '../services/newsletter'
-import { getNewsletterProgrammeData, NewsletterProgrammeData } from '../services/newsletter/data'
+import type { Newsletter } from '@oodikone/shared/models/kone'
+import {
+  createNewsletter,
+  deleteNewsletter,
+  getNewsletter,
+  getNewsletters,
+  NewsletterPayload as NewsletterResBody,
+  updateNewsletter,
+} from '../services/newsletter/crud'
+import { CanError } from '@oodikone/shared/routes'
+import logger from '@/util/logger'
 
 const router = Router()
 
-type NewsletterQuery = { programmes?: string }
-type NewsletterResBody = { tex: string; files: Record<string, string> }
+type IdParams = { id: string }
 
-router.get<never, NewsletterResBody | { error: string }, never, NewsletterQuery>('/', async (req, res) => {
-  const codes = (req.query.programmes ?? '')
-    .split(',')
-    .map(code => code.trim())
-    .filter(Boolean)
-  if (codes.length === 0) {
-    return res.status(422).json({ error: 'Query parameter "programmes" is required' })
+router.get<never, Newsletter[]>('/', async (_req, res) => {
+  res.json(await getNewsletters())
+})
+
+router.get<IdParams, CanError<Newsletter>>('/:id', async (req, res) => {
+  const id = Number(req.params.id)
+  if (isNaN(id)) return res.status(400).json({ error: 'Incorrect id' }).end()
+
+  const newsletter = await getNewsletter(id)
+  if (!newsletter) return res.status(404).end()
+  return res.json(newsletter)
+})
+
+router.post<never, CanError<Newsletter>, NewsletterResBody>('/', async (req, res) => {
+  const { title, programmeCodes } = req.body
+  if (programmeCodes?.length === 0 || !title || title.length === 0) {
+    return res.status(400).json({ error: 'Incorrect request body' })
   }
 
-  const programmes: NewsletterProgrammeData[] = []
-  for (const code of codes) {
-    programmes.push(await getNewsletterProgrammeData(code))
+  // TODO: Why does this need to be cast to undefined?
+  try {
+    const created = (await createNewsletter(title, programmeCodes)) ?? undefined
+    return res.status(201).json(created)
+  } catch (error) {
+    if (error instanceof Error) logger.error('Failed to create newsletter', { message: error?.message })
+    return res.status(400).end()
   }
+})
 
-  return res.json({ tex: generateNewsletterSource(programmes), files: generateNewsletterCharts(programmes) })
+router.put<IdParams, CanError<Newsletter>, NewsletterResBody>('/:id', async (req, res) => {
+  const id = Number(req.params.id)
+  if (isNaN(id)) return res.status(400).json({ error: 'Incorrect id' }).end()
+
+  const newsletter = await updateNewsletter(Number(req.params.id), req.body)
+  if (!newsletter) return res.status(404).end()
+  return res.json(newsletter)
+})
+
+router.delete<IdParams>('/:id', async (req, res) => {
+  const id = Number(req.params.id)
+  if (isNaN(id)) return res.status(400).json({ error: 'Incorrect id' }).end()
+
+  const deleted = await deleteNewsletter(Number(req.params.id))
+  res.status(deleted ? 204 : 404).end()
 })
 
 export default router

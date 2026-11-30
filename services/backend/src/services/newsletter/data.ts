@@ -82,7 +82,7 @@ export const getLatestCancelled = (stats: BasicStats) => {
   return { year: String(stats.years[lastIndex] ?? ''), count: cancelled[lastIndex] ?? 0 }
 }
 
-export const getNewsletterProgrammeData = async (code: string): Promise<NewsletterProgrammeData> => {
+export const getNewsletterProgrammeData = async (code: string): Promise<NewsletterProgrammeData | null> => {
   const [name, degreeProgrammeType, basicStats, graduationStats, closeToGraduationData] = await Promise.all([
     getProgrammeName(code),
     getDegreeProgrammeType(code),
@@ -90,6 +90,8 @@ export const getNewsletterProgrammeData = async (code: string): Promise<Newslett
     getCachedGraduationStats(code),
     getCloseToGraduationData(),
   ])
+
+  if (!code || !degreeProgrammeType || !basicStats || !graduationStats || !closeToGraduationData) return null
 
   return {
     code,
