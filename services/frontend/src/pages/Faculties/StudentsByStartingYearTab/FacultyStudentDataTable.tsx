@@ -22,6 +22,7 @@ const degreeToIndex = {
 } as const
 
 export const FacultyStudentDataTable = ({
+  facultyCode,
   extraTableStats,
   programmeNames,
   programmeStats,
@@ -32,6 +33,7 @@ export const FacultyStudentDataTable = ({
   titles,
   years,
 }: {
+  facultyCode: string
   extraTableStats: Record<string, Record<string, Record<string, number>>>
   programmeNames: Record<string, DegreeProgramme>
   programmeStats: Record<string, Record<string, (number | string)[]>>
@@ -94,6 +96,7 @@ export const FacultyStudentDataTable = ({
       cypress="faculty-student-stats-table"
       groups={groups}
       showPercentages={showPercentages}
+      meta={{ variant: 'faculty', codes: [facultyCode] }}
       titles={titles}
     />
   )

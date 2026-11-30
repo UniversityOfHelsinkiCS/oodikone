@@ -87,6 +87,7 @@ export const StudentsByStartingYearTab = ({
           </ToggleContainer>
           {studentStats ? (
             <FacultyStudentDataTable
+              facultyCode={faculty.code}
               extraTableStats={studentStats.facultyTableStatsExtra}
               programmeNames={studentStats.programmeNames}
               programmeStats={studentStats.programmeStats}

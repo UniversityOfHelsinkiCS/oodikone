@@ -153,6 +153,7 @@ export const StudyTrackDataTable = ({
       groups={singleTrack ? getSingleTrackGroups(singleTrack) : getAllTracksGroups()}
       showPercentages={showPercentages}
       titles={titles}
+      meta={{ variant: 'programme', codes: [studyProgramme, combinedProgramme], studyTrack: singleTrack }}
     />
   )
 }

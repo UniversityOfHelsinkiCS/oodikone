@@ -14,7 +14,10 @@ import { OtherCountriesCell } from '@/components/common/StartingYearStatsTable/O
 import { getCellKey, getRowKey, shouldBeHidden } from '@/components/common/StartingYearStatsTable/util'
 import { StyledTable } from '@/components/common/StyledTable'
 import { InfoBox } from '@/components/InfoBox/InfoBoxWithTooltip'
-import { KeyboardArrowDownIcon, KeyboardArrowRightIcon } from '@/theme'
+import { KeyboardArrowDownIcon, KeyboardArrowRightIcon, OpenInNewIcon } from '@/theme'
+import { Link } from 'react-router'
+import Tooltip from '@mui/material/Tooltip'
+import { useGetAuthorizedUserQuery } from '@/redux/auth'
 
 type StatsTableRow = {
   key: string
@@ -55,6 +58,14 @@ const ValueCells = ({ row, showPercentages }: { row: StatsTableRow; showPercenta
   })
 }
 
+type CloseToGraduationLinkTarget = { variant: 'programme' | 'faculty'; codes: string[]; studyTrack?: string | null }
+
+const getCloseToGraduationSearch = ({ variant, codes, studyTrack }: CloseToGraduationLinkTarget) => {
+  const params = new URLSearchParams(codes.filter(Boolean).map(code => [variant, code]))
+  if (studyTrack) params.append('studytrack', studyTrack)
+  return `?${params.toString()}`
+}
+
 export const citizenshipDefaultInfo =
   "Hover over the 'Other' cell to see which citizenships the students have. Students with a Finnish and 'Other' citizenship are counted in both categories."
 
@@ -64,14 +75,18 @@ export const StartingYearStatsTable = ({
   groups,
   showPercentages,
   titles,
+  meta,
 }: {
   citizenshipInfo?: string
   cypress: string
   groups: StatsTableGroup[]
   showPercentages: boolean
   titles: string[]
+  /** Props for /close-to-graduation routing */
+  meta: CloseToGraduationLinkTarget
 }) => {
   'use memo'
+  const { roles } = useGetAuthorizedUserQuery()
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
   const percentageMultiplier = showPercentages ? 2 : 1
 
@@ -100,8 +115,26 @@ export const StartingYearStatsTable = ({
                 align="center"
                 colSpan={index === 0 || index === 1 || !showPercentages ? 1 : 2}
                 key={getRowKey(title, index)}
+                sx={{ px: '12px' }}
               >
-                {title}
+                {title === 'Close to graduation' &&
+                roles?.some(userRole => ['studyGuidanceGroups', 'fullSisuAccess', 'admin'].includes(userRole)) ? (
+                  <Stack alignItems="center" direction="row" justifyContent="center">
+                    {title}
+                    <Tooltip title="View students close to graduation">
+                      <IconButton
+                        aria-label="View students close to graduation"
+                        component={Link}
+                        size="small"
+                        to={{ pathname: '/close-to-graduation', search: getCloseToGraduationSearch(meta) }}
+                      >
+                        <OpenInNewIcon fontSize="inherit" />
+                      </IconButton>
+                    </Tooltip>
+                  </Stack>
+                ) : (
+                  title
+                )}
               </TableCell>
             ))}
           </TableRow>
