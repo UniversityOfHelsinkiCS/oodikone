@@ -33,7 +33,7 @@ export const ProtectedRoute = ({ requiredRoles = [], requireUserHasRights = fals
       return iamGroups.includes('grp-kielikeskus-esihenkilot')
     }
 
-    if (location.pathname.includes('close-to-graduation')) {
+    if (location.pathname.includes('/close-to-graduation')) {
       const fullStudyProgrammeRights = getFullStudyProgrammeRights(programmeRights)
       return fullStudyProgrammeRights.length > 0 || hasRequiredRoles
     }

@@ -18,6 +18,7 @@ import { KeyboardArrowDownIcon, KeyboardArrowRightIcon, OpenInNewIcon } from '@/
 import { Link } from 'react-router'
 import Tooltip from '@mui/material/Tooltip'
 import { useGetAuthorizedUserQuery } from '@/redux/auth'
+import { getFullStudyProgrammeRights } from '@/util/access'
 
 type StatsTableRow = {
   key: string
@@ -86,7 +87,7 @@ export const StartingYearStatsTable = ({
   meta: CloseToGraduationLinkTarget
 }) => {
   'use memo'
-  const { roles } = useGetAuthorizedUserQuery()
+  const { roles, programmeRights } = useGetAuthorizedUserQuery()
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
   const percentageMultiplier = showPercentages ? 2 : 1
 
@@ -118,7 +119,8 @@ export const StartingYearStatsTable = ({
                 sx={{ px: '12px' }}
               >
                 {title === 'Close to graduation' &&
-                roles?.some(userRole => ['studyGuidanceGroups', 'fullSisuAccess', 'admin'].includes(userRole)) ? (
+                (roles?.some(userRole => ['studyGuidanceGroups', 'fullSisuAccess', 'admin'].includes(userRole)) ||
+                  getFullStudyProgrammeRights(programmeRights).length > 0) ? (
                   <Stack alignItems="center" direction="row" justifyContent="center">
                     {title}
                     <Tooltip title="View students close to graduation">

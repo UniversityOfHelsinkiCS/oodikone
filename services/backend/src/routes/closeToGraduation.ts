@@ -24,9 +24,18 @@ router.get<never, CloseToGraduationResBody>('/', async (req, res) => {
   }
 
   if (!hasFullAccessToStudentData(user.roles)) {
+    const userProgrammes = user.programmeRights.map(prog => prog.code)
     const result = await getCloseToGraduationData(user.studentsUserCanAccess)
-
-    return res.json(result)
+    // to reduce noise, show only data related to the user's programme
+    const filteredResultsBachelor = result.bachelor?.filter(student => userProgrammes.includes(student.programme.code))
+    const filteredResultsMaster = result.masterAndLicentiate?.filter(student =>
+      userProgrammes.includes(student.programme.code)
+    )
+    const finalResults = {
+      bachelor: filteredResultsBachelor,
+      masterAndLicentiate: filteredResultsMaster,
+    }
+    return res.json(finalResults)
   }
 
   const result = await getCloseToGraduationData()

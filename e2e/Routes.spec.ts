@@ -9,10 +9,16 @@ type RouteRequirements = {
   iamGroups?: string[]
 }
 
+type Programme = {
+  code: string
+  limited: boolean
+  isIamBased: boolean
+}
+
 type UserInfo = {
   userId?: string
   roles?: string[]
-  programmeRights?: unknown[]
+  programmeRights?: Programme[]
   iamGroups?: string[]
 }
 
@@ -92,11 +98,12 @@ for (const user of userHeaders) {
         let requiredRights = !requirements.requireProgrammeRights || hasProgrammeRights
 
         if (requirements.programmeRights) {
+          const programmeCodes = programmeRights.map(prog => prog.code)
           requiredRights =
             requirements.programmeRights.length === 0
               ? hasProgrammeRights
               : roles.includes('fullSisuAccess') ||
-                requirements.programmeRights.every(right => programmeRights.includes(right))
+                requirements.programmeRights.every(right => programmeCodes.includes(right))
         }
 
         // This is defined in frontend ProtectedRoute component.
@@ -113,7 +120,9 @@ for (const user of userHeaders) {
           ? requiredRoles || requiredRights
           : requiredRoles && requiredRights
 
-        const shouldHaveAccess = mankeli && requiredUserId && requiredIamGroups
+        const shouldHaveAccess = route.includes('/close-to-graduation')
+          ? (requiredRoles || programmeRights.filter(prog => !prog.limited).length > 0) && requiredUserId
+          : mankeli && requiredUserId && requiredIamGroups
 
         if (shouldHaveAccess) {
           await expect(page.getByRole('heading', { name: 'Something broke' })).not.toBeVisible()

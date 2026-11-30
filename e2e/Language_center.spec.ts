@@ -74,8 +74,7 @@ test.describe('When language center is opened', () => {
       await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible()
       await expect(page.getByText("You don't currently have permission to view this page.")).toBeVisible()
 
-      await page.getByText('Special populations').click()
-      await expect(page.getByText('Language center view')).not.toBeVisible()
+      await expect(page.getByText('Special populations')).not.toBeVisible()
     })
   })
 })
