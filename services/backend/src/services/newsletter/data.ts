@@ -114,7 +114,7 @@ export const getNewsletterProgrammeData = async (code: string): Promise<Newslett
 
   return {
     code,
-    name: name?.fi ?? name?.en ?? code,
+    name: name?.en ?? name?.fi ?? code,
     basicStats,
     graduationStats,
     graduationTimesByCalendarYear: calendarYearGraduationStats.graduationTimes,

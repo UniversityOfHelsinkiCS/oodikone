@@ -17,6 +17,9 @@ const newsletterApi = RTKApi.injectEndpoints({
       query: id => ({ url: `newsletter/${id}` }),
       providesTags: ['Newsletters'],
     }),
+    getFacultyProgrammeCodes: builder.query<string[], string>({
+      query: facultyCode => ({ url: `newsletter/faculties/${facultyCode}/programmes` }),
+    }),
     createNewsletter: builder.mutation<Newsletter, NewsletterPayload>({
       query: body => ({ url: 'newsletter', method: 'POST', body }),
       invalidatesTags: ['Newsletters'],
@@ -35,6 +38,7 @@ const newsletterApi = RTKApi.injectEndpoints({
 export const {
   useGetNewslettersQuery,
   useGetNewsletterQuery,
+  useGetFacultyProgrammeCodesQuery,
   useCreateNewsletterMutation,
   useUpdateNewsletterMutation,
   useDeleteNewsletterMutation,
