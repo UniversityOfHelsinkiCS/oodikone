@@ -85,6 +85,20 @@ describe('Newsletter CRUD service', { concurrent: false }, () => {
     assert.strictEqual(created?.title, newsletter.title)
   })
 
+  it('should name unknown programme codes when creating a newsletter fails', async () => {
+    vi.mocked(getNewsletterProgrammesData).mockResolvedValue([programmeData('KH50_005', 'Käpistely'), null, null])
+
+    let error: unknown
+    try {
+      await createNewsletter('Title', ['KH50_005', 'NOPE_1', 'NOPE_2'])
+    } catch (caught) {
+      error = caught
+    }
+    assert.instanceOf(error, Error)
+    assert.strictEqual(error.message, 'Unknown programme codes: NOPE_1, NOPE_2')
+    assert.isEmpty(model.create.mock.calls)
+  })
+
   it('should update a newsletter', async () => {
     model.findByPk.mockResolvedValue(modelInstance(newsletter) as never)
 

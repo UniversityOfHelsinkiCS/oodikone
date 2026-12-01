@@ -9,6 +9,7 @@ import { getCloseToGraduationCreditThreshold } from '../populations/closeToGradu
 import { getProgrammeName } from '../studyProgramme'
 import { getBasicStatsForStudytrack } from '../studyProgramme/studyProgrammeBasics'
 import { getGraduationStatsForStudyTrack } from '../studyProgramme/studyProgrammeGraduations'
+import { logStageDebug, logWarning } from './logging'
 
 const YEAR_TYPE: YearType = 'ACADEMIC_YEAR'
 const SPECIAL_GROUPS: SpecialGroups = 'SPECIAL_EXCLUDED'
@@ -141,11 +142,18 @@ export const getNewsletterProgrammeData = async (
 /** Programmes are loaded one at a time so that the statistics of only one programme are in memory at once */
 export const getNewsletterProgrammesData = async (codes: string[]): Promise<(NewsletterProgrammeData | null)[]> => {
   const closeToGraduationCounts = await getCloseToGraduationCounts()
-  if (!closeToGraduationCounts) return codes.map(() => null)
+  if (!closeToGraduationCounts) {
+    logWarning('close to graduation data could not be loaded')
+    return codes.map(() => null)
+  }
 
   const programmes: (NewsletterProgrammeData | null)[] = []
-  for (const code of codes) {
-    programmes.push(await getNewsletterProgrammeData(code, closeToGraduationCounts))
+  for (const [index, code] of codes.entries()) {
+    const startedAt = performance.now()
+    const programme = await getNewsletterProgrammeData(code, closeToGraduationCounts)
+    if (programme) logStageDebug(`loaded ${code} (${index + 1}/${codes.length})`, startedAt)
+    else logWarning(`no data for programme ${code}`)
+    programmes.push(programme)
   }
   return programmes
 }
