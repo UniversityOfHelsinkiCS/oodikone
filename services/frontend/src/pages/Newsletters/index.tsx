@@ -11,7 +11,12 @@ import { PageTitle } from '@/components/common/PageTitle'
 import { Section } from '@/components/Section'
 import { SegmentDimmer } from '@/components/SegmentDimmer'
 import { useTitle } from '@/hooks/title'
-import { useCreateNewsletterMutation, useDeleteNewsletterMutation, useGetNewslettersQuery } from '@/redux/newsletters'
+import {
+  useCreateNewsletterMutation,
+  useDeleteNewsletterMutation,
+  useGetNewslettersQuery,
+  useRegenerateNewsletterMutation,
+} from '@/redux/newsletters'
 import { GenerateForm } from './GenerateForm'
 import { NewsletterList } from './NewsletterList'
 
@@ -20,6 +25,8 @@ export const Newsletters = () => {
   const { data: newsletters, isLoading } = useGetNewslettersQuery()
   const [createNewsletter, { isLoading: isGenerating, isError: generationFailed }] = useCreateNewsletterMutation()
   const [deleteNewsletter] = useDeleteNewsletterMutation()
+  const [regenerateNewsletter, regeneration] = useRegenerateNewsletterMutation()
+  const regeneratingId = regeneration.isLoading ? (regeneration.originalArgs ?? null) : null
 
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null)
 
@@ -53,7 +60,17 @@ export const Newsletters = () => {
           {isLoading ? (
             <SegmentDimmer isLoading />
           ) : (
-            <NewsletterList newsletters={newsletters ?? []} onDelete={setPendingDeleteId} />
+            <NewsletterList
+              newsletters={newsletters ?? []}
+              onDelete={setPendingDeleteId}
+              onRegenerate={id => void regenerateNewsletter(id)}
+              regeneratingId={regeneratingId}
+            />
+          )}
+          {regeneration.isError && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              Regenerating the newsletter failed
+            </Alert>
           )}
         </Section>
       </Stack>
