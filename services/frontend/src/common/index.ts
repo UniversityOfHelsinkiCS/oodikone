@@ -1,5 +1,6 @@
 import { Theme, useTheme } from '@mui/material/styles'
-import dayjs from 'dayjs'
+import dayjs, { extend as dayjsExtend } from 'dayjs'
+import isBetween from 'dayjs/plugin/isBetween'
 import { maxBy, orderBy } from 'lodash-es'
 
 import { GetTextIn } from '@/components/LanguagePicker/useLanguage'
@@ -16,6 +17,8 @@ import {
 } from '@oodikone/shared/types'
 import { StudentStudyRight } from '@oodikone/shared/types/studentData'
 import { range } from '@oodikone/shared/util'
+
+dayjsExtend(isBetween)
 
 export const isFall = (semester: number) => semester % 2 === 1
 
@@ -193,13 +196,11 @@ export const getNewestProgrammeOfStudentAt = (
 }
 
 /** @returns newest course completion with the highest grade in given timeframe */
-export const getHighestGradeOfCourseBetweenRange = (
-  courses: FormattedStudent['courses'],
-  lowerBound: string,
-  upperBound: string
-) => {
+export const isDateInRange = (date: Date | string, from: string, to: string) =>
+  dayjs(date).isBetween(from, to, 'day', '[]')
+
+export const getHighestGradeOfCourses = (courses: FormattedStudent['courses']) => {
   const coursesWithSortValue = courses
-    .filter(course => new Date(lowerBound) <= new Date(course.date) && new Date(course.date) < new Date(upperBound))
     .map(course => {
       if (course.grade === 'Hyv.') return { ...course, sortValue: 6 }
       if (course.grade === 'HT') return { ...course, sortValue: 0.67 }
@@ -211,6 +212,12 @@ export const getHighestGradeOfCourseBetweenRange = (
 
   return maxBy(coursesWithSortValue, grade => grade.sortValue)
 }
+
+export const getHighestGradeOfCourseBetweenRange = (
+  courses: FormattedStudent['courses'],
+  lowerBound: string,
+  upperBound: string
+) => getHighestGradeOfCourses(courses.filter(course => isDateInRange(course.date, lowerBound, upperBound)))
 
 export const getTargetCreditsForProgramme = (code: string) => {
   if (code === 'MH30_001' || code === 'KH90_001-MH90_001') return 360

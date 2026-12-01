@@ -2,35 +2,26 @@ import TableBody from '@mui/material/TableBody'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
-import dayjs, { extend as dayjsExtend } from 'dayjs'
-import isBetween from 'dayjs/plugin/isBetween'
 
 import { languageAbbreviations } from '@/common'
 import { PercentageBar } from '@/components/common/PercentageBar'
 import { StyledCell } from '@/components/common/StyledCell'
 import { StyledTable } from '@/components/common/StyledTable'
+import type { CourseAttainmentsByStudent } from '@/components/CoursePopulation/util'
 import type { FormattedStudent } from '@oodikone/shared/types'
-
-dayjsExtend(isBetween)
 
 export const CoursePopulationLanguageDist = ({
   students,
-  courseIds,
-  from,
-  to,
+  courseAttainments,
 }: {
   students: FormattedStudent[]
-  courseIds: string[]
-  from: string
-  to: string
+  courseAttainments: CourseAttainmentsByStudent
 }) => {
   const languages: Record<string, number> = {}
 
   students.forEach(student => {
-    const filteredCourse = student.courses
-      .filter(course => courseIds.includes(course.course_id))
-      .filter(course => dayjs(course.date).isBetween(dayjs(from), dayjs(to)))
-      .sort((a, b) => Number(new Date(b.date) < new Date(a.date)))
+    const filteredCourse = (courseAttainments.get(student.studentNumber) ?? [])
+      .toSorted((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .find(({ language }) => !!language)
 
     if (filteredCourse) {

@@ -41,7 +41,7 @@ import { FilteredCourse } from '@/util/coursesOfPopulation'
 import { useParseQueryParams } from '@/util/queryparams'
 import { SISStudyRightElement } from '@oodikone/shared/models'
 import { FormattedStudent } from '@oodikone/shared/types'
-import { getFromToDates, getStudentRelevantProgrammes } from './util'
+import { getCourseAttainmentsInRange, getFromToDates, getStudentRelevantProgrammes } from './util'
 
 const NO_STUDENTS: FormattedStudent[] = []
 
@@ -159,29 +159,16 @@ export const CoursePopulation = () => {
     getTextIn
   )
 
+  const courseAttainments = getCourseAttainmentsInRange(students, populationCourseIds, dateFrom, dateTo)
   const studentToTargetCourseDateMap = getStudentToCourseCompletionDateTimeMap(students, populationCourseIds)
   const createPanels = (filteredStudents: FormattedStudent[], filteredCourses: FilteredCourse[]) => [
     {
       title: 'Grade distribution',
-      content: (
-        <CoursePopulationGradeDist
-          courseIds={populationCourseIds}
-          from={dateFrom}
-          students={filteredStudents}
-          to={dateTo}
-        />
-      ),
+      content: <CoursePopulationGradeDist courseAttainments={courseAttainments} students={filteredStudents} />,
     },
     {
       title: 'Language distribution',
-      content: (
-        <CoursePopulationLanguageDist
-          courseIds={populationCourseIds}
-          from={dateFrom}
-          students={filteredStudents}
-          to={dateTo}
-        />
-      ),
+      content: <CoursePopulationLanguageDist courseAttainments={courseAttainments} students={filteredStudents} />,
     },
     {
       title: 'Programme distribution',
@@ -199,6 +186,7 @@ export const CoursePopulation = () => {
       title: 'Credit gain distribution',
       content: (
         <CoursePopulationCreditGainTable
+          courseAttainments={courseAttainments}
           courseIds={populationCourseIds}
           from={dateFrom}
           students={filteredStudents}

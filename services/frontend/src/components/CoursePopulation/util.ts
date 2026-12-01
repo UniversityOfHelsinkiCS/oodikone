@@ -3,6 +3,7 @@ import { FormattedStudent } from '@oodikone/shared/types'
 import { findCorrectProgramme } from '../PopulationComponents/ProgrammeDist/util'
 import { GetTextIn } from '../LanguagePicker/useLanguage'
 import dayjs from 'dayjs'
+import { isDateInRange } from '@/common'
 
 export const getFromToDates = (
   from: number,
@@ -26,6 +27,21 @@ export const getFromToDates = (
     dateTo: end ? dayjs(end).subtract(1, 'day').toISOString() : undefined,
   }
 }
+
+export type CourseAttainmentsByStudent = Map<string, FormattedStudent['courses']>
+
+export const getCourseAttainmentsInRange = (
+  students: FormattedStudent[],
+  courseIds: string[],
+  from: string,
+  to: string
+): CourseAttainmentsByStudent =>
+  new Map(
+    students.map(({ studentNumber, courses }) => [
+      studentNumber,
+      courses.filter(course => courseIds.includes(course.course_id) && isDateInRange(course.date, from, to)),
+    ])
+  )
 
 export const getStudentRelevantProgrammes =
   (

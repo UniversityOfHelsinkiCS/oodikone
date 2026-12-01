@@ -5,25 +5,22 @@ import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import { intersection, orderBy } from 'lodash-es'
 
-import { getHighestGradeOfCourseBetweenRange } from '@/common'
+import { getHighestGradeOfCourses } from '@/common'
 import { populationStatisticsToolTips } from '@/common/InfoToolTips'
 import { PercentageBar } from '@/components/common/PercentageBar'
 import { StyledCell } from '@/components/common/StyledCell'
 import { StyledTable } from '@/components/common/StyledTable'
+import type { CourseAttainmentsByStudent } from '@/components/CoursePopulation/util'
 import { ExternalGradeFilterToggle } from '@/components/CoursePopulation/CoursePopulationGradeDist/ExternalGradeFilterToggle'
 import { InfoBox } from '@/components/InfoBox/InfoBoxWithTooltip'
 import { FormattedStudent } from '@oodikone/shared/types'
 
 export const CoursePopulationGradeDist = ({
   students,
-  courseIds,
-  from,
-  to,
+  courseAttainments,
 }: {
   students: FormattedStudent[]
-  courseIds: string[]
-  from: string
-  to: string
+  courseAttainments: CourseAttainmentsByStudent
 }) => {
   const courseGrades: { grade: string; amount: number }[] = []
 
@@ -31,8 +28,7 @@ export const CoursePopulationGradeDist = ({
     const grades = {}
 
     students.forEach(student => {
-      const courses = student.courses.filter(course => courseIds.includes(course.course_id))
-      const highestGrade = getHighestGradeOfCourseBetweenRange(courses, from, to)?.grade
+      const highestGrade = getHighestGradeOfCourses(courseAttainments.get(student.studentNumber) ?? [])?.grade
       if (!highestGrade) {
         grades['No grade'] ??= []
         grades['No grade'].push(student.studentNumber)

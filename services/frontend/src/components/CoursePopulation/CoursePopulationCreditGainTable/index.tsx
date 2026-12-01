@@ -3,7 +3,6 @@ import TableBody from '@mui/material/TableBody'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Tabs from '@mui/material/Tabs'
-import dayjs from 'dayjs'
 import { maxBy } from 'lodash-es'
 import { useState } from 'react'
 
@@ -18,6 +17,7 @@ import { useSemesters } from '@/hooks/useSemesters'
 import { useGetFacultiesQuery } from '@/redux/facultyStats'
 import { FormattedStudent, Name } from '@oodikone/shared/types'
 
+import type { CourseAttainmentsByStudent } from '@/components/CoursePopulation/util'
 import {
   groupStudentsByCredits,
   StudentCredits,
@@ -130,11 +130,13 @@ const CreditGainTable = ({
 
 export const CoursePopulationCreditGainTable = ({
   students,
+  courseAttainments,
   courseIds,
   from,
   to,
 }: {
   students: FormattedStudent[]
+  courseAttainments: CourseAttainmentsByStudent
   courseIds: string[]
   from: string
   to: string
@@ -156,8 +158,6 @@ export const CoursePopulationCreditGainTable = ({
   const allStudentCredits: StudentCredits[] = []
 
   students.forEach(student => {
-    const courses = student.courses.filter(course => courseIds.includes(course.course_id))
-
     const programme = findCorrectProgramme(
       student,
       courseIds,
@@ -172,8 +172,8 @@ export const CoursePopulationCreditGainTable = ({
     }
 
     const coursesBetween: { grade: string; value: number; credits: number }[] = []
-    courses.forEach(course => {
-      if (dayjs(course.date).isBetween(dayjs(from), dayjs(to)) && course.passed) {
+    courseAttainments.get(student.studentNumber)?.forEach(course => {
+      if (course.passed) {
         if (course.grade === 'Hyv.') {
           coursesBetween.push({ grade: course.grade, value: 1, credits: course.credits })
         } else {
