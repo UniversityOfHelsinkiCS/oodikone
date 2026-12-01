@@ -196,7 +196,7 @@ export const getNewestProgrammeOfStudentAt = (
 }
 
 /** @returns newest course completion with the highest grade in given timeframe */
-export const isDateInRange = (date: Date | string, from: string, to: string) =>
+export const isDateInRange = (date: dayjs.ConfigType, from: dayjs.ConfigType, to: dayjs.ConfigType) =>
   dayjs(date).isBetween(from, to, 'day', '[]')
 
 export const getHighestGradeOfCourses = (courses: FormattedStudent['courses']) => {

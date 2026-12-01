@@ -93,6 +93,14 @@ void describe('passed checks', () => {
     assert.isFalse(hasFailed(groups))
   })
 
+  void it('counts courses passed on the first and the last day of the academic year', () => {
+    const firstDay = getGroups(createStudent([createCourse('CS001', '2023-08-01T00:00')]), 'CS001')
+    const lastDay = getGroups(createStudent([createCourse('CS001', '2024-07-31T00:00')]), 'CS001')
+
+    assert.isTrue(hasPassedDuringAcademicYear(firstDay, start, end.endOf('day')))
+    assert.isTrue(hasPassedDuringAcademicYear(lastDay, start, end.endOf('day')))
+  })
+
   void it('does not count a course passed after the academic year as passed during it', () => {
     const student = createStudent([createCourse('CS001', '2024-09-01')])
     const groups = getGroups(student, 'CS001')

@@ -1,15 +1,14 @@
 import dayjs, { extend as dayjsExtend } from 'dayjs'
-import isBetween from 'dayjs/plugin/isBetween'
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter'
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore'
 
+import { isDateInRange } from '@/common'
 import { DateFormat } from '@/constants/date'
 import { isMedicalProgramme } from '@/util/studyProgramme'
 import { formatDate } from '@/util/timeAndDate'
 import { CreditTypeCode, EnrollmentState, FormattedStudent, ProgressCriteria } from '@oodikone/shared/types'
 import { StudentCourse } from '@oodikone/shared/types/studentData'
 
-dayjsExtend(isBetween)
 dayjsExtend(isSameOrBefore)
 dayjsExtend(isSameOrAfter)
 
@@ -70,7 +69,7 @@ export const hasPassedDuringAcademicYear = (courseGroups: StudentCourse[][], sta
     if (!isGroupPassed(group)) return false
     const passedCredits = group.filter(credit => credit.passed)
     return (
-      passedCredits.some(credit => dayjs(credit.date).isBetween(start, end)) &&
+      passedCredits.some(credit => isDateInRange(credit.date, start, end)) &&
       passedCredits.every(credit => dayjs(credit.date).isBefore(end))
     )
   })

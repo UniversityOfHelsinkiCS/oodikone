@@ -8,18 +8,15 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 
-import dayjs, { type Dayjs, extend as dayjsExtend } from 'dayjs'
-import isBetween from 'dayjs/plugin/isBetween'
+import dayjs, { type Dayjs } from 'dayjs'
 
-import { getStudentTotalCredits } from '@/common'
+import { getStudentTotalCredits, isDateInRange } from '@/common'
 import { hopsFilter as studyPlanFilter, creditDateFilter } from '@/components/FilterView/filters'
 import { useFilters } from '@/components/FilterView/useFilters'
 import { CollapsibleCreditRow } from '@/components/PopulationComponents/CreditGainStats/CollapsibleCreditRow'
 import { DateFormat } from '@/constants/date'
 import { formatDate } from '@/util/timeAndDate'
 import { FormattedStudent } from '@oodikone/shared/types'
-
-dayjsExtend(isBetween)
 
 type CreditsGainedTableProps = {
   filteredStudents: FormattedStudent[]
@@ -74,7 +71,7 @@ export const CreditsGainedTable = ({ filteredStudents, programmeGoalTime, type, 
     creditList = filteredStudents.map(({ studentNumber, courses }) => ({
       studentNumber,
       credits: getStudentTotalCredits({
-        courses: courses.filter(course => dayjs(course.date).isBetween(start, end)),
+        courses: courses.filter(course => isDateInRange(course.date, start, end)),
       }),
     }))
   }
