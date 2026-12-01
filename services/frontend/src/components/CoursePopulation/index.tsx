@@ -196,11 +196,7 @@ export const CoursePopulation = () => {
       ),
     },
     {
-      title: 'Courses of population',
-      content: <CoursePopulationCoursesWrapper filteredCourses={filteredCourses} filteredStudents={filteredStudents} />,
-    },
-    {
-      title: 'Credit gains',
+      title: 'Credit gain distribution',
       content: (
         <CoursePopulationCreditGainTable
           courseIds={populationCourseIds}
@@ -209,6 +205,10 @@ export const CoursePopulation = () => {
           to={dateTo}
         />
       ),
+    },
+    {
+      title: 'Courses of population',
+      content: <CoursePopulationCoursesWrapper filteredCourses={filteredCourses} filteredStudents={filteredStudents} />,
     },
     {
       anchorId: 'students',

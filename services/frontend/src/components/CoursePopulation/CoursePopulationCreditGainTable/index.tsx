@@ -7,16 +7,88 @@ import dayjs from 'dayjs'
 import { maxBy } from 'lodash-es'
 import { useState } from 'react'
 
+import { PercentageBar } from '@/components/common/PercentageBar'
 import { StyledCell } from '@/components/common/StyledCell'
 import { StyledTable } from '@/components/common/StyledTable'
 import { useLanguage } from '@/components/LanguagePicker/useLanguage'
 import { Loading } from '@/components/Loading'
+import { ExternalCreditFilterToggle } from '@/components/PopulationComponents/CreditGainStats/ExternalCreditFilterToggle'
 import { findCorrectProgramme } from '@/components/PopulationComponents/ProgrammeDist/util'
 import { useSemesters } from '@/hooks/useSemesters'
 import { useGetFacultiesQuery } from '@/redux/facultyStats'
 import { FormattedStudent, Name } from '@oodikone/shared/types'
 
-type CreditGainObj = Record<string, { credits: number; name: Name; students: string[] }>
+import {
+  groupStudentsByCredits,
+  StudentCredits,
+} from '@/components/CoursePopulation/CoursePopulationCreditGainTable/util'
+
+type CreditGainObj = Record<string, { credits: number; name: Name; students: StudentCredits[] }>
+
+const filterHelpText = 'Rajaa opiskelijat kurssista saatujen opintopisteiden perusteella'
+
+const FilterToggleCell = ({ studentNumbers }: { studentNumbers: string[] }) => (
+  <StyledCell>
+    <ExternalCreditFilterToggle helpText={filterHelpText} students={studentNumbers} />
+  </StyledCell>
+)
+
+const PercentageCell = ({ amount, total }: { amount: number; total: number }) => (
+  <StyledCell>{total ? <PercentageBar denominator={total} numerator={amount} /> : null}</StyledCell>
+)
+
+const PercentageHeaderCell = () => <StyledCell bold>Percentage of population</StyledCell>
+
+const CreditGainRow = ({
+  code,
+  name,
+  students,
+  credits,
+  totalStudents,
+}: { code: string; totalStudents: number } & CreditGainObj[string]) => {
+  const { getTextIn } = useLanguage()
+
+  return (
+    <TableRow>
+      <FilterToggleCell studentNumbers={students.map(({ studentNumber }) => studentNumber)} />
+      <StyledCell text>
+        {code} - {getTextIn(name)}
+      </StyledCell>
+      <StyledCell text>{students.length}</StyledCell>
+      <StyledCell text>{credits}</StyledCell>
+      <PercentageCell amount={students.length} total={totalStudents} />
+    </TableRow>
+  )
+}
+
+const CreditsGainedTable = ({ students }: { students: StudentCredits[] }) => (
+  <StyledTable showCellBorders sx={{ mt: 1 }}>
+    <TableHead>
+      <TableRow>
+        <StyledCell width={1} /* width: 1, forces the cell to collapse */ />
+        <StyledCell bold>Credits gained</StyledCell>
+        <StyledCell bold>Students</StyledCell>
+        <PercentageHeaderCell />
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      {groupStudentsByCredits(students).map(({ credits, studentNumbers }) => (
+        <TableRow key={credits}>
+          <FilterToggleCell studentNumbers={studentNumbers} />
+          <StyledCell text>{credits}</StyledCell>
+          <StyledCell text>{studentNumbers.length}</StyledCell>
+          <PercentageCell amount={studentNumbers.length} total={students.length} />
+        </TableRow>
+      ))}
+      <TableRow>
+        <StyledCell />
+        <StyledCell bold>Total</StyledCell>
+        <StyledCell bold>{students.length}</StyledCell>
+        <StyledCell />
+      </TableRow>
+    </TableBody>
+  </StyledTable>
+)
 
 const CreditGainTable = ({
   data,
@@ -28,40 +100,33 @@ const CreditGainTable = ({
   totalCredits: number
   totalStudents: number
   headerText: string
-}) => {
-  'use memo'
-  const { getTextIn } = useLanguage()
-
-  return (
-    <StyledTable showCellBorders sx={{ mt: 1 }}>
-      <TableHead>
-        <TableRow>
-          <StyledCell bold>{headerText}</StyledCell>
-          <StyledCell bold>Students</StyledCell>
-          <StyledCell bold>Credits</StyledCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {Object.entries(data)
-          .sort()
-          .map(([code, values]) => (
-            <TableRow key={code}>
-              <StyledCell text>
-                {code} - {getTextIn(values.name)}
-              </StyledCell>
-              <StyledCell text>{values.students.length}</StyledCell>
-              <StyledCell text>{values.credits}</StyledCell>
-            </TableRow>
-          ))}
-        <TableRow>
-          <StyledCell bold>Total</StyledCell>
-          <StyledCell bold>{totalStudents}</StyledCell>
-          <StyledCell bold>{totalCredits}</StyledCell>
-        </TableRow>
-      </TableBody>
-    </StyledTable>
-  )
-}
+}) => (
+  <StyledTable showCellBorders sx={{ mt: 1 }}>
+    <TableHead>
+      <TableRow>
+        <StyledCell width={1} /* width: 1, forces the cell to collapse */ />
+        <StyledCell bold>{headerText}</StyledCell>
+        <StyledCell bold>Students</StyledCell>
+        <StyledCell bold>Credits</StyledCell>
+        <PercentageHeaderCell />
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      {Object.entries(data)
+        .sort()
+        .map(([code, values]) => (
+          <CreditGainRow code={code} key={code} totalStudents={totalStudents} {...values} />
+        ))}
+      <TableRow>
+        <StyledCell />
+        <StyledCell bold>Total</StyledCell>
+        <StyledCell bold>{totalStudents}</StyledCell>
+        <StyledCell bold>{totalCredits}</StyledCell>
+        <StyledCell />
+      </TableRow>
+    </TableBody>
+  </StyledTable>
+)
 
 export const CoursePopulationCreditGainTable = ({
   students,
@@ -88,6 +153,7 @@ export const CoursePopulationCreditGainTable = ({
 
   let totalCredits = 0
   let totalStudents = 0
+  const allStudentCredits: StudentCredits[] = []
 
   students.forEach(student => {
     const courses = student.courses.filter(course => courseIds.includes(course.course_id))
@@ -122,10 +188,12 @@ export const CoursePopulationCreditGainTable = ({
       programmeCredits[programme.code] ??= { name: programme.name, students: [], credits: 0 }
       facultyCredits[faculty.code] ??= { name: faculty.name, students: [], credits: 0 }
 
-      programmeCredits[programme.code].students.push(student.studentNumber)
-      facultyCredits[faculty.code].students.push(student.studentNumber)
-
       const maxCredits = bestAttainmentByValue.credits
+      const studentCredits = { studentNumber: student.studentNumber, credits: maxCredits }
+
+      programmeCredits[programme.code].students.push(studentCredits)
+      facultyCredits[faculty.code].students.push(studentCredits)
+      allStudentCredits.push(studentCredits)
       programmeCredits[programme.code].credits += maxCredits
       facultyCredits[faculty.code].credits += maxCredits
 
@@ -156,6 +224,10 @@ export const CoursePopulationCreditGainTable = ({
           totalStudents={totalStudents}
         />
       ),
+    },
+    {
+      label: 'By credits gained',
+      render: <CreditsGainedTable students={allStudentCredits} />,
     },
   ]
 

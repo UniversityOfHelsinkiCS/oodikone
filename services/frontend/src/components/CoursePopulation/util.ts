@@ -2,6 +2,7 @@ import { SemestersData } from '@/hooks/useSemesters'
 import { FormattedStudent } from '@oodikone/shared/types'
 import { findCorrectProgramme } from '../PopulationComponents/ProgrammeDist/util'
 import { GetTextIn } from '../LanguagePicker/useLanguage'
+import dayjs from 'dayjs'
 
 export const getFromToDates = (
   from: number,
@@ -16,9 +17,13 @@ export const getFromToDates = (
 
   const findDateByCode = (code: number) => dataValues.find(item => item[key] === code)
 
+  const start = findDateByCode(from)?.startdate
+  const end = findDateByCode(to)?.enddate
+
   return {
-    dateFrom: findDateByCode(Number(from))?.startdate,
-    dateTo: findDateByCode(Number(to))?.enddate,
+    dateFrom: start ? dayjs(start).toISOString() : undefined,
+    /* Semester end in db is always 01-08-yyyy, so a day into the next semester */
+    dateTo: end ? dayjs(end).subtract(1, 'day').toISOString() : undefined,
   }
 }
 
