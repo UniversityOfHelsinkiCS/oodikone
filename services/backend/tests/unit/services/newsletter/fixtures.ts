@@ -60,12 +60,14 @@ export const programmeData = (code: string, name: string): NewsletterProgrammeDa
   basicStats,
   graduationStats,
   graduationTimesByCalendarYear: graduationStats.graduationTimes,
+  comboGraduationTimesByCalendarYear: null,
   programmesBeforeOrAfter: {
     direction: 'after',
     titles: ['Code', 'Programme', '2023', '2024', '2025'],
     rows: [['MH50_001', 'Matematiikan maisteri', '1', '2', '3']],
   },
   closeToGraduation: 12,
+  closeToGraduationCredits: 140,
   cancelled: { year: '2025', count: 7 },
 })
 

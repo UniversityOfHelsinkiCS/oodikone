@@ -22,7 +22,7 @@ const isInstalled = (command: string) => {
 }
 
 const canCompile = isInstalled('tectonic') && isInstalled('convert')
-const logoPath = path.resolve(__dirname, '../../../../../../newsletter/toska.pdf')
+const logoPath = path.resolve(__dirname, '../../../../src/services/newsletter/build/toska.pdf')
 
 void describe('Newsletter PDF', () => {
   // Set NEWSLETTER_OUTPUT_DIR to keep the generated example PDF
@@ -43,6 +43,8 @@ void describe('Newsletter PDF', () => {
           ...programmeData('MH50_001', 'Matematiikan ja tilastotieteen maisteriohjelma'),
           basicStats: closeBasicStats,
           graduationTimesByCalendarYear: wideGraduationTimesByCalendarYear,
+          comboGraduationTimesByCalendarYear: wideGraduationTimesByCalendarYear,
+          closeToGraduationCredits: 70,
           programmesBeforeOrAfter: null,
         },
       ]

@@ -11,31 +11,28 @@ import {
   renderChart,
 } from './charts'
 import { ProgrammesBeforeOrAfter, ProgrammesBeforeOrAfterDirection, NewsletterProgrammeData } from './data'
+import {
+  acceptedGraduatedDescription,
+  closeToGraduationDescription,
+  graduationTimesCharts,
+  type GraduationTimesChart,
+  programmesBeforeOrAfterDescription,
+} from './descriptions'
 import { now } from '@/util/clock'
 
+import { escapeLatex } from './latex'
+
+export { escapeLatex }
+
 const CHART_WIDTH = 900
-
-const latexSpecialCharacters: Record<string, string> = {
-  '\\': '\\textbackslash{}',
-  '&': '\\&',
-  '%': '\\%',
-  $: '\\$',
-  '#': '\\#',
-  _: '\\_',
-  '{': '\\{',
-  '}': '\\}',
-  '~': '\\textasciitilde{}',
-  '^': '\\textasciicircum{}',
-}
-
-export const escapeLatex = (text: string) => text.replace(/[\\&%$#_{}~^]/g, char => latexSpecialCharacters[char])
 
 const latexTemplate = (programmes: string[]) => `
 \\documentclass{report}
 
 \\usepackage[a4paper, left=1cm, right=1cm, bottom=2cm, top=1cm]{geometry}
 \\usepackage{graphicx}
-\\usepackage[hidelinks]{hyperref}
+\\usepackage[colorlinks, linkcolor=black, urlcolor=blue]{hyperref}
+\\usepackage{parskip}
 \\usepackage{booktabs}
 \\usepackage{xltabular}
 
@@ -70,6 +67,7 @@ ${programmes.join('\n')}
 export const chartFileNames = (code: string) => ({
   acceptedGraduated: `${code}-accepted-graduated`,
   averageGraduation: `${code}-average-graduation`,
+  comboGraduation: `${code}-average-graduation-combo`,
   closeToGraduation: `${code}-close-to-graduation`,
 })
 
@@ -112,10 +110,36 @@ ${rows}
 `
 }
 
-const latexChartSection = (heading: string, fileName: string, maxHeight: string) => `
+const latexChart = (fileName: string, maxHeight: string) =>
+  `\\includegraphics[width=\\textwidth,height=${maxHeight},keepaspectratio]{${fileName}}`
+
+const latexChartSection = (heading: string, fileName: string, maxHeight: string, description: string) => `
 \\section{${heading}}
-\\includegraphics[width=\\textwidth,height=${maxHeight},keepaspectratio]{${fileName}}
+${latexChart(fileName, maxHeight)}
+
+${description}`
+
+const graduationTimesFileName = (code: string, chart: GraduationTimesChart) => {
+  const files = chartFileNames(code)
+  return chart.isCombo ? files.comboGraduation : files.averageGraduation
+}
+
+const latexGraduationTimes = (programme: NewsletterProgrammeData) => {
+  const charts = graduationTimesCharts(programme)
+  const maxHeight = charts.length > 1 ? '0.36\\textheight' : '0.5\\textheight'
+  const chartSections = charts.map(
+    chart => `
+\\textbf{${chart.heading}}\\par
+${latexChart(graduationTimesFileName(programme.code, chart), maxHeight)}
+
+${chart.description}
 `
+  )
+  return `
+\\section{Graduation times by graduation year}
+Graduation years are calendar years.
+${chartSections.join('\n\\medskip\n')}`
+}
 
 const pageBreak = '\n\\vfill\n\\clearpage\n'
 const evenSpace = '\n\\vfill\n'
@@ -125,18 +149,23 @@ export const latexProgrammeTemplate = (programme: NewsletterProgrammeData) => {
   const code = escapeLatex(programme.code)
   const files = chartFileNames(programme.code)
 
-  const acceptedGraduated = latexChartSection('Accepted vs Graduated', files.acceptedGraduated, '0.3\\textheight')
+  const acceptedGraduated = latexChartSection(
+    'Accepted vs Graduated',
+    files.acceptedGraduated,
+    '0.24\\textheight',
+    acceptedGraduatedDescription(programme.code)
+  )
   const closeToGraduation = latexChartSection(
     'Close to graduation and cancelled',
     files.closeToGraduation,
-    '0.22\\textheight'
+    '0.16\\textheight',
+    closeToGraduationDescription(programme.code, programme.closeToGraduationCredits)
   )
-  const averageGraduation = latexChartSection(
-    'Graduation times by graduation year',
-    files.averageGraduation,
-    '0.55\\textheight'
-  )
-  const programmesBeforeOrAfter = latexProgrammesBeforeOrAfter(programme.programmesBeforeOrAfter)
+  const averageGraduation = latexGraduationTimes(programme)
+  const { programmesBeforeOrAfter: table } = programme
+  const programmesBeforeOrAfter = table
+    ? latexProgrammesBeforeOrAfter(table) + programmesBeforeOrAfterDescription(programme.code, table.direction)
+    : ''
 
   const pages = [[acceptedGraduated, closeToGraduation], [averageGraduation, programmesBeforeOrAfter].filter(Boolean)]
 
@@ -155,15 +184,17 @@ export const generateNewsletterCharts = (programmes: NewsletterProgrammeData[]) 
   const files: Record<string, string> = {}
   for (const programme of programmes) {
     const fileNames = chartFileNames(programme.code)
-    const graduationTimes = programme.graduationTimesByCalendarYear
     files[`${fileNames.acceptedGraduated}.svg`] = renderChart(acceptedGraduatedOption(programme.basicStats), {
       width: CHART_WIDTH,
       height: 380,
     })
-    files[`${fileNames.averageGraduation}.svg`] = renderChart(graduationTimesOption(graduationTimes), {
-      width: CHART_WIDTH,
-      height: graduationTimesChartHeight(graduationTimes.medians.length),
-    })
+    for (const chart of graduationTimesCharts(programme)) {
+      const { graduationTimes } = chart
+      files[`${graduationTimesFileName(programme.code, chart)}.svg`] = renderChart(
+        graduationTimesOption(graduationTimes),
+        { width: CHART_WIDTH, height: graduationTimesChartHeight(graduationTimes.medians.length) }
+      )
+    }
     files[`${fileNames.closeToGraduation}.svg`] = renderChart(
       closeToGraduationCancelledOption({
         closeToGraduation: programme.closeToGraduation,

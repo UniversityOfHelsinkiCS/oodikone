@@ -1,10 +1,6 @@
 export const SECTION_QUERY_PARAM = 'section'
 
-export const toSectionSlug = (title: string): string =>
-  title
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, '-')
-    .replace(/^-+|-+$/g, '')
+export { toSectionSlug } from '@oodikone/shared/util/sectionLink'
 
 export const buildUrlWithParam = (href: string, param: string, value: string): string => {
   const url = new URL(href)

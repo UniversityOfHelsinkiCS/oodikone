@@ -99,7 +99,7 @@ export const graduationTimesOption = (graduationTimes: ChartGraduationTimes): Ch
     series: series.map(({ name, key }) => ({
       name,
       type: 'bar',
-      barWidth: 14,
+      barWidth: 12,
       itemStyle: { color: graduationTimeColors[key] },
       data: graduationTimes.medians.map(({ statistics }) => statistics[key]),
       label: {
@@ -113,7 +113,7 @@ export const graduationTimesOption = (graduationTimes: ChartGraduationTimes): Ch
 }
 
 /** Magic numbers to approximate chart height */
-export const graduationTimesChartHeight = (yearCount: number) => Math.max(yearCount, 1) * 70 + 110
+export const graduationTimesChartHeight = (yearCount: number) => Math.max(yearCount, 1) * 55 + 110
 
 export const closeToGraduationCancelledOption = ({
   closeToGraduation,
