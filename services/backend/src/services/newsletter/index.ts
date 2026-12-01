@@ -132,7 +132,7 @@ export const latexProgrammeTemplate = (programme: NewsletterProgrammeData) => {
     '0.22\\textheight'
   )
   const averageGraduation = latexChartSection(
-    'Average graduation times by graduation year',
+    'Graduation times by graduation year',
     files.averageGraduation,
     '0.55\\textheight'
   )
@@ -155,7 +155,7 @@ export const generateNewsletterCharts = (programmes: NewsletterProgrammeData[]) 
   const files: Record<string, string> = {}
   for (const programme of programmes) {
     const fileNames = chartFileNames(programme.code)
-    const { graduationTimes } = programme.graduationStats
+    const graduationTimes = programme.graduationTimesByCalendarYear
     files[`${fileNames.acceptedGraduated}.svg`] = renderChart(acceptedGraduatedOption(programme.basicStats), {
       width: CHART_WIDTH,
       height: 380,

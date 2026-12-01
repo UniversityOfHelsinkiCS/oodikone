@@ -47,9 +47,9 @@ void describe('LaTeX generator', () => {
     assert.include(firstPage, '\\section{Close to graduation and cancelled}')
     assert.isAbove(
       secondPage.indexOf('\\section{Programmes graduates have continued to}'),
-      secondPage.indexOf('\\section{Average graduation times by graduation year}')
+      secondPage.indexOf('\\section{Graduation times by graduation year}')
     )
-    assert.isAbove(secondPage.indexOf('\\section{Average graduation times by graduation year}'), -1)
+    assert.isAbove(secondPage.indexOf('\\section{Graduation times by graduation year}'), -1)
   })
 
   it('should escape LaTeX special characters', () => {
