@@ -55,7 +55,7 @@ export const NavigationButton = ({ item }: { item: NavigationItem }) => {
       return true
     }
 
-    if (['banners', 'users', 'updater'].includes(subItemKey) && checkUserAccess(['admin'], roles)) {
+    if (['banners', 'newsletters', 'users', 'updater'].includes(subItemKey) && checkUserAccess(['admin'], roles)) {
       return true
     }
 

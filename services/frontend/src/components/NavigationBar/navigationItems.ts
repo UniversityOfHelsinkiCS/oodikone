@@ -42,6 +42,7 @@ export const navigationItems: Record<string, NavigationItem> = {
     label: 'Admin',
     items: [
       { key: 'banners', label: 'Banners', path: '/banners', reqRights: ['admin'] },
+      { key: 'newsletters', label: 'Newsletters', path: '/newsletters', reqRights: ['admin'] },
       { key: 'updater', label: 'Updater', path: '/updater', reqRights: ['admin'] },
       { key: 'users', label: 'Users', path: '/users', reqRights: ['admin'] },
     ],

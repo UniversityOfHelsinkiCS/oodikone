@@ -68,6 +68,7 @@ export const RTKApi = createApi({
     'Banners',
     'CompletedCoursesSearchList',
     'CustomPopulationSearches',
+    'Newsletters',
     'ProgressCriteria',
     'Semester',
     'Students',

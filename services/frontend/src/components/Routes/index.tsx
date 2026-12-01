@@ -18,6 +18,7 @@ import { CourseStatistics } from '@/pages/CourseStatistics'
 import { Faculties } from '@/pages/Faculties'
 import { Feedback } from '@/pages/Feedback'
 import { FrontPage } from '@/pages/FrontPage'
+import { Newsletters } from '@/pages/Newsletters'
 import { Students } from '@/pages/Students'
 import { StudentDetails } from '@/pages/Students/StudentDetails'
 import { StudentSearch } from '@/pages/Students/StudentSearch'
@@ -44,6 +45,7 @@ export const Routes = () => (
 
         <Route element={<ProtectedRoute requiredRoles={['admin']} />}>
           <Route element={<Banners />} path="/banners" />
+          <Route element={<Newsletters />} path="/newsletters" />
           <Route element={<Updater />} path="/updater" />
           <Route element={<Users />} path="/users/:userid?" />
         </Route>
