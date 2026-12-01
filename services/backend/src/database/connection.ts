@@ -28,6 +28,7 @@ import {
   BannerModel,
   CustomPopulationSearchModel,
   ExcludedCourseModel,
+  NewsletterModel,
   OpenUniPopulationSearchModel,
   ProgressCriteriaModel,
   StudyGuidanceGroupTagModel,
@@ -119,6 +120,7 @@ const sequelizeKone = new Sequelize(conf.DB_URL_KONE!, {
     BannerModel,
     CustomPopulationSearchModel,
     ExcludedCourseModel,
+    NewsletterModel,
     OpenUniPopulationSearchModel,
     ProgressCriteriaModel,
     StudyGuidanceGroupTagModel,
@@ -179,7 +181,11 @@ const initializeDatabaseConnection = async () => {
       await migrator.up()
       logger.info({ message: `${dbName} migrations up to date` })
     } catch (error) {
-      logger.error({ message: `${dbName} migrations failed`, meta: error })
+      if (error instanceof Error)
+        logger.error({
+          message: `${dbName} migrations failed`,
+          meta: { message: error?.message },
+        })
       throw error
     }
   }
