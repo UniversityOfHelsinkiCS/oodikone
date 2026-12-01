@@ -5,7 +5,12 @@ import path from 'node:path'
 import { describe, it, assert } from 'vitest'
 
 import { generateNewsletterCharts, generateNewsletterSource } from '@/services/newsletter'
-import { closeBasicStats, programmeData, wideGraduationStats, wideProgrammesBeforeOrAfter } from './fixtures'
+import {
+  closeBasicStats,
+  programmeData,
+  wideGraduationTimesByCalendarYear,
+  wideProgrammesBeforeOrAfter,
+} from './fixtures'
 
 const isInstalled = (command: string) => {
   try {
@@ -31,13 +36,13 @@ void describe('Newsletter PDF', () => {
       const programmes = [
         {
           ...programmeData('KH50_001', 'Matemaattisten tieteiden kandiohjelma'),
-          graduationStats: wideGraduationStats,
+          graduationTimesByCalendarYear: wideGraduationTimesByCalendarYear,
           programmesBeforeOrAfter: wideProgrammesBeforeOrAfter,
         },
         {
           ...programmeData('MH50_001', 'Matematiikan ja tilastotieteen maisteriohjelma'),
           basicStats: closeBasicStats,
-          graduationStats: wideGraduationStats,
+          graduationTimesByCalendarYear: wideGraduationTimesByCalendarYear,
           programmesBeforeOrAfter: null,
         },
       ]

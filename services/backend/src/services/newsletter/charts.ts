@@ -10,10 +10,13 @@ export const graphColors = ['#7cb5ec', '#90ed7d', '#434348', '#f7a35c', '#FFF000
 const graduationTimeColors = { onTime: '#90a959', yearOver: '#fee191', wayOver: '#fb6962' }
 const labelColor = '#424949'
 
+// ECharts SSR estimates text widths with Arial metrics, and Liberation Sans is Arial metric-compatible
+const CHART_FONT_FAMILY = 'Liberation Sans'
+
 export const renderChart = (option: ChartOption, { width, height }: ChartSize) => {
   const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height })
   try {
-    chart.setOption({ animation: false, ...option })
+    chart.setOption({ animation: false, textStyle: { fontFamily: CHART_FONT_FAMILY }, ...option })
     return chart.renderToSVGString()
   } finally {
     chart.dispose()
@@ -73,11 +76,7 @@ export const acceptedGraduatedOption = (stats: BasicStats): ChartOption => ({
   series: acceptedGraduatedSeries(stats),
 })
 
-export const graduationYearLabel = (year: string, averageSemesters: number) =>
-  `${year} (avg ${averageSemesters.toFixed(1)} semesters)`
-
 export const graduationTimesOption = (graduationTimes: ChartGraduationTimes): ChartOption => {
-  const categories = graduationTimes.medians.map(({ name, average }) => graduationYearLabel(name, average))
   const series = [
     { name: `On time (≤ ${graduationTimes.goal} semesters)`, key: 'onTime' },
     { name: 'Max. year overtime', key: 'yearOver' },
@@ -87,22 +86,34 @@ export const graduationTimesOption = (graduationTimes: ChartGraduationTimes): Ch
   // NOTE: Many magic numbers
   return {
     legend: { bottom: 0, itemGap: 24 },
-    grid: { top: 20, left: 20, right: 30, bottom: 40, containLabel: true },
-    xAxis: { type: 'value', minInterval: 1, name: 'Number of students', nameLocation: 'middle', nameGap: 28 },
-    yAxis: { type: 'category', data: categories, inverse: true },
+    grid: { top: 30, left: 20, right: 40, bottom: 50, containLabel: true },
+    xAxis: { type: 'value', min: 0, minInterval: 1, name: 'Number of students', nameLocation: 'middle', nameGap: 28 },
+    yAxis: {
+      type: 'category',
+      data: graduationTimes.medians.map(({ name }) => name),
+      inverse: true,
+      name: 'Graduation year',
+      nameLocation: 'start',
+      nameGap: 12,
+    },
     series: series.map(({ name, key }) => ({
       name,
       type: 'bar',
-      stack: 'total',
+      barWidth: 14,
       itemStyle: { color: graduationTimeColors[key] },
       data: graduationTimes.medians.map(({ statistics }) => statistics[key]),
-      label: { show: true, color: labelColor, formatter: ({ value }: { value: number }) => (value ? `${value}` : '') },
+      label: {
+        show: true,
+        position: 'right',
+        color: labelColor,
+        formatter: ({ value }: { value: number }) => (value ? `${value}` : ''),
+      },
     })),
   }
 }
 
 /** Magic numbers to approximate chart height */
-export const graduationTimesChartHeight = (yearCount: number) => Math.max(yearCount, 1) * 45 + 80
+export const graduationTimesChartHeight = (yearCount: number) => Math.max(yearCount, 1) * 70 + 110
 
 export const closeToGraduationCancelledOption = ({
   closeToGraduation,

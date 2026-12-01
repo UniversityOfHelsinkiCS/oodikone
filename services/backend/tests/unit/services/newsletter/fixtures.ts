@@ -1,3 +1,4 @@
+import { ChartGraduationTimes } from '@oodikone/shared/types/graduations'
 import { BasicStats, ProgrammeGraduationStats } from '@oodikone/shared/types/studyProgramme'
 import { NewsletterProgrammeData } from '@/services/newsletter/data'
 
@@ -58,6 +59,7 @@ export const programmeData = (code: string, name: string): NewsletterProgrammeDa
   name,
   basicStats,
   graduationStats,
+  graduationTimesByCalendarYear: graduationStats.graduationTimes,
   programmesBeforeOrAfter: {
     direction: 'after',
     titles: ['Code', 'Programme', '2023', '2024', '2025'],
@@ -79,19 +81,16 @@ export const wideProgrammesBeforeOrAfter: NewsletterProgrammeData['programmesBef
   ],
 }
 
-export const wideGraduationStats: ProgrammeGraduationStats = {
-  ...graduationStats,
-  graduationTimes: {
-    goal: 6,
-    medians: Array.from({ length: 10 }, (_, index) => ({
-      name: `${2025 - index} - ${2026 - index}`,
-      amount: 20 + index,
-      median: 7,
-      average: 6.5 + index / 10,
-      statistics: { onTime: 10 + index, yearOver: 6, wayOver: 4 },
-      times: [],
-    })),
-  },
+export const wideGraduationTimesByCalendarYear: ChartGraduationTimes = {
+  goal: 6,
+  medians: Array.from({ length: 10 }, (_, index) => ({
+    name: `${2025 - index}`,
+    amount: 20 + index,
+    median: 7,
+    average: 6.5 + index / 10,
+    statistics: { onTime: 10 + index, yearOver: 6, wayOver: 4 },
+    times: [],
+  })),
 }
 
 export const closeBasicStats: BasicStats = {

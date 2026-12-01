@@ -59,11 +59,12 @@ void describe('Newsletter charts', () => {
     )
   })
 
-  it('should break down graduation times per year with averages', () => {
+  it('should break down graduation times per graduation year as separate bars', () => {
     const option = graduationTimesOption(graduationStats.graduationTimes)
-    const series = option.series as Series[]
+    const series = option.series as (Series & { stack?: string })[]
 
-    assert.deepEqual((option.yAxis as Axis).data, ['2025 (avg 7.3 semesters)', '2024 (avg 6.5 semesters)'])
+    assert.deepEqual((option.yAxis as Axis).data, ['2025', '2024'])
+    assert.isTrue(series.every(({ stack }) => stack === undefined))
     assert.deepEqual(
       series.map(({ data }) => data),
       [

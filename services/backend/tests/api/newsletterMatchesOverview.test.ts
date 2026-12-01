@@ -6,7 +6,7 @@ import { CloseToGraduationResBody } from '@oodikone/shared/routes/closeToGraduat
 import { Name } from '@oodikone/shared/types'
 import { BasicStats, ProgrammeGraduationStats } from '@oodikone/shared/types/studyProgramme'
 import { escapeLatex, latexProgrammesBeforeOrAfter } from '@/services/newsletter'
-import { acceptedGraduatedOption, graduationTimesOption, graduationYearLabel } from '@/services/newsletter/charts'
+import { acceptedGraduatedOption, graduationTimesOption } from '@/services/newsletter/charts'
 import { getNewsletterProgrammeData, NewsletterProgrammeData } from '@/services/newsletter/data'
 import { initTests, ResponseWithBody } from '../utils'
 
@@ -18,6 +18,7 @@ const adminHeaders = {
 }
 
 const overviewQuery = 'year_type=ACADEMIC_YEAR&special_groups=SPECIAL_EXCLUDED&combined_programme='
+const calendarYearOverviewQuery = 'year_type=CALENDAR_YEAR&special_groups=SPECIAL_EXCLUDED&combined_programme='
 
 type Series = { name: string; data: number[] }
 type PointSeries = { name: string; data: { value: number }[] }
@@ -42,6 +43,7 @@ void describe('Newsletter numbers match the programme overview', () => {
   describe.each(PROGRAMMES)('$code', ({ code, direction }) => {
     let basicStats: BasicStats
     let graduationStats: ProgrammeGraduationStats
+    let calendarYearGraduationStats: ProgrammeGraduationStats
     let closeToGraduation: CloseToGraduationResBody
     let newsletter: NewsletterProgrammeData
 
@@ -52,14 +54,18 @@ void describe('Newsletter numbers match the programme overview', () => {
       const graduationStatsRes = (await request(app)
         .get(`/studyprogrammes/${code}/graduationstats?${overviewQuery}`)
         .set(adminHeaders)) as ResponseWithBody<ProgrammeGraduationStats>
+      const calendarYearGraduationStatsRes = (await request(app)
+        .get(`/studyprogrammes/${code}/graduationstats?${calendarYearOverviewQuery}`)
+        .set(adminHeaders)) as ResponseWithBody<ProgrammeGraduationStats>
       const closeToGraduationRes = (await request(app)
         .get('/close-to-graduation')
         .set(adminHeaders)) as ResponseWithBody<CloseToGraduationResBody>
 
       basicStats = basicStatsRes.body
       graduationStats = graduationStatsRes.body
+      calendarYearGraduationStats = calendarYearGraduationStatsRes.body
       closeToGraduation = closeToGraduationRes.body
-      newsletter = await getNewsletterProgrammeData(code)
+      newsletter = (await getNewsletterProgrammeData(code))!
     }, 120_000)
 
     it('has data in the overview to compare against', () => {
@@ -78,15 +84,15 @@ void describe('Newsletter numbers match the programme overview', () => {
       assert.deepEqual(plotted('Graduated'), overviewSeries(basicStats, 'Graduated'))
     })
 
-    it('plots the same graduation time breakdown and averages per graduation year', () => {
-      const { medians, goal } = graduationStats.graduationTimes
-      const option = graduationTimesOption(newsletter.graduationStats.graduationTimes)
+    it('plots the same graduation time breakdown per calendar graduation year', () => {
+      const { medians, goal } = calendarYearGraduationStats.graduationTimes
+      const option = graduationTimesOption(newsletter.graduationTimesByCalendarYear)
       const series = option.series as Series[]
 
-      assert.strictEqual(newsletter.graduationStats.graduationTimes.goal, goal)
+      assert.strictEqual(newsletter.graduationTimesByCalendarYear.goal, goal)
       assert.deepEqual(
         (option.yAxis as { data: string[] }).data,
-        medians.map(({ name, average }) => graduationYearLabel(name, average))
+        medians.map(({ name }) => name)
       )
       assert.deepEqual(
         series.map(({ data }) => data),
