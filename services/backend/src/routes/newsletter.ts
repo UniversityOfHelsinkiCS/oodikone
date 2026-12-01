@@ -7,7 +7,6 @@ import {
   getNewsletter,
   getNewsletters,
   NewsletterPayload as NewsletterResBody,
-  regenerateNewsletter,
   updateNewsletter,
 } from '../services/newsletter/crud'
 import { getDegreeProgrammesOfFaculty } from '../services/faculty/faculty'
@@ -53,20 +52,6 @@ router.post<never, CanError<Newsletter>, NewsletterResBody>('/', async (req, res
   } catch (error) {
     if (error instanceof Error) logger.error('Failed to create newsletter', { message: error?.message })
     return res.status(400).end()
-  }
-})
-
-router.post<IdParams, CanError<Newsletter>>('/:id/regenerate', async (req, res) => {
-  const id = Number(req.params.id)
-  if (isNaN(id)) return res.status(400).json({ error: 'Incorrect id' })
-
-  try {
-    const newsletter = await regenerateNewsletter(id)
-    if (!newsletter) return res.status(404).end()
-    return res.json(newsletter)
-  } catch (error) {
-    if (error instanceof Error) logger.error('Failed to regenerate newsletter', { message: error.message })
-    return res.status(500).json({ error: 'Failed to regenerate newsletter' })
   }
 })
 

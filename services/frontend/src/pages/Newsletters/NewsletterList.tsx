@@ -54,7 +54,7 @@ export const NewsletterList = ({
 }: {
   newsletters: Newsletter[]
   onDelete: (id: number) => void
-  onRegenerate: (id: number) => void
+  onRegenerate: (newsletter: Newsletter) => void
   regeneratingId: number | null
 }) => {
   if (!newsletters.length) return <Typography>No newsletters generated yet</Typography>
@@ -92,11 +92,7 @@ export const NewsletterList = ({
               </Tooltip>
               <Tooltip title="Regenerate with current data">
                 <span>
-                  <IconButton
-                    disabled={regeneratingId !== null}
-                    onClick={() => onRegenerate(newsletter.id)}
-                    size="small"
-                  >
+                  <IconButton disabled={regeneratingId !== null} onClick={() => onRegenerate(newsletter)} size="small">
                     {regeneratingId === newsletter.id ? (
                       <CircularProgress size={20} />
                     ) : (
