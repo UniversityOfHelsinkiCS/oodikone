@@ -12,19 +12,20 @@ import TableRow from '@mui/material/TableRow'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
-import type { Newsletter } from '@/redux/newsletters'
+import { fetchNewsletterPdf, type Newsletter } from '@/redux/newsletters'
 
-const toPdfUrl = (newsletter: Newsletter) =>
-  URL.createObjectURL(new Blob([new Uint8Array(newsletter.pdf.data)], { type: 'application/pdf' }))
+const toPdfUrl = async (newsletter: Newsletter) => URL.createObjectURL(await fetchNewsletterPdf(newsletter.id))
 
-const openPdf = (newsletter: Newsletter) => {
-  const url = toPdfUrl(newsletter)
-  window.open(url, '_blank', 'noopener')
+const openPdf = async (newsletter: Newsletter) => {
+  // Opened before the fetch so that the browser doesn't treat it as a pop-up
+  const pdfWindow = window.open('', '_blank')
+  const url = await toPdfUrl(newsletter)
+  if (pdfWindow) pdfWindow.location.href = url
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-const downloadPdf = (newsletter: Newsletter) => {
-  const url = toPdfUrl(newsletter)
+const downloadPdf = async (newsletter: Newsletter) => {
+  const url = await toPdfUrl(newsletter)
   const link = document.createElement('a')
   link.href = url
   link.download = `${newsletter.title}.pdf`
@@ -81,16 +82,16 @@ export const NewsletterList = ({
             <TableCell>{new Date(newsletter.generatedAt).toLocaleString()}</TableCell>
             <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
               <Tooltip title="Open">
-                <IconButton onClick={() => openPdf(newsletter)} size="small">
+                <IconButton onClick={() => void openPdf(newsletter)} size="small">
                   <VisibilityIcon fontSize="small" />
                 </IconButton>
               </Tooltip>
               <Tooltip title="Download">
-                <IconButton onClick={() => downloadPdf(newsletter)} size="small">
+                <IconButton onClick={() => void downloadPdf(newsletter)} size="small">
                   <DownloadIcon fontSize="small" />
                 </IconButton>
               </Tooltip>
-              <Tooltip title="Regenerate with current data">
+              <Tooltip title="Generate a new copy with current data">
                 <span>
                   <IconButton disabled={regeneratingId !== null} onClick={() => onRegenerate(newsletter)} size="small">
                     {regeneratingId === newsletter.id ? (

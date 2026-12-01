@@ -59,6 +59,9 @@ export const callApi = async (
   }
 }
 
+export const fetchFile = async (url: string): Promise<Blob> =>
+  (await api.get<Blob>(url, { headers: getHeaders(), responseType: 'blob' })).data
+
 // Redux-toolkit query based API
 // Api can be extended with enhanceEndpoints method
 // All tags used for invalidating cache must be defined here

@@ -2,7 +2,7 @@ import { Express } from 'express'
 import request from 'supertest'
 import { describe, it, beforeAll, assert, afterAll } from 'vitest'
 
-import type { Newsletter } from '@oodikone/shared/models/kone'
+import type { NewsletterInfo as Newsletter } from '@oodikone/shared/models/kone'
 import { initTests, ResponseWithBody } from '../utils'
 
 const adminHeaders = {
@@ -59,11 +59,25 @@ describe('Newsletters', { concurrent: false }, () => {
     )
   })
 
-  it('should get a newsletter', async () => {
+  it('should get a newsletter without its PDF', async () => {
     const res = (await request(app).get(`/newsletter/${id}`).set(adminHeaders)) as ResponseWithBody<Newsletter>
 
     assert.strictEqual(res.status, 200)
     assert.deepEqual(res.body.programmeCodes, ['KH50_005'])
+    assert.notProperty(res.body, 'pdf')
+  })
+
+  it('should serve the PDF of a newsletter as a file', async () => {
+    const res = await request(app).get(`/newsletter/${id}/pdf`).set(adminHeaders)
+
+    assert.strictEqual(res.status, 200)
+    assert.match(res.headers['content-type'], /^application\/pdf/)
+    assert.strictEqual((res.body as Buffer).subarray(0, 5).toString(), '%PDF-')
+  })
+
+  it('should return 404 for the PDF of a missing newsletter', async () => {
+    const res = await request(app).get('/newsletter/999999/pdf').set(adminHeaders)
+    assert.strictEqual(res.status, 404)
   })
 
   it('should return 404 for a missing newsletter', async () => {

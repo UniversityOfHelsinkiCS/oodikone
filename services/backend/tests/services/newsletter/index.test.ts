@@ -2,7 +2,7 @@ import { describe, it, beforeAll, assert } from 'vitest'
 
 import { initializeDatabaseConnection } from '@/database/connection'
 import { generateNewsletterCharts, generateNewsletterSource } from '@/services/newsletter'
-import { getNewsletterProgrammeData } from '@/services/newsletter/data'
+import { getNewsletterProgrammesData } from '@/services/newsletter/data'
 
 void describe('Newsletter', () => {
   beforeAll(async () => {
@@ -10,7 +10,7 @@ void describe('Newsletter', () => {
   })
 
   it('should return LaTeX source and graphs of the programme', async () => {
-    const programmes = [(await getNewsletterProgrammeData('KH50_005'))!]
+    const programmes = [(await getNewsletterProgrammesData(['KH50_005']))[0]!]
     const tex = generateNewsletterSource(programmes)
     const files = generateNewsletterCharts(programmes)
 

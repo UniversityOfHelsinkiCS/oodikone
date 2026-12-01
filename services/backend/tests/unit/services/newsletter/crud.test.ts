@@ -10,7 +10,7 @@ import {
   updateNewsletter,
 } from '@/services/newsletter/crud'
 import { generateNewsletterPdf } from '@/services/newsletter'
-import { getNewsletterProgrammeData } from '@/services/newsletter/data'
+import { getNewsletterProgrammesData } from '@/services/newsletter/data'
 import { programmeData } from './fixtures'
 
 vi.mock('@/models/kone', async importOriginal => ({
@@ -24,7 +24,7 @@ vi.mock('@/models/kone', async importOriginal => ({
 }))
 
 vi.mock('@/services/newsletter/data', () => ({
-  getNewsletterProgrammeData: vi.fn(),
+  getNewsletterProgrammesData: vi.fn(),
 }))
 
 vi.mock('@/services/newsletter', () => ({
@@ -56,14 +56,17 @@ const modelInstance = (values: Newsletter) => ({
 describe('Newsletter CRUD service', { concurrent: false }, () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    vi.mocked(getNewsletterProgrammeData).mockImplementation(code => Promise.resolve(programmeData(code, code)))
+    vi.mocked(getNewsletterProgrammesData).mockImplementation(codes =>
+      Promise.resolve(codes.map(code => programmeData(code, code)))
+    )
     vi.mocked(generateNewsletterPdf).mockResolvedValue(generatedPdf)
   })
 
-  it('should list newsletters', async () => {
+  it('should list newsletters without their PDFs', async () => {
     model.findAll.mockResolvedValue([newsletter] as never)
 
     assert.deepEqual(await getNewsletters(), [newsletter])
+    assert.deepEqual(model.findAll.mock.calls[0][0]?.attributes, { exclude: ['pdf'] })
   })
 
   it('should get a newsletter by id', async () => {
@@ -72,13 +75,14 @@ describe('Newsletter CRUD service', { concurrent: false }, () => {
     assert.deepEqual(await getNewsletter(1), newsletter)
   })
 
-  it('should create a newsletter from programme data', async () => {
+  it('should create a newsletter from programme data without returning the PDF', async () => {
     model.create.mockResolvedValue(modelInstance(newsletter))
 
     const created = await createNewsletter('Title', ['KH50_005'])
 
-    assert.deepEqual(vi.mocked(getNewsletterProgrammeData).mock.calls, [['KH50_005']])
-    assert.deepEqual(created, newsletter)
+    assert.deepEqual(vi.mocked(getNewsletterProgrammesData).mock.calls, [[['KH50_005']]])
+    assert.notProperty(created, 'pdf')
+    assert.strictEqual(created?.title, newsletter.title)
   })
 
   it('should update a newsletter', async () => {

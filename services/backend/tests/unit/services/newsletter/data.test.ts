@@ -2,7 +2,11 @@ import { describe, it, assert } from 'vitest'
 
 import { CloseToGraduationData } from '@oodikone/shared/routes/populations'
 import { DegreeProgrammeType } from '@oodikone/shared/types'
-import { buildProgrammesBeforeOrAfter, countCloseToGraduation, getLatestCancelled } from '@/services/newsletter/data'
+import {
+  buildProgrammesBeforeOrAfter,
+  countCloseToGraduationByProgramme,
+  getLatestCancelled,
+} from '@/services/newsletter/data'
 import { basicStats, graduationStats } from './fixtures'
 
 const studentIn = (code: string) => ({ programme: { code } }) as CloseToGraduationData
@@ -26,13 +30,13 @@ void describe('Newsletter data', () => {
     assert.isNull(buildProgrammesBeforeOrAfter(graduationStats, DegreeProgrammeType.DOCTOR))
   })
 
-  it('should count close to graduation students of the programme only', () => {
+  it('should count close to graduation students per programme', () => {
     const data = {
       bachelor: [studentIn('KH50_001'), studentIn('KH50_005')],
       masterAndLicentiate: [studentIn('KH50_001')],
     }
 
-    assert.strictEqual(countCloseToGraduation(data, 'KH50_001'), 2)
+    assert.deepEqual(countCloseToGraduationByProgramme(data), { KH50_001: 2, KH50_005: 1 })
   })
 
   it('should take cancelled count of the latest year', () => {

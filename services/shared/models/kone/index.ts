@@ -1,7 +1,7 @@
 export type { Banner } from './banner'
 export type { CustomPopulationSearch } from './customPopulationSearch'
 export type { ExcludedCourse } from './excludedCourse'
-export type { Newsletter } from './newsletter'
+export type { Newsletter, NewsletterInfo } from './newsletter'
 export type { OpenUniPopulationSearch } from './openUniPopulationSearch'
 export type { ProgressCriteria } from './progressCriteria'
 export type { StudyGuidanceGroupTag } from './studyGuidanceGroupTag'

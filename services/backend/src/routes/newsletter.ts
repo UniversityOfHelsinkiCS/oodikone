@@ -1,10 +1,11 @@
 import { Router } from 'express'
 
-import type { Newsletter } from '@oodikone/shared/models/kone'
+import type { NewsletterInfo } from '@oodikone/shared/models/kone'
 import {
   createNewsletter,
   deleteNewsletter,
   getNewsletter,
+  getNewsletterPdf,
   getNewsletters,
   NewsletterPayload as NewsletterResBody,
   updateNewsletter,
@@ -17,7 +18,7 @@ const router = Router()
 
 type IdParams = { id: string }
 
-router.get<never, Newsletter[]>('/', async (_req, res) => {
+router.get<never, NewsletterInfo[]>('/', async (_req, res) => {
   res.json(await getNewsletters())
 })
 
@@ -30,7 +31,19 @@ router.get<{ code: string }, CanError<string[]>>('/faculties/:code/programmes', 
   }
 })
 
-router.get<IdParams, CanError<Newsletter>>('/:id', async (req, res) => {
+router.get<IdParams>('/:id/pdf', async (req, res) => {
+  const id = Number(req.params.id)
+  if (isNaN(id)) return res.status(400).json({ error: 'Incorrect id' })
+
+  const newsletter = await getNewsletterPdf(id)
+  if (!newsletter) return res.status(404).end()
+  return res
+    .type('application/pdf')
+    .set('Content-Disposition', `inline; filename="${encodeURIComponent(newsletter.title)}.pdf"`)
+    .send(newsletter.pdf)
+})
+
+router.get<IdParams, CanError<NewsletterInfo>>('/:id', async (req, res) => {
   const id = Number(req.params.id)
   if (isNaN(id)) return res.status(400).json({ error: 'Incorrect id' }).end()
 
@@ -39,7 +52,7 @@ router.get<IdParams, CanError<Newsletter>>('/:id', async (req, res) => {
   return res.json(newsletter)
 })
 
-router.post<never, CanError<Newsletter>, NewsletterResBody>('/', async (req, res) => {
+router.post<never, CanError<NewsletterInfo>, NewsletterResBody>('/', async (req, res) => {
   const { title, programmeCodes } = req.body
   if (programmeCodes?.length === 0 || !title || title.length === 0) {
     return res.status(400).json({ error: 'Incorrect request body' })
@@ -55,7 +68,7 @@ router.post<never, CanError<Newsletter>, NewsletterResBody>('/', async (req, res
   }
 })
 
-router.put<IdParams, CanError<Newsletter>, NewsletterResBody>('/:id', async (req, res) => {
+router.put<IdParams, CanError<NewsletterInfo>, NewsletterResBody>('/:id', async (req, res) => {
   const id = Number(req.params.id)
   if (isNaN(id)) return res.status(400).json({ error: 'Incorrect id' }).end()
 
