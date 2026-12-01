@@ -6,7 +6,7 @@ ENV NODE_ENV=development
 ENV NODE_OPTIONS=--max-old-space-size=4096
 
 # Alpine doesn't contain curl, is needed for healthchecks
-RUN apk update && apk upgrade && apk --no-cache add curl
+RUN apk update && apk upgrade && apk --no-cache add curl imagemagick imagemagick-svg tectonic font-liberation
 
 WORKDIR /opt/app-root/shared
 COPY ./shared .
