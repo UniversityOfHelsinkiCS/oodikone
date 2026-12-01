@@ -169,4 +169,17 @@ describe('POST /newsletter', { concurrent: false }, () => {
 
     assert.strictEqual(res.status, 403)
   })
+
+  it('lists the degree programme codes of a faculty', async () => {
+    const res = (await request(app).get('/newsletter/faculties/H50/programmes').set(adminHeaders)) as ResponseWithBody<
+      string[]
+    >
+    assert.strictEqual(res.status, 200)
+    assert.include(res.body, 'KH50_005')
+  })
+
+  it('returns 404 for an unknown faculty', async () => {
+    const res = await request(app).get('/newsletter/faculties/NOPE/programmes').set(adminHeaders)
+    assert.strictEqual(res.status, 404)
+  })
 })

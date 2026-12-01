@@ -7,8 +7,7 @@ import { useMemo, useState } from 'react'
 import { useLanguage } from '@/components/LanguagePicker/useLanguage'
 import { useGetProgrammesQuery } from '@/redux/populations'
 import type { NewsletterPayload } from '@/redux/newsletters'
-
-type ProgrammeOption = { code: string; label: string }
+import { BulkProgrammeAdd, type ProgrammeOption } from './BulkProgrammeAdd'
 
 export const GenerateForm = ({
   isGenerating,
@@ -27,11 +26,18 @@ export const GenerateForm = ({
       Object.values(programmes?.allProgrammes ?? {}).map(programme => ({
         code: programme.code,
         label: `${getTextIn(programme.name)} (${programme.code})`,
+        degreeProgrammeType: programme.degreeProgrammeType,
       })),
     [programmes, getTextIn]
   )
 
   const canSubmit = title.trim().length > 0 && selectedProgrammes.length > 0 && !isGenerating
+
+  const addProgrammes = (programmes: ProgrammeOption[]) =>
+    setSelectedProgrammes(selected => {
+      const selectedCodes = new Set(selected.map(({ code }) => code))
+      return [...selected, ...programmes.filter(({ code }) => !selectedCodes.has(code))]
+    })
 
   const handleSubmit = () => {
     onGenerate({ title: title.trim(), programmeCodes: selectedProgrammes.map(({ code }) => code) })
@@ -52,6 +58,7 @@ export const GenerateForm = ({
         renderInput={params => <TextField {...params} label="Programmes" size="small" />}
         value={selectedProgrammes}
       />
+      <BulkProgrammeAdd onAdd={addProgrammes} programmeOptions={programmeOptions} />
       <Stack direction="row">
         <Button disabled={!canSubmit} loading={isGenerating} onClick={handleSubmit} variant="contained">
           Generate

@@ -9,6 +9,7 @@ import {
   NewsletterPayload as NewsletterResBody,
   updateNewsletter,
 } from '../services/newsletter/crud'
+import { getDegreeProgrammesOfFaculty } from '../services/faculty/faculty'
 import { CanError } from '@oodikone/shared/routes'
 import logger from '@/util/logger'
 
@@ -18,6 +19,15 @@ type IdParams = { id: string }
 
 router.get<never, Newsletter[]>('/', async (_req, res) => {
   res.json(await getNewsletters())
+})
+
+router.get<{ code: string }, CanError<string[]>>('/faculties/:code/programmes', async (req, res) => {
+  try {
+    const programmes = await getDegreeProgrammesOfFaculty(req.params.code, true)
+    return res.json(programmes.map(({ code }) => code))
+  } catch {
+    return res.status(404).json({ error: 'Faculty not found' })
+  }
 })
 
 router.get<IdParams, CanError<Newsletter>>('/:id', async (req, res) => {
