@@ -32,6 +32,20 @@ const downloadPdf = (newsletter: Newsletter) => {
   URL.revokeObjectURL(url)
 }
 
+const ProgrammeCodes = ({ codes }: { codes: string[] }) => {
+  if (!codes.length) return null
+  const [first, ...rest] = codes
+
+  return (
+    <Tooltip arrow title={<span style={{ whiteSpace: 'pre-line' }}>{codes.join('\n')}</span>}>
+      <div style={{ display: 'inline-flex', alignItems: 'center', maxWidth: '100%' }}>
+        <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{first}</span>
+        {rest.length ? <span style={{ flexShrink: 0, paddingLeft: '0.25em' }}>+{rest.length}</span> : null}
+      </div>
+    </Tooltip>
+  )
+}
+
 export const NewsletterList = ({
   newsletters,
   onDelete,
@@ -61,9 +75,11 @@ export const NewsletterList = ({
         {sorted.map(newsletter => (
           <TableRow key={newsletter.id}>
             <TableCell>{newsletter.title}</TableCell>
-            <TableCell>{newsletter.programmeCodes.join(', ')}</TableCell>
+            <TableCell sx={{ maxWidth: 200 }}>
+              <ProgrammeCodes codes={newsletter.programmeCodes} />
+            </TableCell>
             <TableCell>{new Date(newsletter.generatedAt).toLocaleString()}</TableCell>
-            <TableCell align="right">
+            <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
               <Tooltip title="Open">
                 <IconButton onClick={() => openPdf(newsletter)} size="small">
                   <VisibilityIcon fontSize="small" />
