@@ -1,9 +1,9 @@
-import { RTKApi } from '@/apiConnection'
-import type { Newsletter as NewsletterModel } from '@oodikone/shared/models/kone'
+import { fetchFile, RTKApi } from '@/apiConnection'
+import type { NewsletterInfo } from '@oodikone/shared/models/kone'
 
-type SerializedBuffer = { type: 'Buffer'; data: number[] }
+export type Newsletter = NewsletterInfo
 
-export type Newsletter = Omit<NewsletterModel, 'pdf'> & { pdf: SerializedBuffer }
+export const fetchNewsletterPdf = (id: number) => fetchFile(`newsletter/${id}/pdf`)
 
 export type NewsletterPayload = Pick<Newsletter, 'title' | 'programmeCodes'>
 

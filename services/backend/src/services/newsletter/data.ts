@@ -83,10 +83,24 @@ export const buildProgrammesBeforeOrAfter = (
   return { direction, titles, rows }
 }
 
-export const countCloseToGraduation = (
-  data: { bachelor: CloseToGraduationData[]; masterAndLicentiate: CloseToGraduationData[] },
-  code: string
-) => [...data.bachelor, ...data.masterAndLicentiate].filter(student => student.programme.code === code).length
+export type CloseToGraduationCounts = Record<string, number>
+
+export const countCloseToGraduationByProgramme = (data: {
+  bachelor: CloseToGraduationData[]
+  masterAndLicentiate: CloseToGraduationData[]
+}): CloseToGraduationCounts => {
+  const counts: CloseToGraduationCounts = {}
+  for (const student of [...data.bachelor, ...data.masterAndLicentiate]) {
+    counts[student.programme.code] = (counts[student.programme.code] ?? 0) + 1
+  }
+  return counts
+}
+
+/** Reduced to counts right away so the student data of the whole university isn't kept in memory */
+export const getCloseToGraduationCounts = async (): Promise<CloseToGraduationCounts | null> => {
+  const data = await getCloseToGraduationData()
+  return data ? countCloseToGraduationByProgramme(data) : null
+}
 
 export const getLatestCancelled = (stats: BasicStats) => {
   const cancelled = stats.graphStats.find(series => series.name === 'Cancelled')?.data ?? []
@@ -94,26 +108,19 @@ export const getLatestCancelled = (stats: BasicStats) => {
   return { year: String(stats.years[lastIndex] ?? ''), count: cancelled[lastIndex] ?? 0 }
 }
 
-export const getNewsletterProgrammeData = async (code: string): Promise<NewsletterProgrammeData | null> => {
-  const [name, degreeProgrammeType, basicStats, graduationStats, calendarYearGraduationStats, closeToGraduationData] =
-    await Promise.all([
-      getProgrammeName(code),
-      getDegreeProgrammeType(code),
-      getCachedBasicStats(code),
-      getCachedGraduationStats(code, YEAR_TYPE),
-      getCachedGraduationStats(code, 'CALENDAR_YEAR'),
-      getCloseToGraduationData(),
-    ])
+export const getNewsletterProgrammeData = async (
+  code: string,
+  closeToGraduationCounts: CloseToGraduationCounts
+): Promise<NewsletterProgrammeData | null> => {
+  const [name, degreeProgrammeType, basicStats, graduationStats, calendarYearGraduationStats] = await Promise.all([
+    getProgrammeName(code),
+    getDegreeProgrammeType(code),
+    getCachedBasicStats(code),
+    getCachedGraduationStats(code, YEAR_TYPE),
+    getCachedGraduationStats(code, 'CALENDAR_YEAR'),
+  ])
 
-  if (
-    !code ||
-    !degreeProgrammeType ||
-    !basicStats ||
-    !graduationStats ||
-    !calendarYearGraduationStats ||
-    !closeToGraduationData
-  )
-    return null
+  if (!code || !degreeProgrammeType || !basicStats || !graduationStats || !calendarYearGraduationStats) return null
 
   return {
     code,
@@ -125,8 +132,20 @@ export const getNewsletterProgrammeData = async (code: string): Promise<Newslett
       ? calendarYearGraduationStats.comboTimes
       : null,
     programmesBeforeOrAfter: buildProgrammesBeforeOrAfter(graduationStats, degreeProgrammeType),
-    closeToGraduation: countCloseToGraduation(closeToGraduationData, code),
+    closeToGraduation: closeToGraduationCounts[code] ?? 0,
     closeToGraduationCredits: getCloseToGraduationCreditThreshold(code, degreeProgrammeType),
     cancelled: getLatestCancelled(basicStats),
   }
+}
+
+/** Programmes are loaded one at a time so that the statistics of only one programme are in memory at once */
+export const getNewsletterProgrammesData = async (codes: string[]): Promise<(NewsletterProgrammeData | null)[]> => {
+  const closeToGraduationCounts = await getCloseToGraduationCounts()
+  if (!closeToGraduationCounts) return codes.map(() => null)
+
+  const programmes: (NewsletterProgrammeData | null)[] = []
+  for (const code of codes) {
+    programmes.push(await getNewsletterProgrammeData(code, closeToGraduationCounts))
+  }
+  return programmes
 }

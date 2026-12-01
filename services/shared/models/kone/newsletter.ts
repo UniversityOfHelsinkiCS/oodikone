@@ -7,3 +7,6 @@ export type Newsletter = {
   createdAt: Date
   updatedAt: Date
 }
+
+/** Newsletter without its PDF, which is served separately from `/newsletter/:id/pdf` */
+export type NewsletterInfo = Omit<Newsletter, 'pdf'>

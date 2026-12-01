@@ -13,7 +13,11 @@ import {
   latestGraduationTimes,
   withLatestYears,
 } from '@/services/newsletter/charts'
-import { getNewsletterProgrammeData, NewsletterProgrammeData } from '@/services/newsletter/data'
+import {
+  getCloseToGraduationCounts,
+  getNewsletterProgrammeData,
+  NewsletterProgrammeData,
+} from '@/services/newsletter/data'
 import { initTests, ResponseWithBody } from '../utils'
 
 const adminHeaders = {
@@ -71,7 +75,7 @@ void describe('Newsletter numbers match the programme overview', () => {
       graduationStats = graduationStatsRes.body
       calendarYearGraduationStats = calendarYearGraduationStatsRes.body
       closeToGraduation = closeToGraduationRes.body
-      newsletter = (await getNewsletterProgrammeData(code))!
+      newsletter = (await getNewsletterProgrammeData(code, (await getCloseToGraduationCounts())!))!
     }, 120_000)
 
     it('has data in the overview to compare against', () => {
