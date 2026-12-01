@@ -1,6 +1,8 @@
 import DeleteIcon from '@mui/icons-material/Delete'
 import DownloadIcon from '@mui/icons-material/Download'
+import RefreshIcon from '@mui/icons-material/Refresh'
 import VisibilityIcon from '@mui/icons-material/Visibility'
+import CircularProgress from '@mui/material/CircularProgress'
 import IconButton from '@mui/material/IconButton'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -33,9 +35,13 @@ const downloadPdf = (newsletter: Newsletter) => {
 export const NewsletterList = ({
   newsletters,
   onDelete,
+  onRegenerate,
+  regeneratingId,
 }: {
   newsletters: Newsletter[]
   onDelete: (id: number) => void
+  onRegenerate: (id: number) => void
+  regeneratingId: number | null
 }) => {
   if (!newsletters.length) return <Typography>No newsletters generated yet</Typography>
 
@@ -67,6 +73,21 @@ export const NewsletterList = ({
                 <IconButton onClick={() => downloadPdf(newsletter)} size="small">
                   <DownloadIcon fontSize="small" />
                 </IconButton>
+              </Tooltip>
+              <Tooltip title="Regenerate with current data">
+                <span>
+                  <IconButton
+                    disabled={regeneratingId !== null}
+                    onClick={() => onRegenerate(newsletter.id)}
+                    size="small"
+                  >
+                    {regeneratingId === newsletter.id ? (
+                      <CircularProgress size={20} />
+                    ) : (
+                      <RefreshIcon fontSize="small" />
+                    )}
+                  </IconButton>
+                </span>
               </Tooltip>
               <Tooltip title="Delete">
                 <IconButton onClick={() => onDelete(newsletter.id)} size="small">

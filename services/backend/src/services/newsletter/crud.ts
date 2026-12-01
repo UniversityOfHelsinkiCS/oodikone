@@ -2,7 +2,7 @@ import type { Newsletter } from '@oodikone/shared/models/kone'
 import { NewsletterModel } from '../../models/kone'
 
 import { generateNewsletterCharts, generateNewsletterPdf, generateNewsletterSource } from '../newsletter'
-import { getNewsletterProgrammeData, NewsletterProgrammeData } from '../newsletter/data'
+import { getNewsletterProgrammeData } from '../newsletter/data'
 
 export type NewsletterPayload = Pick<Newsletter, 'title' | 'programmeCodes'>
 
@@ -16,9 +16,8 @@ const isArrayNonNullable = <T>(arr: Array<T>): arr is Array<NonNullable<T>> => {
   return true
 }
 
-export const createNewsletter = async (title: string, programmeCodes: string[]): Promise<Newsletter | null> => {
-  const programmes: (NewsletterProgrammeData | null)[] = []
-  await Promise.all(programmeCodes.map(async code => programmes.push(await getNewsletterProgrammeData(code))))
+const buildNewsletterPdf = async (programmeCodes: string[]) => {
+  const programmes = await Promise.all(programmeCodes.map(code => getNewsletterProgrammeData(code)))
 
   if (!isArrayNonNullable(programmes)) throw Error('Programmes included incorrect programme code')
 
@@ -26,9 +25,23 @@ export const createNewsletter = async (title: string, programmeCodes: string[]):
 
   const { pdf, time } = await generateNewsletterPdf(newsletter)
   if (!pdf || !time) return null
-  const created = await NewsletterModel.create({ title, programmeCodes, pdf, generatedAt: time })
+  return { pdf, generatedAt: time }
+}
+
+export const createNewsletter = async (title: string, programmeCodes: string[]): Promise<Newsletter | null> => {
+  const built = await buildNewsletterPdf(programmeCodes)
+  if (!built) return null
+  const created = await NewsletterModel.create({ title, programmeCodes, ...built })
 
   return created.toJSON()
+}
+
+export const regenerateNewsletter = async (id: number): Promise<Newsletter | null> => {
+  const newsletter = await NewsletterModel.findByPk(id)
+  if (!newsletter) return null
+  const built = await buildNewsletterPdf(newsletter.programmeCodes)
+  if (!built) throw Error('Generating the newsletter PDF failed')
+  return (await newsletter.update(built)).toJSON()
 }
 
 export const updateNewsletter = async (id: number, payload: NewsletterPayload): Promise<Newsletter | null> => {
