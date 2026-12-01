@@ -24,6 +24,7 @@ import {
 import { now } from '@/util/clock'
 
 import { escapeLatex } from './latex'
+import { logCommandFailure, logStage, logStageDebug, outputTail } from './logging'
 
 export { escapeLatex }
 
@@ -231,6 +232,17 @@ export const generateNewsletterCharts = (programmes: NewsletterProgrammeData[]) 
 
 export const NEWSLETTER_FILE_PATH = __dirname + '/newsletter.tex'
 
+class NewsletterBuildError extends Error {}
+
+const runBuildStep = (step: string, script: string, args: string[], cwd: string) => {
+  try {
+    return execFileSync(script, args, { cwd, stdio: 'pipe' })
+  } catch (error) {
+    logCommandFailure(step, error, { buildDir: cwd })
+    throw new NewsletterBuildError(`${step} failed`)
+  }
+}
+
 export const generateNewsletterPdf = async (newsletter: { tex: string; files: Record<string, string> }) => {
   const time = now()
   const newsletterBuildDir = path.join(__dirname, '/build')
@@ -240,19 +252,27 @@ export const generateNewsletterPdf = async (newsletter: { tex: string; files: Re
     await mkdir(newsletterDir)
     await writeFile(path.join(newsletterDir, 'newsletter.tex'), newsletter.tex)
 
+    const conversionStartedAt = performance.now()
     await Promise.all(
       Object.entries(newsletter.files).map(async ([fileName, content]) => {
         await writeFile(path.join(newsletterDir, fileName), content)
-        execFileSync('../svg-to-png.sh', [path.basename(fileName, '.svg')], { cwd: newsletterDir, stdio: 'inherit' })
+        runBuildStep('Chart conversion to PNG', '../svg-to-png.sh', [path.basename(fileName, '.svg')], newsletterDir)
       })
     )
-    execFileSync('../build.sh', ['newsletter'], { cwd: newsletterDir, stdio: 'inherit' })
+    logStage('charts converted to PNG', conversionStartedAt, { chartCount: Object.keys(newsletter.files).length })
+
+    const compileStartedAt = performance.now()
+    const compileOutput = runBuildStep('LaTeX compilation', '../build.sh', ['newsletter'], newsletterDir)
+    logStage('LaTeX compiled', compileStartedAt)
+    logStageDebug('LaTeX compiler output', compileStartedAt, { output: outputTail(compileOutput.toString()) })
 
     const pdf = await readFile(path.join(newsletterDir, 'newsletter.pdf'))
 
     return { pdf, time }
   } catch (error) {
-    if (error instanceof Error) logger.error('Generating newsletter failed:', { message: error.message })
+    if (!(error instanceof NewsletterBuildError)) {
+      logger.error({ message: 'Newsletter: PDF generation failed', error, meta: { buildDir: newsletterDir } })
+    }
     return { time: null, pdf: null }
   } finally {
     await rm(newsletterDir, { recursive: true, force: true })

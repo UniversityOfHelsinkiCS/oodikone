@@ -4,6 +4,7 @@ import { NewsletterModel } from '../../models/kone'
 
 import { generateNewsletterCharts, generateNewsletterPdf, generateNewsletterSource } from '../newsletter'
 import { getNewsletterProgrammesData } from '../newsletter/data'
+import { logStage, logWarning } from '../newsletter/logging'
 
 export type NewsletterPayload = Pick<Newsletter, 'title' | 'programmeCodes'>
 
@@ -18,20 +19,30 @@ export const getNewsletter = async (id: number): Promise<NewsletterInfo | null> 
 export const getNewsletterPdf = async (id: number): Promise<Pick<Newsletter, 'title' | 'pdf'> | null> =>
   await NewsletterModel.findByPk(id, { raw: true, attributes: ['title', 'pdf'] })
 
-const isArrayNonNullable = <T>(arr: Array<T>): arr is Array<NonNullable<T>> => {
-  if (arr.some(elem => elem === null || elem === undefined)) return false
-  return true
-}
+const BYTES_IN_KB = 1024
 
 const buildNewsletterPdf = async (programmeCodes: string[]) => {
+  const startedAt = performance.now()
+  logStage('generation started', startedAt, { programmeCount: programmeCodes.length, programmeCodes })
+
   const programmes = await getNewsletterProgrammesData(programmeCodes)
+  const invalidCodes = programmeCodes.filter((_code, index) => !programmes[index])
+  if (invalidCodes.length) {
+    logWarning('unknown programme codes', { invalidCodes })
+    throw Error(`Unknown programme codes: ${invalidCodes.join(', ')}`)
+  }
+  const validProgrammes = programmes.filter(programme => programme !== null)
+  logStage('programme data loaded', startedAt)
 
-  if (!isArrayNonNullable(programmes)) throw Error('Programmes included incorrect programme code')
-
-  const newsletter = { tex: generateNewsletterSource(programmes), files: generateNewsletterCharts(programmes) }
+  const newsletter = {
+    tex: generateNewsletterSource(validProgrammes),
+    files: generateNewsletterCharts(validProgrammes),
+  }
+  logStage('LaTeX source and charts generated', startedAt, { chartCount: Object.keys(newsletter.files).length })
 
   const { pdf, time } = await generateNewsletterPdf(newsletter)
   if (!pdf || !time) return null
+  logStage('generation finished', startedAt, { pdfSizeKb: Math.round(pdf.length / BYTES_IN_KB) })
   return { pdf, generatedAt: time }
 }
 
