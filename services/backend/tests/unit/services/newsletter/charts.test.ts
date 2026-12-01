@@ -5,9 +5,11 @@ import {
   closeToGraduationCancelledOption,
   graduationTimesOption,
   graphColors,
+  latestGraduationTimes,
   renderChart,
+  withLatestYears,
 } from '@/services/newsletter/charts'
-import { basicStats, graduationStats } from './fixtures'
+import { basicStats, graduationStats, wideGraduationTimesByCalendarYear } from './fixtures'
 
 type Series = { name?: string; data: unknown[] }
 type PointSeries = {
@@ -97,5 +99,24 @@ void describe('Newsletter charts', () => {
 
     assert.match(svg, /^<svg/)
     assert.include(svg, 'Accepted')
+  })
+
+  it('should keep only the five latest academic years of basic stats', () => {
+    const years = ['2019 - 2020', '2020 - 2021', '2021 - 2022', '2022 - 2023', '2023 - 2024', '2024 - 2025']
+    const stats = { ...basicStats, years, graphStats: [{ name: 'Accepted', data: [1, 2, 3, 4, 5, 6] }] }
+    const latest = withLatestYears(stats)
+
+    assert.deepEqual(latest.years, years.slice(1))
+    assert.deepEqual(latest.graphStats[0].data, [2, 3, 4, 5, 6])
+  })
+
+  it('should keep only the five latest graduation years', () => {
+    const latest = latestGraduationTimes(wideGraduationTimesByCalendarYear)
+
+    assert.deepEqual(
+      latest.medians.map(({ name }) => name),
+      ['2025', '2024', '2023', '2022', '2021']
+    )
+    assert.strictEqual(latest.goal, wideGraduationTimesByCalendarYear.goal)
   })
 })

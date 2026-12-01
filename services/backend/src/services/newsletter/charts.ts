@@ -23,6 +23,21 @@ export const renderChart = (option: ChartOption, { width, height }: ChartSize) =
   }
 }
 
+export const CHART_YEAR_COUNT = 5
+
+/** Basic stats years are oldest first */
+export const withLatestYears = (stats: BasicStats): BasicStats => ({
+  ...stats,
+  years: stats.years.slice(-CHART_YEAR_COUNT),
+  graphStats: stats.graphStats.map(series => ({ ...series, data: series.data.slice(-CHART_YEAR_COUNT) })),
+})
+
+/** Graduation times are newest first */
+export const latestGraduationTimes = (graduationTimes: ChartGraduationTimes): ChartGraduationTimes => ({
+  ...graduationTimes,
+  medians: graduationTimes.medians.slice(0, CHART_YEAR_COUNT),
+})
+
 const findSeries = (stats: BasicStats, name: string) =>
   stats.graphStats.find(series => series.name === name)?.data ?? []
 

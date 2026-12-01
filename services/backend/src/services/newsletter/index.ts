@@ -5,10 +5,13 @@ import path from 'node:path'
 import logger from '../../util/logger'
 import {
   acceptedGraduatedOption,
+  CHART_YEAR_COUNT,
   closeToGraduationCancelledOption,
   graduationTimesChartHeight,
   graduationTimesOption,
+  latestGraduationTimes,
   renderChart,
+  withLatestYears,
 } from './charts'
 import { ProgrammesBeforeOrAfter, ProgrammesBeforeOrAfterDirection, NewsletterProgrammeData } from './data'
 import {
@@ -82,6 +85,21 @@ export const latexYearHeader = (year: string) => {
   const academicYear = academicYearPattern.exec(year)
   if (!academicYear) return escapeLatex(year)
   return `\\shortstack[l]{${academicYear[1]} -\\\\${academicYear[2]}}`
+}
+
+const NAME_COLUMN_COUNT = 2
+
+/** Keeps the latest year columns and drops programmes without students in them */
+export const withLatestTableYears = (table: ProgrammesBeforeOrAfter): ProgrammesBeforeOrAfter => {
+  const latestColumns = <T>(cells: T[]) => [
+    ...cells.slice(0, NAME_COLUMN_COUNT),
+    ...cells.slice(NAME_COLUMN_COUNT).slice(-CHART_YEAR_COUNT),
+  ]
+  return {
+    ...table,
+    titles: latestColumns(table.titles),
+    rows: table.rows.map(latestColumns).filter(row => row.slice(NAME_COLUMN_COUNT).some(count => Number(count) > 0)),
+  }
 }
 
 export const latexProgrammesBeforeOrAfter = (table: ProgrammesBeforeOrAfter | null) => {
@@ -164,7 +182,8 @@ export const latexProgrammeTemplate = (programme: NewsletterProgrammeData) => {
   const averageGraduation = latexGraduationTimes(programme)
   const { programmesBeforeOrAfter: table } = programme
   const programmesBeforeOrAfter = table
-    ? latexProgrammesBeforeOrAfter(table) + programmesBeforeOrAfterDescription(programme.code, table.direction)
+    ? latexProgrammesBeforeOrAfter(withLatestTableYears(table)) +
+      programmesBeforeOrAfterDescription(programme.code, table.direction)
     : ''
 
   const pages = [[acceptedGraduated, closeToGraduation], [averageGraduation, programmesBeforeOrAfter].filter(Boolean)]
@@ -184,12 +203,15 @@ export const generateNewsletterCharts = (programmes: NewsletterProgrammeData[]) 
   const files: Record<string, string> = {}
   for (const programme of programmes) {
     const fileNames = chartFileNames(programme.code)
-    files[`${fileNames.acceptedGraduated}.svg`] = renderChart(acceptedGraduatedOption(programme.basicStats), {
-      width: CHART_WIDTH,
-      height: 380,
-    })
+    files[`${fileNames.acceptedGraduated}.svg`] = renderChart(
+      acceptedGraduatedOption(withLatestYears(programme.basicStats)),
+      {
+        width: CHART_WIDTH,
+        height: 380,
+      }
+    )
     for (const chart of graduationTimesCharts(programme)) {
-      const { graduationTimes } = chart
+      const graduationTimes = latestGraduationTimes(chart.graduationTimes)
       files[`${graduationTimesFileName(programme.code, chart)}.svg`] = renderChart(
         graduationTimesOption(graduationTimes),
         { width: CHART_WIDTH, height: graduationTimesChartHeight(graduationTimes.medians.length) }

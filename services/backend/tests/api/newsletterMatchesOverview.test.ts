@@ -6,7 +6,13 @@ import { CloseToGraduationResBody } from '@oodikone/shared/routes/closeToGraduat
 import { Name } from '@oodikone/shared/types'
 import { BasicStats, ProgrammeGraduationStats } from '@oodikone/shared/types/studyProgramme'
 import { escapeLatex, latexProgrammesBeforeOrAfter } from '@/services/newsletter'
-import { acceptedGraduatedOption, graduationTimesOption } from '@/services/newsletter/charts'
+import {
+  acceptedGraduatedOption,
+  CHART_YEAR_COUNT,
+  graduationTimesOption,
+  latestGraduationTimes,
+  withLatestYears,
+} from '@/services/newsletter/charts'
 import { getNewsletterProgrammeData, NewsletterProgrammeData } from '@/services/newsletter/data'
 import { initTests, ResponseWithBody } from '../utils'
 
@@ -74,19 +80,21 @@ void describe('Newsletter numbers match the programme overview', () => {
       assert.isNotEmpty(graduationStats.graduationTimes.medians)
     })
 
-    it('plots the same accepted and graduated counts per year', () => {
-      const option = acceptedGraduatedOption(newsletter.basicStats)
+    it('plots the same accepted and graduated counts for the latest years', () => {
+      const option = acceptedGraduatedOption(withLatestYears(newsletter.basicStats))
       const series = option.series as PointSeries[]
       const plotted = (name: string) => series.find(series => series.name === name)?.data.map(({ value }) => value)
+      const latest = <T>(values: T[] | undefined) => values?.slice(-CHART_YEAR_COUNT)
 
-      assert.deepEqual((option.xAxis as { data: string[] }).data, basicStats.years.map(String))
-      assert.deepEqual(plotted('Accepted'), overviewSeries(basicStats, 'Accepted'))
-      assert.deepEqual(plotted('Graduated'), overviewSeries(basicStats, 'Graduated'))
+      assert.deepEqual((option.xAxis as { data: string[] }).data, latest(basicStats.years.map(String)))
+      assert.deepEqual(plotted('Accepted'), latest(overviewSeries(basicStats, 'Accepted')))
+      assert.deepEqual(plotted('Graduated'), latest(overviewSeries(basicStats, 'Graduated')))
     })
 
-    it('plots the same graduation time breakdown per calendar graduation year', () => {
-      const { medians, goal } = calendarYearGraduationStats.graduationTimes
-      const option = graduationTimesOption(newsletter.graduationTimesByCalendarYear)
+    it('plots the same graduation time breakdown for the latest calendar graduation years', () => {
+      const { goal } = calendarYearGraduationStats.graduationTimes
+      const medians = calendarYearGraduationStats.graduationTimes.medians.slice(0, CHART_YEAR_COUNT)
+      const option = graduationTimesOption(latestGraduationTimes(newsletter.graduationTimesByCalendarYear))
       const series = option.series as Series[]
 
       assert.strictEqual(newsletter.graduationTimesByCalendarYear.goal, goal)
