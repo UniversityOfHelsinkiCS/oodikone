@@ -1,5 +1,6 @@
 import type { GetTextIn } from '@/components/LanguagePicker/useLanguage'
 import { getFullLanguage, isLanguage } from '@oodikone/shared/language'
+import { CLOSE_TO_GRADUATION_FILTER_QUERY_PARAMS } from '@oodikone/shared/routes/closeToGraduation'
 import type { CloseToGraduationData } from '@oodikone/shared/routes/populations'
 
 export type CloseToGraduationFilters = {
@@ -135,11 +136,10 @@ export const pruneFilters = (
   }
 }
 
-export const FILTER_QUERY_PARAMS = {
-  faculties: 'faculty',
-  programmes: 'programme',
-  studyTracks: 'studytrack',
-} as const satisfies Record<MultiSelectFilterKey, string>
+export const FILTER_QUERY_PARAMS = CLOSE_TO_GRADUATION_FILTER_QUERY_PARAMS satisfies Record<
+  MultiSelectFilterKey,
+  string
+>
 
 export const getFiltersFromSearchParams = (
   rows: CloseToGraduationData[],

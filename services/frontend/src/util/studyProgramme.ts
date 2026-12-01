@@ -1,12 +1,4 @@
-export const getGraduationGraphTitle = (programmeCode: string, doCombo = false) => {
-  if (!programmeCode) return ''
-  if (['MH30_001', 'MH30_003'].includes(programmeCode)) return 'Licenciate study right'
-  if (doCombo && programmeCode === 'MH90_001') return 'Bachelor + licentiate study right'
-  if (doCombo && programmeCode.includes('MH')) return 'Bachelor + master study right'
-  if (programmeCode.includes('KH')) return 'Bachelor study right'
-  if (programmeCode.includes('MH')) return 'Master study right'
-  return 'Doctoral study right'
-}
+export { getGraduationGraphTitle } from '@oodikone/shared/util/studyProgramme'
 
 export const isNewProgramme = (programmeCode: string) => {
   return (

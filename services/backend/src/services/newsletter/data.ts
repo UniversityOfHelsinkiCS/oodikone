@@ -5,6 +5,7 @@ import { BasicStats, ProgrammeGraduationStats } from '@oodikone/shared/types/stu
 import { getDegreeProgrammeType } from '../../util'
 import { getBasicStats, getGraduationStats, setBasicStats, setGraduationStats } from '../analyticsService'
 import { getCloseToGraduationData } from '../populations/closeToGraduation'
+import { getCloseToGraduationCreditThreshold } from '../populations/closeToGraduationCriteria'
 import { getProgrammeName } from '../studyProgramme'
 import { getBasicStatsForStudytrack } from '../studyProgramme/studyProgrammeBasics'
 import { getGraduationStatsForStudyTrack } from '../studyProgramme/studyProgrammeGraduations'
@@ -31,8 +32,10 @@ export type NewsletterProgrammeData = {
   basicStats: BasicStats
   graduationStats: ProgrammeGraduationStats
   graduationTimesByCalendarYear: ChartGraduationTimes
+  comboGraduationTimesByCalendarYear: ChartGraduationTimes | null
   programmesBeforeOrAfter: ProgrammesBeforeOrAfter | null
   closeToGraduation: number
+  closeToGraduationCredits: number | null
   cancelled: { year: string; count: number }
 }
 
@@ -118,8 +121,12 @@ export const getNewsletterProgrammeData = async (code: string): Promise<Newslett
     basicStats,
     graduationStats,
     graduationTimesByCalendarYear: calendarYearGraduationStats.graduationTimes,
+    comboGraduationTimesByCalendarYear: calendarYearGraduationStats.doCombo
+      ? calendarYearGraduationStats.comboTimes
+      : null,
     programmesBeforeOrAfter: buildProgrammesBeforeOrAfter(graduationStats, degreeProgrammeType),
     closeToGraduation: countCloseToGraduation(closeToGraduationData, code),
+    closeToGraduationCredits: getCloseToGraduationCreditThreshold(code, degreeProgrammeType),
     cancelled: getLatestCancelled(basicStats),
   }
 }

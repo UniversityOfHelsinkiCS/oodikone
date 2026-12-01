@@ -7,3 +7,9 @@ export type CloseToGraduationResBody = {
   // see `services/backend/src/routes/coseToGraduation.ts`
   lastUpdated?: string
 }
+
+export const CLOSE_TO_GRADUATION_FILTER_QUERY_PARAMS = {
+  faculties: 'faculty',
+  programmes: 'programme',
+  studyTracks: 'studytrack',
+} as const
