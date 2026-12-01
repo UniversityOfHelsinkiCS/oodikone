@@ -82,22 +82,6 @@ describe('Newsletters', { concurrent: false }, () => {
     assert.strictEqual(res.body.title, 'New title')
   })
 
-  it('should return 404 when regenerating a missing newsletter', async () => {
-    const res = await request(app).post('/newsletter/999999/regenerate').set(adminHeaders)
-    assert.strictEqual(res.status, 404)
-  })
-
-  it('should regenerate a newsletter with a new generation time', async () => {
-    const before = (await request(app).get(`/newsletter/${id}`).set(adminHeaders)) as ResponseWithBody<Newsletter>
-    const res = (await request(app)
-      .post(`/newsletter/${id}/regenerate`)
-      .set(adminHeaders)) as ResponseWithBody<Newsletter>
-
-    assert.strictEqual(res.status, 200)
-    assert.strictEqual(res.body.title, before.body.title)
-    assert.isAbove(new Date(res.body.generatedAt).getTime(), new Date(before.body.generatedAt).getTime())
-  })
-
   it('should delete a newsletter', async () => {
     const res = await request(app).delete(`/newsletter/${id}`).set(adminHeaders)
 

@@ -15,7 +15,7 @@ import {
   useCreateNewsletterMutation,
   useDeleteNewsletterMutation,
   useGetNewslettersQuery,
-  useRegenerateNewsletterMutation,
+  type Newsletter,
 } from '@/redux/newsletters'
 import { GenerateForm } from './GenerateForm'
 import { NewsletterList } from './NewsletterList'
@@ -25,8 +25,16 @@ export const Newsletters = () => {
   const { data: newsletters, isLoading } = useGetNewslettersQuery()
   const [createNewsletter, { isLoading: isGenerating, isError: generationFailed }] = useCreateNewsletterMutation()
   const [deleteNewsletter] = useDeleteNewsletterMutation()
-  const [regenerateNewsletter, regeneration] = useRegenerateNewsletterMutation()
-  const regeneratingId = regeneration.isLoading ? (regeneration.originalArgs ?? null) : null
+  const [regenerateNewsletter, { isError: regenerationFailed }] = useCreateNewsletterMutation()
+  const [regeneratingId, setRegeneratingId] = useState<number | null>(null)
+
+  const handleRegenerate = ({ id, title, programmeCodes }: Newsletter) => {
+    setRegeneratingId(id)
+    void regenerateNewsletter({ title, programmeCodes })
+      .unwrap()
+      .catch(() => undefined)
+      .finally(() => setRegeneratingId(null))
+  }
 
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null)
 
@@ -63,11 +71,11 @@ export const Newsletters = () => {
             <NewsletterList
               newsletters={newsletters ?? []}
               onDelete={setPendingDeleteId}
-              onRegenerate={id => void regenerateNewsletter(id)}
+              onRegenerate={handleRegenerate}
               regeneratingId={regeneratingId}
             />
           )}
-          {regeneration.isError && (
+          {regenerationFailed && (
             <Alert severity="error" sx={{ mt: 2 }}>
               Regenerating the newsletter failed
             </Alert>

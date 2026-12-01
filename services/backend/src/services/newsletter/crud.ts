@@ -36,14 +36,6 @@ export const createNewsletter = async (title: string, programmeCodes: string[]):
   return created.toJSON()
 }
 
-export const regenerateNewsletter = async (id: number): Promise<Newsletter | null> => {
-  const newsletter = await NewsletterModel.findByPk(id)
-  if (!newsletter) return null
-  const built = await buildNewsletterPdf(newsletter.programmeCodes)
-  if (!built) throw Error('Generating the newsletter PDF failed')
-  return (await newsletter.update(built)).toJSON()
-}
-
 export const updateNewsletter = async (id: number, payload: NewsletterPayload): Promise<Newsletter | null> => {
   const newsletter = await NewsletterModel.findByPk(id)
   if (!newsletter) return null

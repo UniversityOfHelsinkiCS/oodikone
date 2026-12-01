@@ -7,7 +7,6 @@ import {
   deleteNewsletter,
   getNewsletter,
   getNewsletters,
-  regenerateNewsletter,
   updateNewsletter,
 } from '@/services/newsletter/crud'
 import { generateNewsletterPdf } from '@/services/newsletter'
@@ -34,7 +33,7 @@ vi.mock('@/services/newsletter', () => ({
   generateNewsletterPdf: vi.fn(),
 }))
 
-const regeneratedPdf = { pdf: Buffer.from('new pdf'), time: new Date('2026-12-01') }
+const generatedPdf = { pdf: Buffer.from('new pdf'), time: new Date('2026-12-01') }
 
 const model = vi.mocked(NewsletterModel)
 
@@ -58,7 +57,7 @@ describe('Newsletter CRUD service', { concurrent: false }, () => {
   beforeEach(() => {
     vi.resetAllMocks()
     vi.mocked(getNewsletterProgrammeData).mockImplementation(code => Promise.resolve(programmeData(code, code)))
-    vi.mocked(generateNewsletterPdf).mockResolvedValue(regeneratedPdf)
+    vi.mocked(generateNewsletterPdf).mockResolvedValue(generatedPdf)
   })
 
   it('should list newsletters', async () => {
@@ -80,36 +79,6 @@ describe('Newsletter CRUD service', { concurrent: false }, () => {
 
     assert.deepEqual(vi.mocked(getNewsletterProgrammeData).mock.calls, [['KH50_005']])
     assert.deepEqual(created, newsletter)
-  })
-
-  it('should regenerate the PDF of a newsletter from its programmes', async () => {
-    model.findByPk.mockResolvedValue(modelInstance(newsletter) as never)
-
-    const regenerated = await regenerateNewsletter(1)
-
-    assert.deepEqual(vi.mocked(getNewsletterProgrammeData).mock.calls, [['KH50_005']])
-    assert.deepEqual(regenerated?.pdf, regeneratedPdf.pdf)
-    assert.deepEqual(regenerated?.generatedAt, regeneratedPdf.time)
-    assert.strictEqual(regenerated?.title, newsletter.title)
-  })
-
-  it('should return null when regenerating a missing newsletter', async () => {
-    model.findByPk.mockResolvedValue(null)
-
-    assert.isNull(await regenerateNewsletter(1))
-  })
-
-  it('should throw when regenerating the PDF fails', async () => {
-    model.findByPk.mockResolvedValue(modelInstance(newsletter) as never)
-    vi.mocked(generateNewsletterPdf).mockResolvedValue({ pdf: null, time: null })
-
-    let error: unknown
-    try {
-      await regenerateNewsletter(1)
-    } catch (caught) {
-      error = caught
-    }
-    assert.instanceOf(error, Error)
   })
 
   it('should update a newsletter', async () => {

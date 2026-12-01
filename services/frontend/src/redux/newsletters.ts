@@ -28,10 +28,6 @@ const newsletterApi = RTKApi.injectEndpoints({
       query: ({ id, ...body }) => ({ url: `newsletter/${id}`, method: 'PUT', body }),
       invalidatesTags: ['Newsletters'],
     }),
-    regenerateNewsletter: builder.mutation<Newsletter, number>({
-      query: id => ({ url: `newsletter/${id}/regenerate`, method: 'POST' }),
-      invalidatesTags: ['Newsletters'],
-    }),
     deleteNewsletter: builder.mutation<void, number>({
       query: id => ({ url: `newsletter/${id}`, method: 'DELETE' }),
       invalidatesTags: ['Newsletters'],
@@ -45,6 +41,5 @@ export const {
   useGetFacultyProgrammeCodesQuery,
   useCreateNewsletterMutation,
   useUpdateNewsletterMutation,
-  useRegenerateNewsletterMutation,
   useDeleteNewsletterMutation,
 } = newsletterApi
