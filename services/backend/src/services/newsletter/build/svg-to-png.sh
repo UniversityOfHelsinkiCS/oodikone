@@ -1,5 +1,5 @@
-#!/usr/bin/env bash
-set -Eeuo pipefail
+#!/usr/bin/env sh
+set -eu
 
 
-convert -density 300 "$1".svg "$1".png
+magick convert -density 300 "$1".svg "$1".png

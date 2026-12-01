@@ -49,7 +49,7 @@ ARG SENTRY_RELEASE
 ENV SENTRY_RELEASE=$SENTRY_RELEASE
 
 # Alpine doesn't contain curl, is needed for healthchecks
-RUN apk update && apk upgrade && apk --no-cache add curl
+RUN apk update && apk upgrade && apk --no-cache add curl imagemagick imagemagick-svg tectonic font-liberation
 
 WORKDIR /opt/app-root/shared
 COPY --from=build /opt/app-root/shared/dist .
