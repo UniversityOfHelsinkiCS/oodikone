@@ -50,13 +50,13 @@ const ProgrammeCodes = ({ codes }: { codes: string[] }) => {
 export const NewsletterList = ({
   newsletters,
   onDelete,
-  onRegenerate,
-  regeneratingId,
+  onRecreate,
+  recreatingId,
 }: {
   newsletters: Newsletter[]
   onDelete: (id: number) => void
-  onRegenerate: (newsletter: Newsletter) => void
-  regeneratingId: number | null
+  onRecreate: (newsletter: Newsletter) => void
+  recreatingId: number | null
 }) => {
   if (!newsletters.length) return <Typography>No newsletters generated yet</Typography>
 
@@ -91,14 +91,10 @@ export const NewsletterList = ({
                   <DownloadIcon fontSize="small" />
                 </IconButton>
               </Tooltip>
-              <Tooltip title="Generate a new copy with current data">
+              <Tooltip title="Recreate with current data">
                 <span>
-                  <IconButton disabled={regeneratingId !== null} onClick={() => onRegenerate(newsletter)} size="small">
-                    {regeneratingId === newsletter.id ? (
-                      <CircularProgress size={20} />
-                    ) : (
-                      <RefreshIcon fontSize="small" />
-                    )}
+                  <IconButton disabled={recreatingId !== null} onClick={() => onRecreate(newsletter)} size="small">
+                    {recreatingId === newsletter.id ? <CircularProgress size={20} /> : <RefreshIcon fontSize="small" />}
                   </IconButton>
                 </span>
               </Tooltip>
