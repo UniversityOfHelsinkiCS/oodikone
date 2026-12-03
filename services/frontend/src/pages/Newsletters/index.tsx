@@ -25,15 +25,13 @@ export const Newsletters = () => {
   const { data: newsletters, isLoading } = useGetNewslettersQuery()
   const [createNewsletter, { isLoading: isGenerating, isError: generationFailed }] = useCreateNewsletterMutation()
   const [deleteNewsletter] = useDeleteNewsletterMutation()
-  const [regenerateNewsletter, { isError: regenerationFailed }] = useCreateNewsletterMutation()
-  const [regeneratingId, setRegeneratingId] = useState<number | null>(null)
+  const [recreateNewsletter, { isError: recreationFailed }] = useCreateNewsletterMutation()
+  const [recreatingId, setRecreatingId] = useState<number | null>(null)
 
-  const handleRegenerate = ({ id, title, programmeCodes }: Newsletter) => {
-    setRegeneratingId(id)
-    void regenerateNewsletter({ title, programmeCodes })
-      .unwrap()
-      .catch(() => undefined)
-      .finally(() => setRegeneratingId(null))
+  const handleRecreate = async ({ id, title, programmeCodes }: Newsletter) => {
+    setRecreatingId(id)
+    await recreateNewsletter({ title, programmeCodes })
+    setRecreatingId(null)
   }
 
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null)
@@ -71,13 +69,13 @@ export const Newsletters = () => {
             <NewsletterList
               newsletters={newsletters ?? []}
               onDelete={setPendingDeleteId}
-              onRegenerate={handleRegenerate}
-              regeneratingId={regeneratingId}
+              onRecreate={newsletter => void handleRecreate(newsletter)}
+              recreatingId={recreatingId}
             />
           )}
-          {regenerationFailed && (
+          {recreationFailed && (
             <Alert severity="error" sx={{ mt: 2 }}>
-              Regenerating the newsletter failed
+              Recreating the newsletter failed
             </Alert>
           )}
         </Section>
