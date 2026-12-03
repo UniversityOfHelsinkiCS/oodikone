@@ -1,4 +1,4 @@
-import { describe, it, assert } from 'vitest'
+import { describe, it, assert, vi } from 'vitest'
 
 import { CloseToGraduationData } from '@oodikone/shared/routes/populations'
 import { DegreeProgrammeType } from '@oodikone/shared/types'
@@ -8,6 +8,12 @@ import {
   getLatestCancelled,
 } from '@/services/newsletter/data'
 import { basicStats, graduationStats } from './fixtures'
+
+vi.mock('@/services/analyticsService', () => ({}))
+vi.mock('@/services/populations/closeToGraduation', () => ({}))
+vi.mock('@/services/studyProgramme', () => ({}))
+vi.mock('@/services/studyProgramme/studyProgrammeBasics', () => ({}))
+vi.mock('@/services/studyProgramme/studyProgrammeGraduations', () => ({}))
 
 const studentIn = (code: string) => ({ programme: { code } }) as CloseToGraduationData
 
