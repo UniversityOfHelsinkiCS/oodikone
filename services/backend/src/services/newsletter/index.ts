@@ -21,7 +21,7 @@ import {
   type GraduationTimesChart,
   programmesBeforeOrAfterDescription,
 } from './descriptions'
-import { now } from '@/util/clock'
+import { now } from '../../util/clock'
 
 import { escapeLatex } from './latex'
 import { logCommandFailure, logStage, logStageDebug, outputTail } from './logging'
