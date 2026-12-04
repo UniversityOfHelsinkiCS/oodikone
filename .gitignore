@@ -67,6 +67,22 @@ instrumented/
 .vscode/launch.json
 .vscode/terminals.json
 
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.run.xml
+*.synctex
+*.synctex.gz
+*.toc
+*.xdv
+
 # Target of shared symlink
 services/**/src/shared
 
