@@ -21,8 +21,10 @@ const isInstalled = (command: string) => {
   }
 }
 
-const canCompile = isInstalled('tectonic') && isInstalled('magick')
-const logoPath = path.resolve(__dirname, '../../../../src/services/newsletter/build/toska.pdf')
+const canCompile = isInstalled('tectonic') && (isInstalled('magick') || isInstalled('convert'))
+const buildDir = path.resolve(__dirname, '../../../../src/services/newsletter/build')
+const logoPath = path.join(buildDir, 'toska.pdf')
+const svgToPngScript = path.join(buildDir, 'svg-to-png.sh')
 
 void describe('Newsletter PDF', () => {
   // Set NEWSLETTER_OUTPUT_DIR to keep the generated example PDF
@@ -53,7 +55,7 @@ void describe('Newsletter PDF', () => {
       for (const [fileName, svg] of Object.entries(generateNewsletterCharts(programmes))) {
         const svgPath = path.join(outputDir, fileName)
         await fs.writeFile(svgPath, svg)
-        execFileSync('magick', ['-density', '300', svgPath, svgPath.replace(/\.svg$/, '.png')])
+        execFileSync(svgToPngScript, [path.basename(fileName, '.svg')], { cwd: outputDir })
       }
 
       execFileSync('tectonic', ['-X', 'compile', '--keep-logs', 'newsletter.tex'], { cwd: outputDir, stdio: 'ignore' })
