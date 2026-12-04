@@ -12,7 +12,7 @@ import {
 } from '../services/newsletter/crud'
 import { getDegreeProgrammesOfFaculty } from '../services/faculty/faculty'
 import { CanError } from '@oodikone/shared/routes'
-import logger from '@/util/logger'
+import logger from '../util/logger'
 
 const router = Router()
 
