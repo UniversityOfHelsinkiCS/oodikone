@@ -12,6 +12,7 @@ import {
 } from '../services/newsletter/crud'
 import { getDegreeProgrammesOfFaculty } from '../services/faculty/faculty'
 import { CanError } from '@oodikone/shared/routes'
+import { ApplicationError } from '../util/customErrors'
 import logger from '../util/logger'
 
 const router = Router()
@@ -26,8 +27,9 @@ router.get<{ code: string }, CanError<string[]>>('/faculties/:code/programmes', 
   try {
     const programmes = await getDegreeProgrammesOfFaculty(req.params.code, true)
     return res.json(programmes.map(({ code }) => code))
-  } catch {
-    return res.status(404).json({ error: 'Faculty not found' })
+  } catch (error) {
+    if (error instanceof ApplicationError) return res.status(404).json({ error: 'Faculty not found' })
+    throw error
   }
 })
 
