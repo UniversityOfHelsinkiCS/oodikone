@@ -52,6 +52,8 @@ jobs:
     name: 'Create Sentry release for frontend'
     runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 15
+    # Disable this for a while, sentry service only accessible from internal network
+    if: false
     needs:
       - release_frontend
       - release_backend
@@ -94,6 +96,8 @@ jobs:
     name: 'Create Sentry release for backend'
     runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 15
+    # Disable this for a while, sentry service only accessible from internal network
+    if: false
     needs:
       - release_frontend
       - release_backend
@@ -139,8 +143,9 @@ jobs:
     needs:
       - release_frontend
       - release_backend
-      - sentry_release_frontend
-      - sentry_release_backend
+      # Return these when sentry releases are made again
+      # - sentry_release_frontend
+      # - sentry_release_backend
 
     if: success()
 
@@ -161,8 +166,9 @@ jobs:
     needs:
       - release_frontend
       - release_backend
-      - sentry_release_frontend
-      - sentry_release_backend
+      # Return these when sentry releases are made again
+      # - sentry_release_frontend
+      # - sentry_release_backend
 
     if: failure()
 
