@@ -1,15 +1,12 @@
-import fs from 'node:fs/promises'
 import { describe, it, assert } from 'vitest'
 
 import {
   escapeLatex,
   generateNewsletterCharts,
   generateNewsletterSource,
-  generateNewsletterFile,
   latexProgrammesBeforeOrAfter,
   latexYearHeader,
   withLatestTableYears,
-  NEWSLETTER_FILE_PATH,
 } from '@/services/newsletter'
 import { programmeData, wideProgrammesBeforeOrAfter } from './fixtures'
 
@@ -127,18 +124,5 @@ void describe('LaTeX generator', () => {
     for (const svg of Object.values(files)) {
       assert.match(svg, /^<svg/)
     }
-  })
-
-  it('should generate a file', async () => {
-    try {
-      await fs.rm(NEWSLETTER_FILE_PATH)
-    } catch {
-      /* NOTE: Trying to remove non-existent file fails */
-    }
-
-    const content = generateNewsletterSource([programmeData('KH50_001', 'Matikan kandi')])
-    await generateNewsletterFile(content)
-
-    assert.strictEqual(await fs.readFile(NEWSLETTER_FILE_PATH, { encoding: 'utf-8' }), content)
   })
 })

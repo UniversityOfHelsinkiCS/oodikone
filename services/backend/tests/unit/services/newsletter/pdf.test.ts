@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { describe, it, assert } from 'vitest'
+import { describe, it, assert, onTestFinished } from 'vitest'
 
-import { generateNewsletterCharts, generateNewsletterSource } from '@/services/newsletter'
+import { generateNewsletterCharts, generateNewsletterSource, NEWSLETTER_ASSETS_DIR } from '@/services/newsletter'
 import {
   closeBasicStats,
   programmeData,
@@ -22,18 +22,21 @@ const isInstalled = (command: string) => {
 }
 
 const canCompile = isInstalled('tectonic') && (isInstalled('magick') || isInstalled('convert'))
-const buildDir = path.resolve(__dirname, '../../../../src/services/newsletter/build')
-const logoPath = path.join(buildDir, 'toska.pdf')
-const svgToPngScript = path.join(buildDir, 'svg-to-png.sh')
+const logoPath = path.join(NEWSLETTER_ASSETS_DIR, 'toska.pdf')
+const svgToPngScript = path.join(NEWSLETTER_ASSETS_DIR, 'svg-to-png.sh')
 
 void describe('Newsletter PDF', () => {
   // Set NEWSLETTER_OUTPUT_DIR to keep the generated example PDF
   it.skipIf(!canCompile)(
     'should compile an example newsletter PDF',
     async () => {
-      const outputDir =
-        process.env.NEWSLETTER_OUTPUT_DIR ?? (await fs.mkdtemp(path.join(os.tmpdir(), 'oodikone-newsletter-')))
-      await fs.mkdir(outputDir, { recursive: true })
+      const keptOutputDir = process.env.NEWSLETTER_OUTPUT_DIR
+      const outputDir = keptOutputDir ?? (await fs.mkdtemp(path.join(os.tmpdir(), 'oodikone-newsletter-')))
+      if (keptOutputDir) {
+        await fs.mkdir(keptOutputDir, { recursive: true })
+      } else {
+        onTestFinished(() => fs.rm(outputDir, { recursive: true, force: true }))
+      }
 
       const programmes = [
         {

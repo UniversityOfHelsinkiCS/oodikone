@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 
 import logger from '../../util/logger'
@@ -39,8 +40,6 @@ const latexTemplate = (programmes: string[]) => `
 \\usepackage{parskip}
 \\usepackage{booktabs}
 \\usepackage{xltabular}
-
-\\graphicspath{{../}}
 
 \\setcounter{secnumdepth}{0}
 
@@ -230,8 +229,6 @@ export const generateNewsletterCharts = (programmes: NewsletterProgrammeData[]) 
   return files
 }
 
-export const NEWSLETTER_FILE_PATH = __dirname + '/newsletter.tex'
-
 class NewsletterBuildError extends Error {}
 
 const runBuildStep = (step: string, script: string, args: string[], cwd: string) => {
@@ -243,48 +240,46 @@ const runBuildStep = (step: string, script: string, args: string[], cwd: string)
   }
 }
 
-export const generateNewsletterPdf = async (newsletter: { tex: string; files: Record<string, string> }) => {
+export const NEWSLETTER_ASSETS_DIR = path.join(__dirname, 'assets')
+
+type NewsletterFiles = { tex: string; files: Record<string, string> }
+
+const compileNewsletter = async (buildDir: string, newsletter: NewsletterFiles) => {
+  await writeFile(path.join(buildDir, 'newsletter.tex'), newsletter.tex)
+  await copyFile(path.join(NEWSLETTER_ASSETS_DIR, 'toska.pdf'), path.join(buildDir, 'toska.pdf'))
+
+  const conversionStartedAt = performance.now()
+  const svgToPngScript = path.join(NEWSLETTER_ASSETS_DIR, 'svg-to-png.sh')
+  await Promise.all(
+    Object.entries(newsletter.files).map(async ([fileName, content]) => {
+      await writeFile(path.join(buildDir, fileName), content)
+      runBuildStep('Chart conversion to PNG', svgToPngScript, [path.basename(fileName, '.svg')], buildDir)
+    })
+  )
+  logStage('charts converted to PNG', conversionStartedAt, { chartCount: Object.keys(newsletter.files).length })
+
+  const compileStartedAt = performance.now()
+  const buildScript = path.join(NEWSLETTER_ASSETS_DIR, 'build.sh')
+  const compileOutput = runBuildStep('LaTeX compilation', buildScript, ['newsletter'], buildDir)
+  logStage('LaTeX compiled', compileStartedAt)
+  logStageDebug('LaTeX compiler output', compileStartedAt, { output: outputTail(compileOutput.toString()) })
+
+  return await readFile(path.join(buildDir, 'newsletter.pdf'))
+}
+
+export const generateNewsletterPdf = async (newsletter: NewsletterFiles) => {
   const time = now()
-  const newsletterBuildDir = path.join(__dirname, '/build')
-  const newsletterDir = path.join(newsletterBuildDir, time.toISOString())
+  let buildDir: string | undefined
 
   try {
-    await mkdir(newsletterDir)
-    await writeFile(path.join(newsletterDir, 'newsletter.tex'), newsletter.tex)
-
-    const conversionStartedAt = performance.now()
-    await Promise.all(
-      Object.entries(newsletter.files).map(async ([fileName, content]) => {
-        await writeFile(path.join(newsletterDir, fileName), content)
-        runBuildStep('Chart conversion to PNG', '../svg-to-png.sh', [path.basename(fileName, '.svg')], newsletterDir)
-      })
-    )
-    logStage('charts converted to PNG', conversionStartedAt, { chartCount: Object.keys(newsletter.files).length })
-
-    const compileStartedAt = performance.now()
-    const compileOutput = runBuildStep('LaTeX compilation', '../build.sh', ['newsletter'], newsletterDir)
-    logStage('LaTeX compiled', compileStartedAt)
-    logStageDebug('LaTeX compiler output', compileStartedAt, { output: outputTail(compileOutput.toString()) })
-
-    const pdf = await readFile(path.join(newsletterDir, 'newsletter.pdf'))
-
-    return { pdf, time }
+    buildDir = await mkdtemp(path.join(os.tmpdir(), 'oodikone-newsletter-'))
+    return { pdf: await compileNewsletter(buildDir, newsletter), time }
   } catch (error) {
     if (!(error instanceof NewsletterBuildError)) {
-      logger.error({ message: 'Newsletter: PDF generation failed', error, meta: { buildDir: newsletterDir } })
+      logger.error({ message: 'Newsletter: PDF generation failed', error, meta: { buildDir } })
     }
     return { time: null, pdf: null }
   } finally {
-    await rm(newsletterDir, { recursive: true, force: true })
-  }
-}
-
-/** Saves the given source to ./src/services/newsletter/newsletter.tex */
-export const generateNewsletterFile = async (source: string) => {
-  try {
-    await writeFile(NEWSLETTER_FILE_PATH, source)
-  } catch (error) {
-    logger.error('Error writing file newsletter.tex to ' + NEWSLETTER_FILE_PATH, { error })
-    throw error
+    if (buildDir) await rm(buildDir, { recursive: true, force: true })
   }
 }

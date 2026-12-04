@@ -106,6 +106,7 @@ cypress/
 
 
 # additional inclusions here
+!backend/src/services/newsletter/assets/toska.pdf
 
 # exclusions here
 **/.dockerignore

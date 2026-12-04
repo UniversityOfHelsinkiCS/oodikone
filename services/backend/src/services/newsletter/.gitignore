@@ -1,8 +1,5 @@
-# Per-build working directories, normally removed after the build but left behind if the backend crashes mid-build
-build/*/
-
 # Charts and PDFs from compiling newsletter.tex by hand; LaTeX build files are ignored in the root .gitignore
 *.svg
 *.png
 *.pdf
-!build/toska.pdf
+!assets/toska.pdf
