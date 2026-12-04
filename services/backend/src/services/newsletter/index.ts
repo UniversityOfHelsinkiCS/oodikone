@@ -231,9 +231,12 @@ export const generateNewsletterCharts = (programmes: NewsletterProgrammeData[]) 
 
 class NewsletterBuildError extends Error {}
 
+// OpenShift runs the container with an arbitrary UID whose HOME is not writable
+const TECTONIC_CACHE_DIR = path.join(os.tmpdir(), 'oodikone-tectonic-cache')
+
 const runBuildStep = (step: string, script: string, args: string[], cwd: string) => {
   try {
-    return execFileSync(script, args, { cwd, stdio: 'pipe' })
+    return execFileSync(script, args, { cwd, stdio: 'pipe', env: { ...process.env, TECTONIC_CACHE_DIR } })
   } catch (error) {
     logCommandFailure(step, error, { buildDir: cwd })
     throw new NewsletterBuildError(`${step} failed`)
