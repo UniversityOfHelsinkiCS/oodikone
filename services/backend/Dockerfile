@@ -61,6 +61,7 @@ WORKDIR /opt/app-root/backend
 COPY --from=build /opt/app-root/backend/.npmrc .
 COPY --from=build /opt/app-root/backend/package*.json ./
 COPY --from=build /opt/app-root/backend/dist ./dist
+COPY --from=build /opt/app-root/backend/src/services/newsletter/assets ./dist/src/services/newsletter/assets
 
 RUN npm ci --omit=dev
 
