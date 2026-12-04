@@ -16,5 +16,19 @@ export default defineConfig({
     sequence: {
       concurrent: true, // Enable parallel tests by default
     },
+    projects: [
+      {
+        extends: true,
+        test: { name: 'unit', include: ['tests/unit/**/*.test.ts'] },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'database',
+          include: ['tests/api/**/*.test.ts', 'tests/services/**/*.test.ts'],
+          globalSetup: ['./tests/migrateDatabases.ts'],
+        },
+      },
+    ],
   },
 })
