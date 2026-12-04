@@ -1,9 +1,15 @@
 import { Express } from 'express'
 import request from 'supertest'
-import { describe, it, beforeAll, assert, afterAll } from 'vitest'
+import { describe, it, beforeAll, assert, afterAll, vi } from 'vitest'
 
 import type { NewsletterInfo as Newsletter } from '@oodikone/shared/models/kone'
 import { initTests, ResponseWithBody } from '../utils'
+
+// CI runs api tests outside the backend image, so the PDF toolchain is missing; pdf.test.ts covers compilation
+vi.mock('@/services/newsletter', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/services/newsletter')>()),
+  generateNewsletterPdf: () => Promise.resolve({ pdf: Buffer.from('%PDF-1.5 test'), time: new Date() }),
+}))
 
 const adminHeaders = {
   'shib-session-id': 'test',
