@@ -1,6 +1,3 @@
-/* eslint-disable react/jsx-no-useless-fragment */
-// ^ the fragments are in fact not useless
-
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
@@ -57,6 +54,13 @@ export const StudentProgressPercentiles = ({
     credits: [(graduationTimeGoals.combo - graduationTimeGoals.basic) * 30, graduationTimeGoals.combo * 30],
   }
 
+  const trackSuffix = studyTrack ? ` (${studyTrack})` : ''
+
+  const comboData = studyTrack ? data.comboByTrack?.[studyTrack]?.[chosenYear] : data.combo?.[chosenYear]
+  const basicData = studyTrack ? data.byTrack?.[studyTrack]?.[chosenYear] : data.main[chosenYear]
+  const comboClassSize = (studyTrack ? classSizes.comboByTrack?.[studyTrack] : classSizes.combo)?.[chosenYear] ?? 0
+  const basicClassSize = (studyTrack ? classSizes.byTrack?.[studyTrack] : classSizes.main)?.[chosenYear] ?? 0
+
   return (
     <Stack spacing={2}>
       <Stack direction="row" sx={{ pb: 2, justifyContent: 'center', alignItems: 'center' }}>
@@ -64,68 +68,28 @@ export const StudentProgressPercentiles = ({
         <EnrollmentDateSelector setYear={setChosenYear} slim year={chosenYear} />
       </Stack>
 
-      {doCombo ? (
-        <>
-          {studyTrack ? (
-            <>
-              {hasData(data.comboByTrack?.[studyTrack][chosenYear]) && (
-                <Section>
-                  <PercentileGraph
-                    classSize={classSizes.comboByTrack?.[studyTrack]?.[chosenYear] ?? 0}
-                    data={data.comboByTrack[studyTrack][chosenYear]}
-                    goalLines={goalLinesCombo}
-                    title={`Bachelor + master study right (${studyTrack}), class of ${yearRange}`}
-                  />
-                </Section>
-              )}
-            </>
-          ) : (
-            <>
-              {hasData(data.combo?.[chosenYear]) && (
-                <Section>
-                  <PercentileGraph
-                    classSize={classSizes.combo?.[chosenYear] ?? 0}
-                    data={data.combo[chosenYear]}
-                    goalLines={goalLinesCombo}
-                    title={`Bachelor + master study right, class of ${yearRange}`}
-                  />
-                </Section>
-              )}
-            </>
-          )}
-        </>
-      ) : null}
+      {doCombo && hasData(comboData) && (
+        <Section>
+          <PercentileGraph
+            classSize={comboClassSize}
+            data={comboData}
+            goalLines={goalLinesCombo}
+            title={`Bachelor + master study right${trackSuffix}, class of ${yearRange}`}
+          />
+        </Section>
+      )}
 
-      {studyTrack ? (
-        <>
-          {hasData(data.byTrack?.[studyTrack][chosenYear]) ? (
-            <Section>
-              <PercentileGraph
-                classSize={classSizes.byTrack?.[studyTrack]?.[chosenYear] ?? 0}
-                data={data.byTrack[studyTrack][chosenYear]}
-                goalLines={goalLinesBasic}
-                title={`${doCombo ? 'Master' : 'Bachelor'} study right (${studyTrack}), class of ${yearRange}`}
-              />
-            </Section>
-          ) : (
-            <NoData studyTrack={studyTrack} yearRange={yearRange} />
-          )}
-        </>
+      {hasData(basicData) ? (
+        <Section>
+          <PercentileGraph
+            classSize={basicClassSize}
+            data={basicData}
+            goalLines={!studyTrack && isCombinedProgramme ? goalLinesCombo : goalLinesBasic}
+            title={`${doCombo ? 'Master' : 'Bachelor'} study right${trackSuffix}, class of ${yearRange}`}
+          />
+        </Section>
       ) : (
-        <>
-          {hasData(data.main[chosenYear]) ? (
-            <Section>
-              <PercentileGraph
-                classSize={classSizes.main?.[chosenYear] ?? 0}
-                data={data.main[chosenYear]}
-                goalLines={isCombinedProgramme ? goalLinesCombo : goalLinesBasic}
-                title={`${doCombo ? 'Master' : 'Bachelor'} study right, class of ${yearRange}`}
-              />
-            </Section>
-          ) : (
-            <NoData studyTrack={studyTrack} yearRange={yearRange} />
-          )}
-        </>
+        <NoData studyTrack={studyTrack} yearRange={yearRange} />
       )}
     </Stack>
   )
