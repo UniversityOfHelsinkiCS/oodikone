@@ -7,6 +7,8 @@ const creditLimitsByTab: Record<CloseToGraduationTab, { programme: string; credi
     { programme: 'Degree Programme in Medicine', credits: 330 },
     { programme: 'Degree Programme in Dentistry', credits: 300 },
     { programme: 'Master’s Programme in Psychology', credits: 115 },
+    { programme: 'Licentiate’s Programme in Medicine', credits: 140 },
+    { programme: 'Licentiate’s Programme in Dentistry', credits: 140 },
     { programme: 'Other master’s programmes', credits: 70 },
   ],
 }

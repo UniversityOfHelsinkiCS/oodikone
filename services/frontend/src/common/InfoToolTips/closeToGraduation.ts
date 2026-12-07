@@ -8,6 +8,8 @@ Students are included in this list based on the number of credits they have comp
 - Degree Programme in Medicine (lääketieteen koulutusohjelma): 330 credits
 - Degree Programme in Dentistry (hammaslääketieteen koulutusohjelma): 300 credits
 - Master’s Programme in Psychology (psykologian maisteriohjelma): 115 credits
+- Licentiate’s Programme in Medicine: 140 credits
+- Licentiate’s Programme in Dentistry: 140 credits
 - Other master’s programmes: 70 credits
 
 If you have access to all student data in Oodikone, you can also see all students here. Otherwise you will only see the students in your study guidance groups.

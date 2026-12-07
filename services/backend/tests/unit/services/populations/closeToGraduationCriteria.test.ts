@@ -35,6 +35,8 @@ void describe('getCloseToGraduationCreditThreshold', () => {
     ['MH30_001', DegreeProgrammeType.MASTER, 330],
     ['MH30_003', DegreeProgrammeType.MASTER, 300],
     ['MH30_004', DegreeProgrammeType.MASTER, 115],
+    ['MH30_008', DegreeProgrammeType.MASTER, 140],
+    ['MH30_009', DegreeProgrammeType.MASTER, 140],
     ['MH90_001', DegreeProgrammeType.LICENTIATE, 150],
     ['T920101', DegreeProgrammeType.DOCTOR, null],
     ['KH50_001', null, null],

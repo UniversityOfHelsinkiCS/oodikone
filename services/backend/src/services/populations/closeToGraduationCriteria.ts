@@ -12,6 +12,8 @@ export const CLOSE_TO_GRADUATION_CREDITS_BY_PROGRAMME: Record<string, number> = 
   MH30_001: 330, // Degree Programme in Medicine
   MH30_003: 300, // Degree Programme in Dentistry
   MH30_004: 115, // Master's Programme in Psychology
+  MH30_008: 140, // Licentiate's Programme in Medicine
+  MH30_009: 140, // Licentiate's Programme in Dentistry
   MH90_001: 150, // Degree Programme in Veterinary Medicine
 }
 
