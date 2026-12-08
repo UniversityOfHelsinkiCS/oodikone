@@ -262,6 +262,7 @@ const compileNewsletter = async (buildDir: string, newsletter: NewsletterFiles) 
   logStage('charts converted to PNG', conversionStartedAt, { chartCount: Object.keys(newsletter.files).length })
 
   const compileStartedAt = performance.now()
+  logStage('starting pdf compilation', compileStartedAt)
   const buildScript = path.join(NEWSLETTER_ASSETS_DIR, 'build.sh')
   const compileOutput = runBuildStep('LaTeX compilation', buildScript, ['newsletter'], buildDir)
   logStage('LaTeX compiled', compileStartedAt)
