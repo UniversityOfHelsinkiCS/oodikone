@@ -7,14 +7,12 @@ import { escapeLatex } from './latex'
 const OODIKONE_URL = 'https://oodikone.helsinki.fi'
 
 const BASIC_INFORMATION_TAB = 0
+const STUDY_TRACKS_TAB = 1
 
 const latexLink = (url: string, text: string) => `\\href{${url}}{${escapeLatex(text)}}`
 
-const programmeSectionLink = (code: string, sectionTitle: string, text = sectionTitle) =>
-  latexLink(
-    `${OODIKONE_URL}/study-programme/${code}?tab=${BASIC_INFORMATION_TAB}&section=${toSectionSlug(sectionTitle)}`,
-    text
-  )
+const programmeSectionLink = (code: string, sectionTitle: string, text = sectionTitle, tab = BASIC_INFORMATION_TAB) =>
+  latexLink(`${OODIKONE_URL}/study-programme/${code}?tab=${tab}&section=${toSectionSlug(sectionTitle)}`, text)
 
 export const acceptedGraduatedDescription = (code: string) => `
 ${programmeSectionLink(code, 'Students of the degree programme', 'Students of the degree programme - graduated and accepted')} graph describes the yearly numbers of the accepted study rights and graduated students.
@@ -82,12 +80,14 @@ const closeToGraduationUrl = (code: string) => {
   return `${OODIKONE_URL}/close-to-graduation?${query}`
 }
 
+const STARTING_YEAR_SECTION_TITLE = 'Students of the degree programme by starting year'
+
 export const closeToGraduationDescription = (code: string, closeToGraduationCredits: number | null) => {
   const threshold = closeToGraduationCredits
     ? ` Close to graduation indicates the number of students who have completed at least ${closeToGraduationCredits} credits.`
     : ''
   return `
-Cancelled is taken from the ${programmeSectionLink(code, 'Students of the degree programme')} graph and denotes the number of students who have cancelled their study right or whose study right has been terminated by the administration. Study right cannot be made active after cancellation.${threshold}
+Close to graduation and cancelled are taken from the ${programmeSectionLink(code, STARTING_YEAR_SECTION_TITLE, STARTING_YEAR_SECTION_TITLE, STUDY_TRACKS_TAB)} table, which groups students by the academic year their study right in the programme started. Cancelled denotes the number of students who have cancelled their study right or whose study right has been terminated by the administration. Study right cannot be made active after cancellation.${threshold}
 
 Student level breakdown that indicates in addition to completed credits, for example, whether the thesis is completed, can be observed in the ${latexLink(closeToGraduationUrl(code), 'close to graduation')} view. You can see only the students you have rights to view through programme rights.
 `

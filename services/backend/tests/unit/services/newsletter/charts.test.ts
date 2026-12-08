@@ -7,9 +7,10 @@ import {
   graphColors,
   latestGraduationTimes,
   renderChart,
+  withLatestStartingYears,
   withLatestYears,
 } from '@/services/newsletter/charts'
-import { basicStats, graduationStats, wideGraduationTimes } from './fixtures'
+import { basicStats, graduationStats, programmeData, wideGraduationTimes, wideStartingYearStats } from './fixtures'
 
 type Series = { name?: string; data: unknown[] }
 type PointSeries = {
@@ -83,15 +84,29 @@ void describe('Newsletter charts', () => {
     assert.strictEqual(onTime.name, 'On time (≤ 6 semesters)')
   })
 
-  it('should show close to graduation and cancelled as two bars', () => {
-    const option = closeToGraduationCancelledOption({ closeToGraduation: 12, cancelled: 7, cancelledYear: '2025' })
-    const [series] = option.series as { data: { value: number }[] }[]
+  it('should show close to graduation and cancelled as bars for each starting year', () => {
+    const option = closeToGraduationCancelledOption(programmeData('KH50_001', 'Matikan kandi').startingYearStats)
+    const series = option.series as (Series & { type: string; stack?: string })[]
 
-    assert.deepEqual((option.xAxis as Axis).data, ['Close to graduation', 'Cancelled (2025)'])
+    assert.deepEqual((option.xAxis as Axis).data, ['2022 - 2023', '2023 - 2024', '2024 - 2025'])
+    assert.isTrue(series.every(({ type, stack }) => type === 'bar' && stack === undefined))
     assert.deepEqual(
-      series.data.map(({ value }) => value),
-      [12, 7]
+      series.map(({ name, data }) => ({ name, data })),
+      [
+        { name: 'Close to graduation', data: [2, 3, 12] },
+        { name: 'Cancelled', data: [4, 5, 6] },
+      ]
     )
+  })
+
+  it('should keep only the five latest starting years', () => {
+    const latest = withLatestStartingYears(wideStartingYearStats)
+
+    assert.deepEqual(latest, {
+      years: ['2022 - 2023', '2023 - 2024', '2024 - 2025', '2025 - 2026', '2026 - 2027'],
+      closeToGraduation: [21, 9, 3, 0, 0],
+      cancelled: [7, 5, 6, 4, 1],
+    })
   })
 
   it('should render an option to SVG', () => {

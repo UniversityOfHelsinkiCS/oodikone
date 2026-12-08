@@ -5,7 +5,13 @@ import path from 'node:path'
 import { describe, it, assert, onTestFinished } from 'vitest'
 
 import { generateNewsletterCharts, generateNewsletterSource, NEWSLETTER_ASSETS_DIR } from '@/services/newsletter'
-import { closeBasicStats, programmeData, wideGraduationTimes, wideProgrammesBeforeOrAfter } from './fixtures'
+import {
+  closeBasicStats,
+  programmeData,
+  wideGraduationTimes,
+  wideProgrammesBeforeOrAfter,
+  wideStartingYearStats,
+} from './fixtures'
 
 const isInstalled = (command: string) => {
   try {
@@ -42,6 +48,7 @@ void describe('Newsletter PDF', () => {
         {
           ...programmeData('MH50_001', 'Matematiikan ja tilastotieteen maisteriohjelma'),
           basicStats: closeBasicStats,
+          startingYearStats: wideStartingYearStats,
           graduationTimes: wideGraduationTimes,
           comboGraduationTimes: wideGraduationTimes,
           closeToGraduationCredits: 70,

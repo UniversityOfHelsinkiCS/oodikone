@@ -14,7 +14,7 @@ const programmeUrl = (code: string, section: string) =>
 
 const masterWithCombo = {
   ...programmeData('MH50_001', 'Matikan maisteri'),
-  comboGraduationTimesByCalendarYear: graduationStats.graduationTimes,
+  comboGraduationTimes: graduationStats.graduationTimes,
 }
 
 void describe('Newsletter descriptions', () => {
@@ -28,6 +28,10 @@ void describe('Newsletter descriptions', () => {
   it('should state the close to graduation credit threshold of the programme', () => {
     assert.include(closeToGraduationDescription('MH30_001', 330), 'completed at least 330 credits')
     assert.notInclude(closeToGraduationDescription('T920101', null), 'completed at least')
+    assert.include(
+      closeToGraduationDescription('KH50_001', 140),
+      `\\href{https://oodikone.helsinki.fi/study-programme/KH50_001?tab=1&section=students-of-the-degree-programme-by-starting-year}{Students of the degree programme by starting year}`
+    )
     assert.include(
       closeToGraduationDescription('KH50_001', 140),
       '\\href{https://oodikone.helsinki.fi/close-to-graduation?programme=KH50_001}'

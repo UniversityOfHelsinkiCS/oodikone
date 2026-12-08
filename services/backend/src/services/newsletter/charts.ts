@@ -2,6 +2,7 @@ import * as echarts from 'echarts'
 
 import { ChartGraduationTimes } from '@oodikone/shared/types/graduations'
 import { BasicStats } from '@oodikone/shared/types/studyProgramme'
+import type { StartingYearStats } from './data'
 
 type ChartOption = echarts.EChartsCoreOption
 type ChartSize = { width: number; height: number }
@@ -131,28 +132,31 @@ export const graduationTimesOption = (graduationTimes: ChartGraduationTimes): Ch
 /** Magic numbers to approximate chart height */
 export const graduationTimesChartHeight = (yearCount: number) => Math.max(yearCount, 1) * 55 + 110
 
-export const closeToGraduationCancelledOption = ({
-  closeToGraduation,
-  cancelled,
-  cancelledYear,
-}: {
-  closeToGraduation: number
-  cancelled: number
-  cancelledYear: string
-}): ChartOption => ({
-  // NOTE: More magic numbers
-  grid: { top: 30, left: 20, right: 20, bottom: 20, containLabel: true },
-  xAxis: { type: 'category', data: ['Close to graduation', `Cancelled (${cancelledYear})`] },
-  yAxis: { type: 'value', minInterval: 1, name: 'Students' },
-  series: [
-    {
-      type: 'bar',
-      barWidth: 80,
-      data: [
-        { value: closeToGraduation, itemStyle: { color: graduationTimeColors.onTime } },
-        { value: cancelled, itemStyle: { color: graduationTimeColors.wayOver } },
-      ],
-      label: { show: true, position: 'top', color: labelColor },
-    },
-  ],
+/** Colours should be the same as in the frontend BarChart of graduated and thesis writers */
+const barChartColors = ['#003E65', '#1392c2']
+
+export const withLatestStartingYears = (stats: StartingYearStats): StartingYearStats => ({
+  years: stats.years.slice(-CHART_YEAR_COUNT),
+  closeToGraduation: stats.closeToGraduation.slice(-CHART_YEAR_COUNT),
+  cancelled: stats.cancelled.slice(-CHART_YEAR_COUNT),
 })
+
+export const closeToGraduationCancelledOption = (stats: StartingYearStats): ChartOption => {
+  const series = [
+    { name: 'Close to graduation', data: stats.closeToGraduation },
+    { name: 'Cancelled', data: stats.cancelled },
+  ]
+  return {
+    legend: { bottom: 0 },
+    grid: { top: 30, left: 20, right: 20, bottom: 40, containLabel: true },
+    xAxis: { type: 'category', data: stats.years },
+    yAxis: { type: 'value', min: 0, minInterval: 1, name: 'Students' },
+    series: series.map(({ name, data }, index) => ({
+      name,
+      type: 'bar',
+      itemStyle: { color: barChartColors[index] },
+      data,
+      label: { show: true, position: 'top', color: labelColor },
+    })),
+  }
+}

@@ -12,6 +12,7 @@ import {
   graduationTimesOption,
   latestGraduationTimes,
   renderChart,
+  withLatestStartingYears,
   withLatestYears,
 } from './charts'
 import { ProgrammesBeforeOrAfter, ProgrammesBeforeOrAfterDirection, NewsletterProgrammeData } from './data'
@@ -218,12 +219,8 @@ export const generateNewsletterCharts = (programmes: NewsletterProgrammeData[]) 
       )
     }
     files[`${fileNames.closeToGraduation}.svg`] = renderChart(
-      closeToGraduationCancelledOption({
-        closeToGraduation: programme.closeToGraduation,
-        cancelled: programme.cancelled.count,
-        cancelledYear: programme.cancelled.year,
-      }),
-      { width: CHART_WIDTH, height: 280 }
+      closeToGraduationCancelledOption(withLatestStartingYears(programme.startingYearStats)),
+      { width: CHART_WIDTH, height: 300 }
     )
   }
   return files

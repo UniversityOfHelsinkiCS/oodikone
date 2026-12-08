@@ -15,6 +15,56 @@ export const basicStats: BasicStats = {
   titles: [],
 }
 
+export const startingYearTitles = [
+  '',
+  'All',
+  'Started\nstudying',
+  'Present',
+  'Absent',
+  'Passive',
+  'Graduated',
+  'Cancelled',
+  'Has recent attainment',
+  'Close to graduation',
+  'Men',
+  'Women',
+  'Other / Unknown',
+  'Finland',
+  'Other',
+]
+
+/** Row of the starting year table with distinct counts so that a wrong column is noticed */
+export const startingYearRow = (label: string, cancelled: number, closeToGraduation: number) => [
+  label,
+  100,
+  90,
+  '90.0 %',
+  60,
+  '60.0 %',
+  10,
+  '10.0 %',
+  5,
+  '5.0 %',
+  20,
+  '20.0 %',
+  cancelled,
+  `${cancelled}.0 %`,
+  50,
+  '50.0 %',
+  closeToGraduation,
+  `${closeToGraduation}.0 %`,
+  45,
+  '45.0 %',
+  52,
+  '52.0 %',
+  3,
+  '3.0 %',
+  85,
+  '85.0 %',
+  15,
+  '15.0 %',
+]
+
 const emptyGraduationTimes = { goal: 6, medians: [] }
 
 export const graduationStats: ProgrammeGraduationStats = {
@@ -66,9 +116,12 @@ export const programmeData = (code: string, name: string): NewsletterProgrammeDa
     titles: ['Code', 'Programme', '2023', '2024', '2025'],
     rows: [['MH50_001', 'Matematiikan maisteri', '1', '2', '3']],
   },
-  closeToGraduation: 12,
+  startingYearStats: {
+    years: ['2022 - 2023', '2023 - 2024', '2024 - 2025'],
+    closeToGraduation: [2, 3, 12],
+    cancelled: [4, 5, 6],
+  },
   closeToGraduationCredits: 140,
-  cancelled: { year: '2025', count: 7 },
 })
 
 const wideYears = Array.from({ length: 10 }, (_, index) => `${2017 + index} - ${2018 + index}`)
@@ -97,11 +150,17 @@ export const wideGraduationTimes: ChartGraduationTimes = {
 
 export const closeBasicStats: BasicStats = {
   ...basicStats,
-  years: ['2022 - 2023', '2023 - 2024', '2024 - 2025', '2025 - 2026'],
+  years: [2022, 2023, 2024, 2025],
   graphStats: [
     { name: 'Started studying', data: [55, 50, 52, 38] },
     { name: 'Accepted', data: [60, 55, 58, 40] },
     { name: 'Graduated', data: [58, 56, 58, 1] },
     { name: 'Cancelled', data: [5, 6, 7, 8] },
   ],
+}
+
+export const wideStartingYearStats: NewsletterProgrammeData['startingYearStats'] = {
+  years: Array.from({ length: 10 }, (_, index) => `${2017 + index} - ${2018 + index}`),
+  closeToGraduation: [30, 28, 25, 22, 19, 21, 9, 3, 0, 0],
+  cancelled: [14, 12, 13, 10, 9, 7, 5, 6, 4, 1],
 }
