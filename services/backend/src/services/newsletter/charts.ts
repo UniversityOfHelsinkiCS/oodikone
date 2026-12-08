@@ -110,6 +110,7 @@ export const graduationTimesOption = (graduationTimes: ChartGraduationTimes): Ch
       name: 'Graduation year',
       nameLocation: 'start',
       nameGap: 12,
+      z: 10,
     },
     series: series.map(({ name, key }) => ({
       name,
