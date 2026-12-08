@@ -83,12 +83,14 @@ const closeToGraduationUrl = (code: string) => {
 const STARTING_YEAR_SECTION_TITLE = 'Students of the degree programme by starting year'
 
 export const closeToGraduationDescription = (code: string, closeToGraduationCredits: number | null) => {
-  const threshold = closeToGraduationCredits
-    ? ` Close to graduation indicates the number of students who have completed at least ${closeToGraduationCredits} credits.`
-    : ''
+  const closeToGraduationDefinition = closeToGraduationCredits
+    ? `includes students who have completed at least ${closeToGraduationCredits} credits.`
+    : 'is not counted for this programme, as it has no credit limit for close to graduation.'
   return `
-Close to graduation and cancelled are taken from the ${programmeSectionLink(code, STARTING_YEAR_SECTION_TITLE, STARTING_YEAR_SECTION_TITLE, STUDY_TRACKS_TAB)} table, which groups students by the academic year their study right in the programme started. Cancelled denotes the number of students who have cancelled their study right or whose study right has been terminated by the administration. Study right cannot be made active after cancellation.${threshold}
+${programmeSectionLink(code, STARTING_YEAR_SECTION_TITLE, STARTING_YEAR_SECTION_TITLE, STUDY_TRACKS_TAB)} table groups students by the academic year their study right in the degree programme has started.
 
-Student level breakdown that indicates in addition to completed credits, for example, whether the thesis is completed, can be observed in the ${latexLink(closeToGraduationUrl(code), 'close to graduation')} view. You can see only the students you have rights to view through programme rights.
+\\textbf{Close to graduation} ${closeToGraduationDefinition} Student level breakdown that also includes other fields can be observed in the ${latexLink(closeToGraduationUrl(code), 'close to graduation')} view. You can see only the students you have rights to view.
+
+\\textbf{Cancelled} includes students who have cancelled their study right or whose study right has been terminated by the administration. Study right cannot be made active after cancellation.
 `
 }

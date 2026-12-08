@@ -38,6 +38,18 @@ void describe('Newsletter descriptions', () => {
     )
   })
 
+  it('should describe close to graduation and cancelled in their own paragraphs like the chart legend', () => {
+    const paragraphs = closeToGraduationDescription('KH50_001', 140).trim().split('\n\n')
+
+    assert.lengthOf(paragraphs, 3)
+    assert.match(paragraphs[1], /^\\textbf\{Close to graduation\} includes students who have completed at least 140/)
+    assert.match(paragraphs[2], /^\\textbf\{Cancelled\} includes students who have cancelled their study right/)
+    assert.match(
+      closeToGraduationDescription('T920101', null),
+      /\\textbf\{Close to graduation\} is not counted for this programme/
+    )
+  })
+
   it('should describe and link the programmes table by direction', () => {
     assert.include(
       programmesBeforeOrAfterDescription('KH50_001', 'after'),
