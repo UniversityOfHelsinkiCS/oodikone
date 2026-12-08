@@ -9,7 +9,7 @@ import {
   renderChart,
   withLatestYears,
 } from '@/services/newsletter/charts'
-import { basicStats, graduationStats, wideGraduationTimesByCalendarYear } from './fixtures'
+import { basicStats, graduationStats, wideGraduationTimes } from './fixtures'
 
 type Series = { name?: string; data: unknown[] }
 type PointSeries = {
@@ -111,12 +111,12 @@ void describe('Newsletter charts', () => {
   })
 
   it('should keep only the five latest graduation years', () => {
-    const latest = latestGraduationTimes(wideGraduationTimesByCalendarYear)
+    const latest = latestGraduationTimes(wideGraduationTimes)
 
     assert.deepEqual(
       latest.medians.map(({ name }) => name),
       ['2025', '2024', '2023', '2022', '2021']
     )
-    assert.strictEqual(latest.goal, wideGraduationTimesByCalendarYear.goal)
+    assert.strictEqual(latest.goal, wideGraduationTimes.goal)
   })
 })

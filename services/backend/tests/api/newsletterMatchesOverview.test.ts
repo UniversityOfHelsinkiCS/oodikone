@@ -98,10 +98,10 @@ void describe('Newsletter numbers match the programme overview', () => {
     it('plots the same graduation time breakdown for the latest calendar graduation years', () => {
       const { goal } = calendarYearGraduationStats.graduationTimes
       const medians = calendarYearGraduationStats.graduationTimes.medians.slice(0, CHART_YEAR_COUNT)
-      const option = graduationTimesOption(latestGraduationTimes(newsletter.graduationTimesByCalendarYear))
+      const option = graduationTimesOption(latestGraduationTimes(newsletter.graduationTimes))
       const series = option.series as Series[]
 
-      assert.strictEqual(newsletter.graduationTimesByCalendarYear.goal, goal)
+      assert.strictEqual(newsletter.graduationTimes.goal, goal)
       assert.deepEqual(
         (option.yAxis as { data: string[] }).data,
         medians.map(({ name }) => name)

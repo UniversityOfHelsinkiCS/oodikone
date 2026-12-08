@@ -58,9 +58,9 @@ export const programmeData = (code: string, name: string): NewsletterProgrammeDa
   code,
   name,
   basicStats,
-  graduationStats,
-  graduationTimesByCalendarYear: graduationStats.graduationTimes,
-  comboGraduationTimesByCalendarYear: null,
+  // graduationStats,
+  graduationTimes: graduationStats.graduationTimes,
+  comboGraduationTimes: null,
   programmesBeforeOrAfter: {
     direction: 'after',
     titles: ['Code', 'Programme', '2023', '2024', '2025'],
@@ -83,7 +83,7 @@ export const wideProgrammesBeforeOrAfter: NewsletterProgrammeData['programmesBef
   ],
 }
 
-export const wideGraduationTimesByCalendarYear: ChartGraduationTimes = {
+export const wideGraduationTimes: ChartGraduationTimes = {
   goal: 6,
   medians: Array.from({ length: 10 }, (_, index) => ({
     name: `${2025 - index}`,

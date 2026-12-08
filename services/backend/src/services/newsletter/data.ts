@@ -11,7 +11,7 @@ import { getBasicStatsForStudytrack } from '../studyProgramme/studyProgrammeBasi
 import { getGraduationStatsForStudyTrack } from '../studyProgramme/studyProgrammeGraduations'
 import { logStageDebug, logWarning } from './logging'
 
-const YEAR_TYPE: YearType = 'ACADEMIC_YEAR'
+const YEAR_TYPE: YearType = 'CALENDAR_YEAR'
 const SPECIAL_GROUPS: SpecialGroups = 'SPECIAL_EXCLUDED'
 const settingsFor = (yearType: YearType) => ({
   isAcademicYear: yearType === 'ACADEMIC_YEAR',
@@ -31,9 +31,11 @@ export type NewsletterProgrammeData = {
   code: string
   name: string
   basicStats: BasicStats
-  graduationStats: ProgrammeGraduationStats
-  graduationTimesByCalendarYear: ChartGraduationTimes
-  comboGraduationTimesByCalendarYear: ChartGraduationTimes | null
+
+  // NOTE: The graduation stats are by YEAR_TYPE
+  graduationTimes: ChartGraduationTimes
+  comboGraduationTimes: ChartGraduationTimes | null
+
   programmesBeforeOrAfter: ProgrammesBeforeOrAfter | null
   closeToGraduation: number
   closeToGraduationCredits: number | null
@@ -113,25 +115,22 @@ export const getNewsletterProgrammeData = async (
   code: string,
   closeToGraduationCounts: CloseToGraduationCounts
 ): Promise<NewsletterProgrammeData | null> => {
-  const [name, degreeProgrammeType, basicStats, graduationStats, calendarYearGraduationStats] = await Promise.all([
+  const [name, degreeProgrammeType, basicStats, graduationStats] = await Promise.all([
     getProgrammeName(code),
     getDegreeProgrammeType(code),
     getCachedBasicStats(code),
-    getCachedGraduationStats(code, YEAR_TYPE),
     getCachedGraduationStats(code, 'CALENDAR_YEAR'),
   ])
 
-  if (!code || !degreeProgrammeType || !basicStats || !graduationStats || !calendarYearGraduationStats) return null
+  if (!code || !degreeProgrammeType || !basicStats || !graduationStats) return null
 
   return {
     code,
     name: name?.en ?? name?.fi ?? code,
     basicStats,
-    graduationStats,
-    graduationTimesByCalendarYear: calendarYearGraduationStats.graduationTimes,
-    comboGraduationTimesByCalendarYear: calendarYearGraduationStats.doCombo
-      ? calendarYearGraduationStats.comboTimes
-      : null,
+    // graduationStats,
+    graduationTimes: graduationStats.graduationTimes,
+    comboGraduationTimes: graduationStats.doCombo ? graduationStats.comboTimes : null,
     programmesBeforeOrAfter: buildProgrammesBeforeOrAfter(graduationStats, degreeProgrammeType),
     closeToGraduation: closeToGraduationCounts[code] ?? 0,
     closeToGraduationCredits: getCloseToGraduationCreditThreshold(code, degreeProgrammeType),

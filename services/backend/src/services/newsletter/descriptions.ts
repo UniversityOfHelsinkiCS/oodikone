@@ -52,7 +52,7 @@ export type GraduationTimesChart = {
   isCombo: boolean
   heading: string
   description: string
-  graduationTimes: NewsletterProgrammeData['graduationTimesByCalendarYear']
+  graduationTimes: NewsletterProgrammeData['graduationTimes']
 }
 
 const graduationTimesChart = (
@@ -71,10 +71,10 @@ const graduationTimesChart = (
 
 /** Charts in the same order as in the programme overview */
 export const graduationTimesCharts = (programme: NewsletterProgrammeData): GraduationTimesChart[] => [
-  ...(programme.comboGraduationTimesByCalendarYear
-    ? [graduationTimesChart(programme.code, true, programme.comboGraduationTimesByCalendarYear)]
+  ...(programme.comboGraduationTimes
+    ? [graduationTimesChart(programme.code, true, programme.comboGraduationTimes)]
     : []),
-  graduationTimesChart(programme.code, false, programme.graduationTimesByCalendarYear),
+  graduationTimesChart(programme.code, false, programme.graduationTimes),
 ]
 
 const closeToGraduationUrl = (code: string) => {
