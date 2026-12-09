@@ -85,6 +85,7 @@ export const updateAttainments = async (
       if (att.module_group_id) {
         const studyModule = await selectOneById('modules', att.module_group_id, 'group_id')
 
+        // !!Update!!: DRAFT modules are now in importer. Monitoring the situation.
         // Sometimes attainments point to a module that does not exist in db. likely because
         // the module document_state is "DRAFT", and thus dropped by importer. (see for example issue #4761)
         if (!studyModule) {

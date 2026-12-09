@@ -284,6 +284,7 @@ export const enrollmentMapper =
     if (!studentnumber) return null
 
     const courseUnit = courseUnitIdToCourseUnit[enrollment.course_unit_id]
+    // !!Update!!: DRAFTs are now in importer. Monitoring the situation.
     // This happens if the CU is in draft state (filtered out), while the enrollment is active
     // for now skip, plan is to bring (non-future) drafts to oodikone at some point.
     if (!courseUnit) return null
