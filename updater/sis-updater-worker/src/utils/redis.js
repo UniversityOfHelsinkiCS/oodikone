@@ -1,17 +1,14 @@
-import { createRequire } from 'module'
-const legacyRequire = createRequire(import.meta.url)
-const redisLock = legacyRequire('redis-lock')
-
 import { createClient } from 'redis'
 
 import { REDIS_HOST, REDIS_PORT } from '../config.js'
 import logger from './logger.js'
+import { createLock } from './redisLock.js'
 
 export const redisClient = createClient({
   url: `redis://${REDIS_HOST}:${REDIS_PORT}`,
 })
 
-export const lock = redisLock(redisClient)
+export const lock = createLock(redisClient)
 
 redisClient
   .connect()
