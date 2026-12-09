@@ -14,7 +14,7 @@
     "knex": "^3.3.0",
     "lodash-es": "^4.17.23",
     "pg": "^8.20.0",
-    "redis": "^4.7.1",
+    "redis": "6.4.0",
     "winston": "^3.19.0",
     "winston-loki": "^6.1.5",
     "winston-transport-sentry-node": "^3.0.0"
