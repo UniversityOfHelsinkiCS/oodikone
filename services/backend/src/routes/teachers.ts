@@ -98,13 +98,11 @@ router.get('/stats', async (req: GetTeacherStatsRequest, res: Response) => {
 
   const providers = handleQueryArrays(providerStack)
   const providerRights = mapToProviders(fullStudyProgrammeRights)
-  if (
-    !(
-      (roles.includes('teachers') && providers.every(provider => providerRights.includes(provider))) ||
-      roles.includes('admin') ||
-      iamGroups.some(group => iamGroupsGivingFullAccess.includes(group))
-    )
-  ) {
+  if (!(
+    (roles.includes('teachers') && providers.every(provider => providerRights.includes(provider))) ||
+    roles.includes('admin') ||
+    iamGroups.some(group => iamGroupsGivingFullAccess.includes(group))
+  )) {
     return res.status(403).send('You do not have permission to see this data')
   }
 
