@@ -36,8 +36,10 @@ const deleteAllPreviousSearches = async (page: Page) => {
     const options = page.getByRole('option')
     if ((await options.count()) === 0) break
     await options.first().click()
+    const deletedName = await historySearch.inputValue()
     await page.getByRole('button', { name: 'Delete' }).click()
-    await expect(page.getByRole('button', { name: 'Delete' })).toBeDisabled()
+    // The selection clears only after the refetched list renders, unlike the Delete button
+    await expect(historySearch.and(page.locator(`[value="${deletedName}"]`))).toHaveCount(0)
   }
   await expect(page.getByText('You have no previous searches.')).toBeVisible()
 }
