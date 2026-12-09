@@ -95,8 +95,8 @@ const getPassedCredits = async (
         const isMainCourse = index === 0
         if (positions.every(groupId => studentCreditGroupIds.includes(groupId))) {
           // We just checked that each position has a matching credit so .find(...)! is ok
-          const groupCredits = positions.map(
-            groupId => credits!.find(credit => idToGroupId[credit.course_id] === groupId)!
+          const groupCredits = positions.map(groupId =>
+            credits!.find(credit => idToGroupId[credit.course_id] === groupId)!
           )
           if (groupCredits.length) {
             const groupCreditCodes = groupCredits.map(({ course_code }) => course_code)
@@ -159,8 +159,8 @@ const getEnrollments = async (
         const isMainCourse = index === 0
         if (positions.every(groupId => studentEnrollmentGroupIds.includes(groupId))) {
           // We just checked that each position has a matching enrollment so .find(...)! is ok
-          const groupEnrollments = positions.map(
-            groupId => enrollments!.find(enrollment => idToGroupId[enrollment.course_id] === groupId)!
+          const groupEnrollments = positions.map(groupId =>
+            enrollments!.find(enrollment => idToGroupId[enrollment.course_id] === groupId)!
           )
           if (groupEnrollments.length) {
             const groupEnrollmentCodes = groupEnrollments.map(({ course_code }) => course_code)
