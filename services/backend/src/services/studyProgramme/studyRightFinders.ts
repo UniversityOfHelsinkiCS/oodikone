@@ -31,7 +31,19 @@ export const getStudyRightsInProgramme = async (
     {
       model: SISStudyRightElementModel,
       as: 'studyRightElements',
-      attributes: ['phase', 'code', 'name', 'startDate', 'endDate', 'graduated', 'studyTrack', 'degreeProgrammeType'],
+      attributes: [
+        'studyRightId',
+        'phase',
+        'code',
+        'name',
+        'startDate',
+        'endDate',
+        'graduated',
+        'studyTrack',
+        'degreeProgrammeType',
+      ],
+      // Joining hasMany includes in one query multiplies rows (elements × credits × study plans)
+      separate: includeStudentsAndCredits,
     },
   ]
 
@@ -39,12 +51,13 @@ export const getStudyRightsInProgramme = async (
     include.push(
       {
         model: StudentModel,
-        attributes: ['gender_code', 'citizenships'],
+        attributes: ['studentnumber', 'gender_code', 'citizenships'],
         include: [
           {
             model: CreditModel,
-            attributes: ['attainment_date', 'credits', 'course_code', 'course_id'],
+            attributes: ['student_studentnumber', 'attainment_date', 'credits', 'course_code', 'course_id'],
             required: false,
+            separate: true,
             where: {
               isStudyModule: false,
               credittypecode: {
@@ -57,8 +70,9 @@ export const getStudyRightsInProgramme = async (
       {
         model: StudyplanModel,
         as: 'studyPlans',
-        attributes: ['included_courses', 'completed_credits'],
+        attributes: ['sis_study_right_id', 'included_courses', 'completed_credits'],
         required: false,
+        separate: true,
         where: {
           programme_code: programmeCode,
         },
