@@ -1,6 +1,5 @@
 {
   "name": "@oodikone/shared",
-  "type": "module",
   "private": true,
   "scripts": {
     "build": "tsc",
