@@ -7,10 +7,11 @@
     "dev": "nodemon --exec \"node --import tsx ./src/index.ts\" --ext ts,js,json --watch src"
   },
   "dependencies": {
-    "bullmq": "^5.53.2",
+    "bullmq": "6.7.12",
     "cron": "^4.3.1",
     "express": "^4.22.2",
     "express-async-errors": "^3.1.1",
+    "ioredis": "6.1.1",
     "knex": "^3.3.0",
     "lodash-es": "^4.17.23",
     "pg": "^8.20.0",
