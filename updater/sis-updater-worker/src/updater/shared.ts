@@ -102,7 +102,7 @@ const initGradeScaleIdToGradeIdsToGrades = async () =>
     (await selectAllFrom('grade_scales')).reduce((res, curr) => {
       res[curr.id] = curr.grades.reduce((res, curr) => {
         const { localId, numericCorrespondence, passed, abbreviation } = curr
-        const { fi, en, sv } = abbreviation || {}
+        const { fi, en, sv } = abbreviation ?? {}
         const abbr = fi || en || sv || 'Unknown'
         res[localId] ??= {
           value: numericCorrespondence || abbr,

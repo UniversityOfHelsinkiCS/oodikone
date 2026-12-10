@@ -151,11 +151,9 @@ export const updateAttainments = async (
       // Sometimes registrations are fakd, see attainment hy-opinto-141561630.
       // The attainmentdate is outside of all courses, yet should be mapped.
       // Try to catch suitable courseUnit for this purpose
-      if (!courseUnit) {
-        courseUnit = courseUnits.find(({ validity_period }) =>
-          isAfterStartAndBeforeEnd(validity_period.startDate, validity_period.endDate, att.registration_date)
-        )
-      }
+      courseUnit ??= courseUnits.find(({ validity_period }) =>
+        isAfterStartAndBeforeEnd(validity_period.startDate, validity_period.endDate, att.registration_date)
+      )
 
       let courseProvider
       let course
@@ -223,7 +221,7 @@ export const updateAttainments = async (
           }
         }
 
-        courseUnit = course || { id: courseIdToUse, code: courseIdToUse }
+        courseUnit = course ?? { id: courseIdToUse, code: courseIdToUse }
       }
 
       // Add the CU to the mapping objects for creditMapper to work properly.
