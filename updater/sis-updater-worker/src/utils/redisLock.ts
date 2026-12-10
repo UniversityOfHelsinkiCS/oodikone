@@ -16,7 +16,7 @@ const DUMMY_VALUE = '1'
  */
 export const createLock =
   client =>
-  async (name, timeoutMs = 5000) => {
+  async (name: string, timeoutMs = 5000) => {
     const lockName = `lock.${name}`
 
     // "locks" if key missing, otherwise "waits for lock"
