@@ -121,6 +121,7 @@ jobs:
       - lint_updater
       - test_unit
       - test_updater_unit
+      - test_updater_services
 
     steps:
       - uses: actions/checkout@v7
@@ -161,6 +162,7 @@ jobs:
       - lint_updater
       - test_unit
       - test_updater_unit
+      - test_updater_services
 
     steps:
       - uses: actions/checkout@v7
@@ -202,6 +204,7 @@ jobs:
       - lint_updater
       - test_unit
       - test_updater_unit
+      - test_updater_services
 
     steps:
       - uses: actions/checkout@v7
@@ -376,6 +379,22 @@ jobs:
       - uses: actions/checkout@v7
       - name: Run updater unit tests
         uses: ./.github/actions/test/updater-unit
+
+  # === Updater service testing ===
+  test_updater_services:
+    name: 'Run updater service tests'
+    runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    if: |
+      !cancelled() && !failure()
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run updater service tests
+        uses: ./.github/actions/test/updater-services
+        with:
+          username: ${{ secrets.username }}
+          password: ${{ secrets.password }}
 
   # === Frontend component testing ===
   test_components:

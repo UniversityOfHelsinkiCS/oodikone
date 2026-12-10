@@ -1,0 +1,41 @@
+name: 'Run updater service tests'
+description: 'Runs service tests in sis-updater-worker against the anonymized test databases'
+
+inputs:
+  username:
+    required: true
+    description: 'Toska registry username'
+  password:
+    required: true
+    description: 'Toska registry password'
+
+runs:
+  using: composite
+  steps:
+    - name: Install node-24
+      uses: actions/setup-node@v6
+      with:
+        node-version: 24
+
+    - name: Login to toska docker registry
+      uses: docker/login-action@v4
+      with:
+        registry: registry-toska.ext.ocp-prod-0.k8s.it.helsinki.fi
+        username: ${{ inputs.username }}
+        password: ${{ inputs.password }}
+
+    - name: Start redis, sis-db and sis-importer-db
+      shell: bash
+      run: docker compose --file docker-compose.ci.yml --profile updater up --quiet-pull --detach --wait redis sis-db sis-importer-db
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci --prefix ./updater/sis-updater-worker
+
+    - name: Run updater service tests
+      shell: bash
+      run: npm run test:services --prefix ./updater/sis-updater-worker
+
+    - name: Teardown containers started by compose
+      if: always()
+      uses: ./.github/actions/teardown

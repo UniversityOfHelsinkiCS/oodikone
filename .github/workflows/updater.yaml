@@ -26,6 +26,18 @@ jobs:
       - name: Run updater unit tests
         uses: ./.github/actions/test/updater-unit
 
+  test_updater_services:
+    name: 'Run updater service tests'
+    runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run updater service tests
+        uses: ./.github/actions/test/updater-services
+        with:
+          username: ${{ secrets.TOSKAREGISTRY_USERNAME }}
+          password: ${{ secrets.TOSKAREGISTRY_PASSWORD }}
+
   build_worker:
     name: 'Build Updater worker'
     runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
@@ -85,6 +97,7 @@ jobs:
     needs:
       - lint_scheduler_and_worker
       - test_updater_unit
+      - test_updater_services
       - build_worker
       - build_scheduler
 

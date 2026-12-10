@@ -57,6 +57,8 @@ The app runs at `http://localhost:3000` and Adminer at `http://localhost:5050`. 
   - Backend: `npm run build --prefix services/backend`, or `npm run test:unit --prefix services/backend`,
     `npm run test:services --prefix services/backend`, or `npm run test:api --prefix services/backend`.
   - Shared: `npm run test --prefix services/shared`.
+  - Updater: `npm run test:unit --prefix updater/sis-updater-worker`, or
+    `npm run test:services --prefix updater/sis-updater-worker` (needs `redis`, `sis-db` and `sis-importer-db` running).
   - E2E: `npm run playwright -- e2e/<spec>.spec.ts`.
     - If running `docker-compose.ci.yml` add env variable `CI=true` before the e2e npm command.
       Otherwise some tests fail.
