@@ -17,8 +17,14 @@ on:
       - '.oxlint-backend-rules.cjs'
       - 'package*.json'
 
+permissions:
+  contents: read
+
 jobs:
   test:
+    permissions:
+      contents: read
+      pull-requests: read
     uses: UniversityOfHelsinkiCS/oodikone/.github/workflows/test.yaml@master
     secrets:
       username: ${{ secrets.TOSKAREGISTRY_USERNAME }}

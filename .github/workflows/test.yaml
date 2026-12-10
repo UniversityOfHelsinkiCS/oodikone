@@ -25,6 +25,9 @@ on:
         required: true
         description: 'S3 secret key for the test database dumps'
 
+permissions:
+  contents: read
+
 jobs:
   # === Static tests / linting ===
   lint_services:
@@ -77,6 +80,9 @@ jobs:
     name: Check if new migrations have been added
     runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       kone_db_migrations: ${{ steps.check_migrations.outputs.kone_db_migrations }}
       user_db_migrations: ${{ steps.check_migrations.outputs.user_db_migrations }}
@@ -228,6 +234,9 @@ jobs:
     timeout-minutes: 15
     if: |
       !cancelled() && !failure()
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       has_updater_changed: ${{ steps.check_updater_changed.outputs.has_updater_changed }}
 

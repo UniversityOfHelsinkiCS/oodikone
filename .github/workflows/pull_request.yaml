@@ -17,9 +17,15 @@ on:
       - '.oxlint-backend-rules.cjs'
       - 'package*.json'
 
+permissions:
+  contents: read
+
 jobs:
   test:
     if: ${{ github.event.pull_request.user.login != 'renovate[bot]' }}
+    permissions:
+      contents: read
+      pull-requests: read
     uses: ./.github/workflows/test.yaml
     with:
       skip_db_update: true

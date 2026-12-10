@@ -4,6 +4,9 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   lint_scheduler_and_worker:
     name: 'Lint scheduler and worker'
