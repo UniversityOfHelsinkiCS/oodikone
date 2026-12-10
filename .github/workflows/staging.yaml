@@ -119,7 +119,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: 'Send notification to Slack'
-        uses: UniversityOfHelsinkiCS/slackbot-action@v1.6.2
+        uses: UniversityOfHelsinkiCS/slackbot-action@v1.6.3
         with:
           webhook-url: ${{ secrets.WEBHOOK_URL }}
           message-type: deployment
@@ -140,7 +140,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: 'Send notification to Slack'
-        uses: UniversityOfHelsinkiCS/slackbot-action@v1.6.2
+        uses: UniversityOfHelsinkiCS/slackbot-action@v1.6.3
         with:
           webhook-url: ${{ secrets.WEBHOOK_URL }}
           message-type: deployment-failure
