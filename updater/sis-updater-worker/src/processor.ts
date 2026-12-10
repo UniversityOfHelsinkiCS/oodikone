@@ -9,7 +9,7 @@ const updateMsgHandler = async updateMsg => {
   await update(updateMsg)
   if (updateMsg.type === 'students') {
     const studentsToBeFixed = intersection(
-      updateMsg.entityIds || [],
+      updateMsg.entityIds ?? [],
       studentsThatNeedToBeFixed.map(s => s.id)
     )
     if (studentsToBeFixed.length > 0) {

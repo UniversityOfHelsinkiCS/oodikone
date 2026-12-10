@@ -49,7 +49,7 @@ const studyRightMapper = (personIdToStudentNumber, admissionNamesById, semesterE
     if (!studyRightEducation) return null
 
     const educationType = getEducationType(studyRightEducation.education_type)
-    const extentCode = educationTypeToExtentcode[educationType.id] || educationTypeToExtentcode[educationType.parent_id]
+    const extentCode = educationTypeToExtentcode[educationType.id] ?? educationTypeToExtentcode[educationType.parent_id]
 
     return {
       id: studyRight.id,
