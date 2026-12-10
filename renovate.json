@@ -14,7 +14,7 @@
       "enabled": false
     }
   ],
-  "rebaseWhen": "never",
+  "rebaseWhen": "conflict",
   "vulnerabilityAlerts": {
     "labels": ["security"]
   },
