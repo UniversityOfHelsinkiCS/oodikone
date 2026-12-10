@@ -1,4 +1,4 @@
-name: 'Test (and release) Updater'
+name: 'Release updater to production'
 
 on:
   release:
