@@ -2,7 +2,7 @@
   "name": "oodikone",
   "description": "An application for analyzing university data.",
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=24.15.0"
   },
   "scripts": {
     "playwright": "playwright test -c playwright.config.ts",
@@ -53,11 +53,11 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^17.4.0",
     "husky": "^9.1.7",
-    "lint-staged": "^16.1.0",
+    "lint-staged": "17.6.3",
     "oxfmt": "0.81.0",
-    "oxlint": "1.73.0",
-    "oxlint-tsgolint": "0.25.0",
-    "stylelint": "^17.6.0",
-    "stylelint-config-standard": "^40.0.0"
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "stylelint": "18.2.0",
+    "stylelint-config-standard": "41.1.0"
   }
 }
