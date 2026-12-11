@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@oodikone/shared": "file:../shared",
-    "@sentry/node": "^10.43.0",
-    "@sentry/profiling-node": "^10.43.0",
+    "@sentry/node": "^11.23.0",
+    "@sentry/profiling-node": "^11.23.0",
     "axios": "^1.18.1",
     "bullmq": "6.7.12",
     "compression": "^1.8.0",
