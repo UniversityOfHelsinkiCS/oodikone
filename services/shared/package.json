@@ -8,11 +8,11 @@
     "test:silent": "SILENT_TESTING=true vitest"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "typescript": "^7.0.2",
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "dayjs": "1.11.21"
+    "dayjs": "1.11.23"
   }
 }
