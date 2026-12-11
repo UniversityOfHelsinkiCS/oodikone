@@ -1,4 +1,4 @@
-npx lint-staged
+npx lint-staged --quiet
 
 if git grep -qE --cached "(it|describe)\.only" $(git diff --cached --name-only --diff-filter=ACMR | xargs); then
     echo "\e[0;31mDo not commit .only-tests."
