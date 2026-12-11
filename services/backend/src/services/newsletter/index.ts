@@ -15,13 +15,15 @@ import {
   withLatestStartingYears,
   withLatestYears,
 } from './charts'
-import { ProgrammesBeforeOrAfter, ProgrammesBeforeOrAfterDirection, NewsletterProgrammeData } from './data'
+import { ProgrammesBeforeOrAfter, NewsletterProgrammeData } from './data'
 import {
-  acceptedGraduatedDescription,
-  closeToGraduationDescription,
+  acceptedGraduatedTexts,
+  type ChartTexts,
+  closeToGraduationTexts,
   graduationTimesCharts,
   type GraduationTimesChart,
-  programmesBeforeOrAfterDescription,
+  graduationTimesSectionTexts,
+  programmesBeforeOrAfterTexts,
 } from './descriptions'
 import { now } from '../../util/clock'
 
@@ -75,11 +77,6 @@ export const chartFileNames = (code: string) => ({
   closeToGraduation: `${code}-close-to-graduation`,
 })
 
-const programmesBeforeOrAfterHeadings: Record<ProgrammesBeforeOrAfterDirection, string> = {
-  after: 'Programmes graduates have continued to',
-  before: 'Programmes students have come from',
-}
-
 const academicYearPattern = /^(\d{4}) - (\d{4})$/
 
 export const latexYearHeader = (year: string) => {
@@ -105,17 +102,14 @@ export const withLatestTableYears = (table: ProgrammesBeforeOrAfter): Programmes
 
 export const latexProgrammesBeforeOrAfter = (table: ProgrammesBeforeOrAfter | null) => {
   if (!table) return ''
-  const heading = programmesBeforeOrAfterHeadings[table.direction]
-  if (table.rows.length === 0) return `\\section{${heading}}\nNo students.\n`
+  if (table.rows.length === 0) return 'No students.'
 
   const [codeTitle, nameTitle, ...yearTitles] = table.titles
   const columns = `@{}l>{\\raggedright\\arraybackslash}X*{${yearTitles.length}}{l}@{}`
   const header = [escapeLatex(codeTitle), escapeLatex(nameTitle), ...yearTitles.map(latexYearHeader)].join(' & ')
   const rows = table.rows.map(row => `${row.map(escapeLatex).join(' & ')} \\\\`).join('\n')
 
-  return `
-\\section{${heading}}
-{\\footnotesize
+  return `{\\footnotesize
 \\setlength{\\tabcolsep}{3pt}
 \\begin{xltabular}{\\textwidth}{${columns}}
 \\toprule
@@ -125,18 +119,25 @@ ${header} \\\\
 ${rows}
 \\bottomrule
 \\end{xltabular}
-}
-`
+}`
 }
 
 const latexChart = (fileName: string, maxHeight: string) =>
   `\\includegraphics[width=\\textwidth,height=${maxHeight},keepaspectratio]{${fileName}}`
 
-const latexChartSection = (heading: string, fileName: string, maxHeight: string, description: string) => `
-\\section{${heading}}
-${latexChart(fileName, maxHeight)}
+const latexParagraphs = (...paragraphs: string[]) =>
+  paragraphs
+    .map(paragraph => paragraph.trim())
+    .filter(Boolean)
+    .join('\n\n')
 
-${description}`
+const latexChartWithTexts = ({ introduction, description }: ChartTexts, chart: string) =>
+  latexParagraphs(introduction, chart, description)
+
+const latexChartSection = (texts: ChartTexts, chart: string) => `
+\\section{${texts.title}}
+${latexChartWithTexts(texts, chart)}
+`
 
 const graduationTimesFileName = (code: string, chart: GraduationTimesChart) => {
   const files = chartFileNames(code)
@@ -148,15 +149,13 @@ const latexGraduationTimes = (programme: NewsletterProgrammeData) => {
   const maxHeight = charts.length > 1 ? '0.36\\textheight' : '0.5\\textheight'
   const chartSections = charts.map(
     chart => `
-\\textbf{${chart.heading}}\\par
-${latexChart(graduationTimesFileName(programme.code, chart), maxHeight)}
-
-${chart.description}
+\\textbf{${chart.texts.title}}\\par
+${latexChartWithTexts(chart.texts, latexChart(graduationTimesFileName(programme.code, chart), maxHeight))}
 `
   )
   return `
-\\section{Graduation times by graduation year}
-Graduation years are calendar years.
+\\section{${graduationTimesSectionTexts.title}}
+${graduationTimesSectionTexts.introduction}
 ${chartSections.join('\n\\medskip\n')}`
 }
 
@@ -169,22 +168,20 @@ export const latexProgrammeTemplate = (programme: NewsletterProgrammeData) => {
   const files = chartFileNames(programme.code)
 
   const acceptedGraduated = latexChartSection(
-    'Accepted vs Graduated',
-    files.acceptedGraduated,
-    '0.24\\textheight',
-    acceptedGraduatedDescription(programme.code)
+    acceptedGraduatedTexts(programme.code),
+    latexChart(files.acceptedGraduated, '0.24\\textheight')
   )
   const closeToGraduation = latexChartSection(
-    'Close to graduation and cancelled',
-    files.closeToGraduation,
-    '0.16\\textheight',
-    closeToGraduationDescription(programme.code, programme.closeToGraduationCredits)
+    closeToGraduationTexts(programme.code, programme.closeToGraduationCredits),
+    latexChart(files.closeToGraduation, '0.16\\textheight')
   )
   const averageGraduation = latexGraduationTimes(programme)
   const { programmesBeforeOrAfter: table } = programme
   const programmesBeforeOrAfter = table
-    ? latexProgrammesBeforeOrAfter(withLatestTableYears(table)) +
-      programmesBeforeOrAfterDescription(programme.code, table.direction)
+    ? latexChartSection(
+        programmesBeforeOrAfterTexts(programme.code, table.direction),
+        latexProgrammesBeforeOrAfter(withLatestTableYears(table))
+      )
     : ''
 
   const pages = [[acceptedGraduated, closeToGraduation], [averageGraduation, programmesBeforeOrAfter].filter(Boolean)]

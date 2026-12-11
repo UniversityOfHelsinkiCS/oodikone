@@ -60,7 +60,6 @@ void describe('LaTeX generator', () => {
   it('should render programmes table rows', () => {
     const table = latexProgrammesBeforeOrAfter(programmeData('KH50_001', 'Matikan kandi').programmesBeforeOrAfter)
 
-    assert.include(table, '\\section{Programmes graduates have continued to}')
     assert.include(table, '\\begin{xltabular}{\\textwidth}{@{}l>{\\raggedright\\arraybackslash}X*{3}{l}@{}}')
     assert.include(table, 'MH50\\_001 & Matematiikan maisteri & 1 & 2 & 3 \\\\')
   })
@@ -106,6 +105,25 @@ void describe('LaTeX generator', () => {
     assert.deepEqual(
       table.rows.map(([code]) => code),
       ['MH50_009']
+    )
+  })
+
+  it('should place each title, introduction, chart and description in order', () => {
+    const content = generateNewsletterSource([programmeData('KH50_001', 'Matikan kandi')])
+    const order = [
+      '\\section{Graduation times by graduation year}',
+      'Graduation years are calendar years.',
+      '{KH50_001-average-graduation}',
+      'Periods of absence',
+      '\\section{Programmes graduates have continued to}',
+      'MH50\\_001 & Matematiikan maisteri',
+      'table includes master programmes',
+    ].map(text => content.indexOf(text))
+
+    assert.notInclude(order, -1)
+    assert.deepEqual(
+      order,
+      order.toSorted((a, b) => a - b)
     )
   })
 

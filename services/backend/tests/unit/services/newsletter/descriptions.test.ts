@@ -1,10 +1,10 @@
 import { describe, it, assert } from 'vitest'
 
 import {
-  acceptedGraduatedDescription,
-  closeToGraduationDescription,
+  acceptedGraduatedTexts,
+  closeToGraduationTexts,
   graduationTimesCharts,
-  programmesBeforeOrAfterDescription,
+  programmesBeforeOrAfterTexts,
 } from '@/services/newsletter/descriptions'
 import { generateNewsletterCharts, generateNewsletterSource } from '@/services/newsletter'
 import { graduationStats, programmeData } from './fixtures'
@@ -20,43 +20,43 @@ const masterWithCombo = {
 void describe('Newsletter descriptions', () => {
   it('should link accepted vs graduated to the programme overview graph', () => {
     assert.include(
-      acceptedGraduatedDescription('KH50_001'),
+      acceptedGraduatedTexts('KH50_001').description,
       `\\href{${programmeUrl('KH50_001', 'students-of-the-degree-programme')}}{Students of the degree programme - graduated and accepted}`
     )
   })
 
   it('should state the close to graduation credit threshold of the programme', () => {
-    assert.include(closeToGraduationDescription('MH30_001', 330), 'completed at least 330 credits')
-    assert.notInclude(closeToGraduationDescription('T920101', null), 'completed at least')
+    assert.include(closeToGraduationTexts('MH30_001', 330).description, 'completed at least 330 credits')
+    assert.notInclude(closeToGraduationTexts('T920101', null).description, 'completed at least')
     assert.include(
-      closeToGraduationDescription('KH50_001', 140),
+      closeToGraduationTexts('KH50_001', 140).description,
       `\\href{https://oodikone.helsinki.fi/study-programme/KH50_001?tab=1&section=students-of-the-degree-programme-by-starting-year}{Students of the degree programme by starting year}`
     )
     assert.include(
-      closeToGraduationDescription('KH50_001', 140),
+      closeToGraduationTexts('KH50_001', 140).description,
       '\\href{https://oodikone.helsinki.fi/close-to-graduation?programme=KH50_001}'
     )
   })
 
   it('should describe close to graduation and cancelled in their own paragraphs like the chart legend', () => {
-    const paragraphs = closeToGraduationDescription('KH50_001', 140).trim().split('\n\n')
+    const paragraphs = closeToGraduationTexts('KH50_001', 140).description.trim().split('\n\n')
 
     assert.lengthOf(paragraphs, 3)
     assert.match(paragraphs[1], /^\\textbf\{Close to graduation\} includes students who have completed at least 140/)
     assert.match(paragraphs[2], /^\\textbf\{Cancelled\} includes students who have cancelled their study right/)
     assert.match(
-      closeToGraduationDescription('T920101', null),
+      closeToGraduationTexts('T920101', null).description,
       /\\textbf\{Close to graduation\} is not counted for this programme/
     )
   })
 
   it('should describe and link the programmes table by direction', () => {
     assert.include(
-      programmesBeforeOrAfterDescription('KH50_001', 'after'),
+      programmesBeforeOrAfterTexts('KH50_001', 'after').description,
       programmeUrl('KH50_001', 'primary-master-programme-studies-after-this-programme')
     )
     assert.include(
-      programmesBeforeOrAfterDescription('MH50_001', 'before'),
+      programmesBeforeOrAfterTexts('MH50_001', 'before').description,
       programmeUrl('MH50_001', 'primary-bachelor-programme-studies-before-this-programme')
     )
   })
@@ -65,9 +65,9 @@ void describe('Newsletter descriptions', () => {
     const [bachelor] = graduationTimesCharts(programmeData('KH50_001', 'Matikan kandi'))
     const [combo, master] = graduationTimesCharts(masterWithCombo)
 
-    assert.include(bachelor.heading, programmeUrl('KH50_001', 'bachelor-study-right'))
-    assert.include(combo.heading, programmeUrl('MH50_001', 'bachelor-master-study-right'))
-    assert.include(master.heading, programmeUrl('MH50_001', 'master-study-right'))
+    assert.include(bachelor.texts.title, programmeUrl('KH50_001', 'bachelor-study-right'))
+    assert.include(combo.texts.title, programmeUrl('MH50_001', 'bachelor-master-study-right'))
+    assert.include(master.texts.title, programmeUrl('MH50_001', 'master-study-right'))
   })
 
   it('should mention excluded absences under every graduation times chart', () => {
@@ -77,9 +77,9 @@ void describe('Newsletter descriptions', () => {
     ]
 
     assert.lengthOf(charts, 3)
-    assert.isTrue(charts.every(({ description }) => description.includes('Periods of absence')))
+    assert.isTrue(charts.every(({ texts }) => texts.description.includes('Periods of absence')))
     assert.include(
-      charts[0].description,
+      charts[0].texts.description,
       '\\href{https://studies.helsinki.fi/instructions/article/normative-duration-studies-degrees#paragraph-611}{university rules}'
     )
   })
