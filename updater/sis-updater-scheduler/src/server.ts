@@ -1,6 +1,5 @@
 import express, { Request, Response, NextFunction } from 'express'
 
-import 'express-async-errors'
 import { SECRET_TOKEN, REDIS_LATEST_MESSAGE_RECEIVED } from './config'
 import { sendToSlack } from './purge'
 import { queue } from './queue'
