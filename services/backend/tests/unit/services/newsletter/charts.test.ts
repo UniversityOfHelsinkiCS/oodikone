@@ -5,6 +5,9 @@ import {
   closeToGraduationCancelledOption,
   graduationTimesOption,
   graphColors,
+  hasAcceptedOrGraduated,
+  hasCloseToGraduationOrCancelled,
+  hasGraduationTimes,
   latestGraduationTimes,
   renderChart,
   withLatestStartingYears,
@@ -133,5 +136,46 @@ void describe('Newsletter charts', () => {
       ['2025', '2024', '2023', '2022', '2021']
     )
     assert.strictEqual(latest.goal, wideGraduationTimes.goal)
+  })
+
+  it('should find students only in the years shown in the accepted vs graduated chart', () => {
+    const onlyOldYears = {
+      ...basicStats,
+      years: [2019, 2020, 2021, 2022, 2023, 2024],
+      graphStats: [
+        { name: 'Accepted', data: [3, 0, 0, 0, 0, 0] },
+        { name: 'Graduated', data: [2, 0, 0, 0, 0, 0] },
+        { name: 'Cancelled', data: [0, 1, 1, 1, 1, 1] },
+      ],
+    }
+
+    assert.isTrue(hasAcceptedOrGraduated(basicStats))
+    assert.isFalse(hasAcceptedOrGraduated(onlyOldYears))
+    assert.isFalse(hasAcceptedOrGraduated({ ...basicStats, years: [], graphStats: [] }))
+  })
+
+  it('should find students only in the years shown in the graduation times chart', () => {
+    const zeroLatestYears = {
+      ...wideGraduationTimes,
+      medians: wideGraduationTimes.medians.map((median, index) =>
+        index < 5 ? { ...median, statistics: { onTime: 0, yearOver: 0, wayOver: 0 } } : median
+      ),
+    }
+
+    assert.isTrue(hasGraduationTimes(graduationStats.graduationTimes))
+    assert.isFalse(hasGraduationTimes(zeroLatestYears))
+    assert.isFalse(hasGraduationTimes({ goal: 6, medians: [] }))
+  })
+
+  it('should find students only in the years shown in the close to graduation and cancelled chart', () => {
+    const onlyOldYears = {
+      years: ['2019', '2020', '2021', '2022', '2023', '2024'],
+      closeToGraduation: [5, 0, 0, 0, 0, 0],
+      cancelled: [3, 0, 0, 0, 0, 0],
+    }
+
+    assert.isTrue(hasCloseToGraduationOrCancelled(wideStartingYearStats))
+    assert.isFalse(hasCloseToGraduationOrCancelled(onlyOldYears))
+    assert.isFalse(hasCloseToGraduationOrCancelled({ years: [], closeToGraduation: [], cancelled: [] }))
   })
 })

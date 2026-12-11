@@ -42,6 +42,22 @@ export const latestGraduationTimes = (graduationTimes: ChartGraduationTimes): Ch
 const findSeries = (stats: BasicStats, name: string) =>
   stats.graphStats.find(series => series.name === name)?.data ?? []
 
+const hasStudents = (counts: number[]) => counts.some(count => count > 0)
+
+export const hasAcceptedOrGraduated = (stats: BasicStats) => {
+  const latest = withLatestYears(stats)
+  return hasStudents([...findSeries(latest, 'Accepted'), ...findSeries(latest, 'Graduated')])
+}
+
+export const hasGraduationTimes = (graduationTimes: ChartGraduationTimes) =>
+  hasStudents(
+    latestGraduationTimes(graduationTimes).medians.flatMap(({ statistics }) => [
+      statistics.onTime,
+      statistics.yearOver,
+      statistics.wayOver,
+    ])
+  )
+
 const pointLabel = (position: 'top' | 'bottom' | 'right') => ({ show: true, position, color: labelColor })
 
 /** Determines the point label position so that it doesn't overlap with the bottom */
@@ -140,6 +156,11 @@ export const withLatestStartingYears = (stats: StartingYearStats): StartingYearS
   closeToGraduation: stats.closeToGraduation.slice(-CHART_YEAR_COUNT),
   cancelled: stats.cancelled.slice(-CHART_YEAR_COUNT),
 })
+
+export const hasCloseToGraduationOrCancelled = (stats: StartingYearStats) => {
+  const { closeToGraduation, cancelled } = withLatestStartingYears(stats)
+  return hasStudents([...closeToGraduation, ...cancelled])
+}
 
 export const closeToGraduationCancelledOption = (stats: StartingYearStats): ChartOption => {
   const series = [

@@ -50,6 +50,25 @@ void describe('Newsletter descriptions', () => {
     )
   })
 
+  it('should list the introduction questions in English and in italic Finnish', () => {
+    const { introduction } = acceptedGraduatedTexts('KH50_001')
+    const [english, finnish] = introduction.split('\n\n')
+
+    assert.strictEqual(english.match(/\\item /g)?.length, 3)
+    assert.match(english, /^\\begin\{itemize\}\[nosep\]\n\\item How many students graduate/)
+    assert.match(finnish, /^\{\\itshape\n\\begin\{itemize\}\[nosep\]\n\\item Kuinka paljon/)
+  })
+
+  it('should ask bachelor programmes where graduates continue and master programmes where students come from', () => {
+    const bachelor = programmesBeforeOrAfterTexts('KH50_001', 'after').introduction
+    const master = programmesBeforeOrAfterTexts('MH50_001', 'before').introduction
+
+    assert.include(bachelor, "Which master's programmes are most popular among bachelor's students?")
+    assert.notInclude(bachelor, "Which bachelor's programmes do students")
+    assert.include(master, "Which bachelor's programmes do students starting the master's programme come from?")
+    assert.notInclude(master, "Which master's programmes are most popular")
+  })
+
   it('should describe and link the programmes table by direction', () => {
     assert.include(
       programmesBeforeOrAfterTexts('KH50_001', 'after').description,

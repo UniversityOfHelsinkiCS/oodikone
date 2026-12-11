@@ -5,10 +5,11 @@ import {
   generateNewsletterCharts,
   generateNewsletterSource,
   latexProgrammesBeforeOrAfter,
+  latexProgrammeTemplate,
   latexYearHeader,
   withLatestTableYears,
 } from '@/services/newsletter'
-import { programmeData, wideProgrammesBeforeOrAfter } from './fixtures'
+import { basicStats, graduationStats, programmeData, wideProgrammesBeforeOrAfter } from './fixtures'
 
 void describe('LaTeX generator', () => {
   it('should generate LaTeX boilerplate correctly', () => {
@@ -37,17 +38,37 @@ void describe('LaTeX generator', () => {
     assert.strictEqual(content.match(/\\includegraphics\[[^\]]*\]\{KH50_001-/g)?.length, 3)
   })
 
-  it('should split a programme into two pages with the table at the bottom', () => {
-    const content = generateNewsletterSource([programmeData('KH50_001', 'Matikan kandi')])
-    const [firstPage, secondPage] = content.split('\\vfill\n\\clearpage')
+  it('should put each chart and the table on its own vertically centered page', () => {
+    const pages = latexProgrammeTemplate(programmeData('KH50_001', 'Matikan kandi')).split('\\clearpage').slice(0, -1)
 
-    assert.include(firstPage, '\\section{Accepted vs Graduated}')
-    assert.include(firstPage, '\\section{Close to graduation and cancelled}')
-    assert.isAbove(
-      secondPage.indexOf('\\section{Programmes graduates have continued to}'),
-      secondPage.indexOf('\\section{Graduation times by graduation year}')
-    )
-    assert.isAbove(secondPage.indexOf('\\section{Graduation times by graduation year}'), -1)
+    assert.lengthOf(pages, 4)
+    ;[
+      'Accepted vs Graduated',
+      'Close to graduation and cancelled',
+      'Graduation times by graduation year',
+      'Programmes graduates have continued to',
+    ].forEach((title, index) => {
+      assert.include(pages[index], `\\section{${title}}`)
+      assert.match(pages[index], /\\vspace\*\{\\fill\}[\s\S]*\\vspace\*\{\\fill\}\s*$/)
+    })
+  })
+
+  it('should keep all graduation times charts of a programme on the same page', () => {
+    const content = generateNewsletterSource([
+      { ...programmeData('MH50_001', 'Matikan maisteri'), comboGraduationTimes: graduationStats.graduationTimes },
+    ])
+    const graduationPage = content
+      .split('\\clearpage')
+      .find(page => page.includes('Graduation times by graduation year'))
+
+    assert.include(graduationPage, '{MH50_001-average-graduation-combo}')
+    assert.include(graduationPage, '{MH50_001-average-graduation}')
+  })
+
+  it('should center the charts horizontally', () => {
+    const content = generateNewsletterSource([programmeData('KH50_001', 'Matikan kandi')])
+
+    assert.strictEqual(content.match(/\\centering\\includegraphics/g)?.length, 3)
   })
 
   it('should escape LaTeX special characters', () => {
@@ -125,6 +146,46 @@ void describe('LaTeX generator', () => {
       order,
       order.toSorted((a, b) => a - b)
     )
+  })
+
+  it('should make an empty programmes table stand out from the surrounding text', () => {
+    assert.strictEqual(
+      latexProgrammesBeforeOrAfter({ direction: 'after', titles: [], rows: [] }),
+      '{\\large\\textbf{No students.}\\par}'
+    )
+  })
+
+  it('should show no students instead of every empty chart', () => {
+    const emptyGraduationTimes = { goal: 6, medians: [] }
+    const programme = {
+      ...programmeData('MH50_001', 'Matikan maisteri'),
+      basicStats: { ...basicStats, years: [], graphStats: [] },
+      graduationTimes: emptyGraduationTimes,
+      comboGraduationTimes: emptyGraduationTimes,
+      startingYearStats: { years: [], closeToGraduation: [], cancelled: [] },
+    }
+    const latex = latexProgrammeTemplate(programme)
+
+    assert.strictEqual(latex.split('{\\large\\textbf{No students.}\\par}').length - 1, 4)
+    assert.notInclude(latex, '\\includegraphics')
+    assert.isEmpty(Object.keys(generateNewsletterCharts([programme])))
+  })
+
+  it('should show no students only for the empty one of two graduation times charts', () => {
+    const programme = {
+      ...programmeData('MH50_001', 'Matikan maisteri'),
+      comboGraduationTimes: { goal: 6, medians: [] },
+    }
+    const latex = latexProgrammeTemplate(programme)
+
+    assert.strictEqual(latex.split('{\\large\\textbf{No students.}\\par}').length - 1, 1)
+    assert.include(latex, '{MH50_001-average-graduation}')
+    assert.notInclude(latex, '{MH50_001-average-graduation-combo}')
+    assert.sameMembers(Object.keys(generateNewsletterCharts([programme])), [
+      'MH50_001-accepted-graduated.svg',
+      'MH50_001-average-graduation.svg',
+      'MH50_001-close-to-graduation.svg',
+    ])
   })
 
   it('should omit programmes table when there is none', () => {
