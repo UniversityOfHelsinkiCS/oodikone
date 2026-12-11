@@ -19,5 +19,6 @@
     "labels": ["security"]
   },
   "addLabels": ["dependencies"],
-  "rangeStrategy": "bump"
+  "rangeStrategy": "bump",
+  "minimumReleaseAge": "7 days"
 }
