@@ -23,8 +23,8 @@ export const getSearchesByUser = async (userId: string) => {
   return searches.map(toSavedSearch)
 }
 
-export const getSearchById = async (user: Pick<FormattedUser, 'id' | 'isAdmin'>, id: string) => {
-  const search = await CompletedCoursesSearchModel.findByPk(id)
+export const getSearchById = async (user: Pick<FormattedUser, 'id' | 'isAdmin'>, searchId: string) => {
+  const search = await CompletedCoursesSearchModel.findByPk(searchId)
   // Show all saved searches to admins
   if (!search || (search.userId !== user.id && !user.isAdmin)) {
     return null
@@ -60,6 +60,6 @@ export const updateSearch = async (
   return toSavedSearch(updated)
 }
 
-export const deleteSearch = async (userId: string, id: string) => {
-  return await CompletedCoursesSearchModel.destroy({ where: { userId, id } })
+export const deleteSearch = async (userId: string, searchId: string) => {
+  return await CompletedCoursesSearchModel.destroy({ where: { userId, id: searchId } })
 }
