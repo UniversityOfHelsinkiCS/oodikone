@@ -1,4 +1,5 @@
 export { BannerModel } from './banner'
+export { CompletedCoursesSearchModel } from './completedCoursesSearch'
 export { CustomPopulationSearchModel } from './customPopulationSearch'
 export { ExcludedCourseModel } from './excludedCourse'
 export { NewsletterModel } from './newsletter'

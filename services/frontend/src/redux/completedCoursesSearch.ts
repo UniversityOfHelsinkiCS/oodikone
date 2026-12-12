@@ -1,38 +1,45 @@
 import { RTKApi } from '@/apiConnection'
-import type { CompletedCoursesRes } from '@oodikone/shared/routes/completedCoursesOfStudents'
+import type {
+  CompletedCoursesReq,
+  CompletedCoursesRes,
+  CreateCompletedCoursesSearchReq,
+  SavedCompletedCoursesSearch,
+} from '@oodikone/shared/routes/completedCoursesOfStudents'
 
 const completedCoursesSearchApi = RTKApi.injectEndpoints({
   endpoints: builder => ({
-    getCompletedCourses: builder.query<CompletedCoursesRes, { courseList: string[]; studentList: string[] }>({
-      query: ({ courseList, studentList }) =>
-        `completedcoursessearch?courselist=${JSON.stringify(courseList)}&studentlist=${JSON.stringify(studentList)}`,
+    getCompletedCourses: builder.query<CompletedCoursesRes, CompletedCoursesReq>({
+      query: ({ courseCodes, studentNumbers }) => ({
+        url: '/completedcoursessearch',
+        method: 'POST',
+        body: { courseCodes, studentNumbers },
+      }),
     }),
-    getSavedCourseLists: builder.query<any, void>({
+    getSavedCompletedCoursesSearches: builder.query<SavedCompletedCoursesSearch[], void>({
       query: () => '/completedcoursessearch/searches',
       providesTags: ['CompletedCoursesSearchList'],
     }),
-    createCourseList: builder.mutation({
-      query: ({ courseList, name }) => ({
+    getSavedCompletedCoursesSearch: builder.query<SavedCompletedCoursesSearch, { id: string }>({
+      query: ({ id }) => `/completedcoursessearch/searches/${id}`,
+      providesTags: ['CompletedCoursesSearchList'],
+    }),
+    createCompletedCoursesSearch: builder.mutation<SavedCompletedCoursesSearch, CreateCompletedCoursesSearchReq>({
+      query: ({ courseCodes, studentNumbers, name }) => ({
         url: '/completedcoursessearch/searches',
         method: 'POST',
-        body: {
-          courselist: courseList,
-          name,
-        },
+        body: { courseCodes, studentNumbers, name },
       }),
       invalidatesTags: ['CompletedCoursesSearchList'],
     }),
-    updateCourseList: builder.mutation({
-      query: ({ id, courseList }) => ({
+    updateCompletedCoursesSearch: builder.mutation<SavedCompletedCoursesSearch, CompletedCoursesReq & { id: string }>({
+      query: ({ id, courseCodes, studentNumbers }) => ({
         url: `/completedcoursessearch/searches/${id}`,
         method: 'PUT',
-        body: {
-          courselist: courseList,
-        },
+        body: { courseCodes, studentNumbers },
       }),
       invalidatesTags: ['CompletedCoursesSearchList'],
     }),
-    deleteCourseList: builder.mutation({
+    deleteCompletedCoursesSearch: builder.mutation<string, { id: string }>({
       query: ({ id }) => ({
         url: `/completedcoursessearch/searches/${id}`,
         method: 'DELETE',
@@ -44,8 +51,9 @@ const completedCoursesSearchApi = RTKApi.injectEndpoints({
 
 export const {
   useGetCompletedCoursesQuery,
-  useGetSavedCourseListsQuery,
-  useCreateCourseListMutation,
-  useUpdateCourseListMutation,
-  useDeleteCourseListMutation,
+  useGetSavedCompletedCoursesSearchesQuery,
+  useGetSavedCompletedCoursesSearchQuery,
+  useCreateCompletedCoursesSearchMutation,
+  useUpdateCompletedCoursesSearchMutation,
+  useDeleteCompletedCoursesSearchMutation,
 } = completedCoursesSearchApi
