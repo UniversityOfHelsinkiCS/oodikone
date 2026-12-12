@@ -53,7 +53,7 @@ export const Routes = () => (
         <Route
           element={<ProtectedRoute requiredRoles={['fullSisuAccess', 'courseStatistics', 'studyGuidanceGroups']} />}
         >
-          <Route element={<CompletedCourses />} path="/completedcoursessearch" />
+          <Route element={<CompletedCourses />} path="/completedcoursessearch/:id?" />
         </Route>
 
         <Route element={<ProtectedRoute requireUserHasRights requiredRoles={['fullSisuAccess', 'courseStatistics']} />}>

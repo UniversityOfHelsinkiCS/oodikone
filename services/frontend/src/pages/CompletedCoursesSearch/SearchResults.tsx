@@ -96,9 +96,9 @@ const RightsNotification = ({ discardedStudentNumbers }: { discardedStudentNumbe
 }
 
 export const SearchResults = ({ searchValues }: { searchValues: SearchValues }) => {
-  const { courseList, studentList } = searchValues
+  const { courseCodes, studentNumbers } = searchValues
   const { visible: namesVisible } = useStudentNameVisibility()
-  const { data, isFetching } = useGetCompletedCoursesQuery({ courseList, studentList })
+  const { data, isFetching } = useGetCompletedCoursesQuery({ courseCodes, studentNumbers })
   const { getTextIn, language } = useLanguage()
   const [exportModalOpen, setExportModalOpen] = useState(false)
   const [exportData, setExportData] = useState<Record<string, unknown>[]>([])
@@ -154,7 +154,7 @@ export const SearchResults = ({ searchValues }: { searchValues: SearchValues }) 
 
   const dynamicColumns = useMemo<MRT_ColumnDef<CompletedCoursesStudent>[]>(() => {
     if (!data) return []
-    const courseOrder = courseList ?? []
+    const courseOrder = courseCodes ?? []
 
     return (
       data.courses
