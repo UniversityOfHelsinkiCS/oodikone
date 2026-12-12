@@ -31,7 +31,7 @@ const parseList = (input: string) =>
     .filter(item => item !== '')
 
 const parseStudentNumbers = (input: string) =>
-  parseList(input).map(studentNumber => (!studentNumber.startsWith('0') ? `0${studentNumber}` : studentNumber))
+  parseList(input).map(studentNumber => (studentNumber.length === 8 ? `0${studentNumber}` : studentNumber))
 
 export const SearchModal = ({
   savedSearchId,
