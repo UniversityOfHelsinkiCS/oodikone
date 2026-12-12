@@ -157,6 +157,7 @@ export const SearchModal = ({
                 data-cy="student-no-input"
                 fullWidth
                 minRows={3}
+                maxRows={20}
                 multiline
                 onChange={event => setStudentInput(event.target.value)}
                 placeholder="012345678, 012345679"
@@ -171,6 +172,7 @@ export const SearchModal = ({
                 data-cy="course-list-input"
                 fullWidth
                 minRows={3}
+                maxRows={20}
                 multiline
                 onChange={event => setCourseInput(event.target.value)}
                 placeholder="TKT12345, PSYK-123"
