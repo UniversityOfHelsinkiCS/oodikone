@@ -29,6 +29,8 @@ const importerClient = getImporterClient()
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every(item => typeof item === 'string')
 
+const isValidSearchId = (id: string) => /^\d+$/.test(id)
+
 const searchCompletedCourses = async (
   user: FormattedUser,
   studentNumbers: string[],
@@ -83,6 +85,9 @@ type SearchParams = { id: string }
 
 router.get<SearchParams, CanError<SavedCompletedCoursesSearch>>('/searches/:id', async (req, res) => {
   const { id } = req.params
+  if (!isValidSearchId(id)) {
+    return res.status(404).json({ error: 'Saved search could not be found' })
+  }
   const search = await getSearchById(req.user, id)
   if (!search) {
     return res.status(404).json({ error: 'Saved search could not be found' })
@@ -112,6 +117,9 @@ router.put<SearchParams, CanError<SavedCompletedCoursesSearch>, CompletedCourses
   '/searches/:id',
   async (req, res) => {
     const { id } = req.params
+    if (!isValidSearchId(id)) {
+      return res.status(404).json({ error: 'Saved search could not be found' })
+    }
     const { courseCodes = [], studentNumbers = [] } = req.body ?? {}
     if (!isStringArray(courseCodes) || !isStringArray(studentNumbers)) {
       return res.status(400).json({ error: 'Course codes or student numbers had incorrect format' })
@@ -127,6 +135,9 @@ router.put<SearchParams, CanError<SavedCompletedCoursesSearch>, CompletedCourses
 
 router.delete<SearchParams, CanError<string>>('/searches/:id', async (req, res) => {
   const { id: searchId } = req.params
+  if (!isValidSearchId(searchId)) {
+    return res.status(404).json({ error: 'Search could not be found' })
+  }
   const { id: userId } = req.user
   const deletedCount = (await deleteSearch(userId, searchId)) ?? 0
   if (!deletedCount) {
