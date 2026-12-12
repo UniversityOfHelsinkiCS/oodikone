@@ -183,11 +183,11 @@ export const SearchModal = ({
               <Typography variant="body2">Insert name for this course list if you wish to save it.</Typography>
               <TextField
                 data-cy="search-name"
-                disabled={selectedSearchId !== ''}
                 fullWidth
                 onChange={event => setName(event.target.value)}
                 placeholder="name"
                 value={name}
+                disabled={selectedSearchId !== ''}
               />
             </Box>
             <SearchHistory
