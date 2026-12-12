@@ -6,19 +6,33 @@ import yellow from '@mui/material/colors/yellow'
 import Stack from '@mui/material/Stack'
 
 import { useState } from 'react'
+import { useParams } from 'react-router'
 
 import { PageLayout } from '@/components/common/PageLayout'
 import { PageTitle } from '@/components/common/PageTitle'
 import { useTitle } from '@/hooks/title'
 import { SearchModal } from '@/pages/CompletedCoursesSearch/SearchModal'
 import { SearchResults } from '@/pages/CompletedCoursesSearch/SearchResults'
+import { useGetSavedCompletedCoursesSearchQuery } from '@/redux/completedCoursesSearch'
 import { CropSquareIcon, DoneIcon, RemoveIcon } from '@/theme'
 
-export type SearchValues = { courseList: string[]; studentList: string[] }
+export type SearchValues = { courseCodes: string[]; studentNumbers: string[] }
+
+const emptySearchValues: SearchValues = { courseCodes: [], studentNumbers: [] }
 
 export const CompletedCourses = () => {
   useTitle('Completed courses of students')
-  const [searchValues, setValues] = useState<SearchValues>({ courseList: [], studentList: [] })
+  const { id: savedSearchId } = useParams<{ id: string }>()
+  const [unsavedSearchValues, setValues] = useState<SearchValues>(emptySearchValues)
+  const { data: savedSearch, isError: savedSearchNotFound } = useGetSavedCompletedCoursesSearchQuery(
+    { id: savedSearchId! },
+    { skip: !savedSearchId }
+  )
+
+  const savedSearchValues = savedSearch
+    ? { courseCodes: savedSearch.courseCodes, studentNumbers: savedSearch.studentNumbers }
+    : emptySearchValues
+  const searchValues = savedSearchId ? savedSearchValues : unsavedSearchValues
 
   return (
     <PageLayout maxWidth="lg">
@@ -52,8 +66,13 @@ export const CompletedCourses = () => {
           </Stack>
           <b>Empty cell</b>: None apply.
         </Alert>
-        <SearchModal setValues={setValues} />
-        {searchValues.courseList.length > 0 && searchValues.studentList.length > 0 && (
+        {savedSearchId && savedSearchNotFound && (
+          <Alert data-cy="saved-search-not-found" severity="error">
+            Search not found or you don't have access to it.
+          </Alert>
+        )}
+        <SearchModal savedSearchId={savedSearchId} searchValues={searchValues} setValues={setValues} />
+        {searchValues.courseCodes.length > 0 && searchValues.studentNumbers.length > 0 && (
           <SearchResults searchValues={searchValues} />
         )}
       </Stack>

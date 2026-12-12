@@ -2,17 +2,23 @@ import { Router } from 'express'
 import { difference, intersection } from 'lodash-es'
 
 import { CanError } from '@oodikone/shared/routes'
-import type { CompletedCoursesStudent, CompletedCoursesCourse } from '@oodikone/shared/types'
+import type {
+  CompletedCoursesReq,
+  CompletedCoursesRes,
+  CreateCompletedCoursesSearchReq,
+  SavedCompletedCoursesSearch,
+} from '@oodikone/shared/routes/completedCoursesOfStudents'
+import type { FormattedUser } from '@oodikone/shared/types'
 import { tryCatch } from '@oodikone/shared/util'
 import { getCompletedCourses } from '../services/completedCoursesSearch'
 import {
-  getUserSearches,
-  createNewUserSearch,
-  deleteUserSearch,
-  updateUserSearch,
-  FoundSearch,
-} from '../services/openUni/openUniManageSearches'
-import { hasFullAccessToStudentData, safeJSONParse } from '../util'
+  createSearch,
+  deleteSearch,
+  getSearchById,
+  getSearchesByUser,
+  updateSearch,
+} from '../services/completedCoursesSearches'
+import { hasFullAccessToStudentData } from '../util'
 import { getImporterClient } from '../util/importerClient'
 import logger from '../util/logger'
 
@@ -20,31 +26,17 @@ const router = Router()
 
 const importerClient = getImporterClient()
 
-type SearchResBody = CanError<
-  { discardedStudentNumbers: string[] } & {
-    students: Omit<CompletedCoursesStudent, 'allEnrollments'>[]
-    courses: CompletedCoursesCourse[]
-  }
->
-type SearchReqBody = never
-type SearchQuery = {
-  studentlist: string
-  courselist: string
-}
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every(item => typeof item === 'string')
 
-router.get<never, SearchResBody, SearchReqBody, SearchQuery>('/', async (req, res) => {
-  const { studentlist, courselist } = req.query
-  const studentNumbers: string[] = (await safeJSONParse(studentlist)) ?? []
-  const courseCodes: string[] = (await safeJSONParse(courselist)) ?? []
+const isValidSearchId = (id: string) => /^\d+$/.test(id)
 
-  const { roles, studentsUserCanAccess, sisPersonId: teacherId } = req.user
-
-  if (!Array.isArray(studentNumbers)) {
-    return res.status(400).json({ error: 'Student numbers must be of type array' })
-  }
-  if (!Array.isArray(courseCodes)) {
-    return res.status(400).json({ error: 'Courses must be of type array' })
-  }
+const searchCompletedCourses = async (
+  user: FormattedUser,
+  studentNumbers: string[],
+  courseCodes: string[]
+): Promise<CompletedCoursesRes> => {
+  const { roles, studentsUserCanAccess, sisPersonId: teacherId } = user
 
   // Teachers can also get rights to students via Importer if
   // the students have enrolled to their courses in last 8 months
@@ -69,102 +61,89 @@ router.get<never, SearchResBody, SearchReqBody, SearchQuery>('/', async (req, re
     completedCourses.students.map(student => student.studentNumber)
   )
 
-  return res.json({ discardedStudentNumbers, ...completedCourses })
-})
-
-export type GetSearchResBody = FoundSearch[]
-
-router.get<never, GetSearchResBody>('/searches', async (req, res) => {
-  const userId = req.user.id
-  const foundSearches = await getUserSearches(userId)
-  return res.json(foundSearches)
-})
-
-export type CreateSearchResBody = CanError<{
-  id: string
-  userId: string
-  name: string
-  courseList: string[]
-  updatedAt: string
-}>
-export type CreateSearchReqBody = {
-  courselist: string[]
-  name: string
+  return { discardedStudentNumbers, ...completedCourses }
 }
 
-router.post<never, CreateSearchResBody, CreateSearchReqBody>('/searches', async (req, res) => {
-  const courseCodes = req.body?.courselist || []
-  const name = req.body?.name
-  const userId = req.user.id
-  if (!name) {
-    return res.status(400).json({ error: 'Name missing' })
+router.post<never, CanError<CompletedCoursesRes>, CompletedCoursesReq>('/', async (req, res) => {
+  const { studentNumbers = [], courseCodes = [] } = req.body ?? {}
+
+  if (!isStringArray(studentNumbers)) {
+    return res.status(400).json({ error: 'Student numbers had incorrect format' })
   }
-  if (courseCodes && !Array.isArray(courseCodes)) {
-    return res.status(400).json({ error: 'Courselist must be type of array' })
+  if (!isStringArray(courseCodes)) {
+    return res.status(400).json({ error: 'Courses had incorrect format' })
   }
-  const createdSearch = await createNewUserSearch(userId, name, courseCodes)
-  if (!createdSearch) {
-    return res.status(400).json({ error: 'Failed to create courselist' })
-  }
-  return res.status(201).json({
-    id: createdSearch.id,
-    userId: createdSearch.userId,
-    name: createdSearch.name,
-    courseList: createdSearch.courseCodes,
-    updatedAt: createdSearch.updatedAt,
-  })
+
+  return res.json(await searchCompletedCourses(req.user, studentNumbers, courseCodes))
 })
 
-export type UpdateSearchParams = { id: string }
-export type UpdateSearchResBody = CanError<{
-  id: string
-  userId: string
-  name: string
-  courseList: string[]
-  updatedAt: string
-} | void>
-export type UpdateSearchReqBody = { courselist: string[] }
-
-router.put<UpdateSearchParams, UpdateSearchResBody, UpdateSearchReqBody>('/searches/:id', async (req, res) => {
-  const { id } = req.params
-  const { courselist: courseCodes = [] } = req.body
-  const { id: userId } = req.user
-
-  if (!id || !userId) {
-    return res.status(422).end()
-  }
-
-  const updatedSearch = await updateUserSearch(userId, id, courseCodes)
-  if (!updatedSearch) {
-    return res.status(404).json({ error: 'Courselist could not be found' })
-  }
-
-  return res.json({
-    id: updatedSearch.id,
-    userId: updatedSearch.userId,
-    name: updatedSearch.name,
-    courseList: updatedSearch.courseCodes,
-    updatedAt: updatedSearch.updatedAt,
-  })
+router.get<never, SavedCompletedCoursesSearch[]>('/searches', async (req, res) => {
+  return res.json(await getSearchesByUser(req.user.id))
 })
 
-export type DeleteSearchParams = { id: string }
-export type DeleteSearchResBody = CanError<string | void>
+type SearchParams = { id: string }
 
-router.delete<DeleteSearchParams, DeleteSearchResBody>('/searches/:id', async (req, res) => {
+router.get<SearchParams, CanError<SavedCompletedCoursesSearch>>('/searches/:id', async (req, res) => {
   const { id } = req.params
+  if (!isValidSearchId(id)) {
+    return res.status(404).json({ error: 'Saved search could not be found' })
+  }
+  const search = await getSearchById(req.user, id)
+  if (!search) {
+    return res.status(404).json({ error: 'Saved search could not be found' })
+  }
+  return res.json(search)
+})
+
+router.post<never, CanError<SavedCompletedCoursesSearch>, CreateCompletedCoursesSearchReq>(
+  '/searches',
+  async (req, res) => {
+    const { name, courseCodes = [], studentNumbers = [] } = req.body ?? {}
+    if (!name) {
+      return res.status(400).json({ error: 'Name missing' })
+    }
+    if (!isStringArray(courseCodes) || !isStringArray(studentNumbers)) {
+      return res.status(400).json({ error: 'Course codes or student numbers had incorrect format' })
+    }
+    const createdSearch = await createSearch(req.user.id, name, courseCodes, studentNumbers)
+    if (!createdSearch) {
+      return res.status(400).json({ error: 'Failed to create a saved search' })
+    }
+    return res.status(201).json(createdSearch)
+  }
+)
+
+router.put<SearchParams, CanError<SavedCompletedCoursesSearch>, CompletedCoursesReq>(
+  '/searches/:id',
+  async (req, res) => {
+    const { id } = req.params
+    if (!isValidSearchId(id)) {
+      return res.status(404).json({ error: 'Saved search could not be found' })
+    }
+    const { courseCodes = [], studentNumbers = [] } = req.body ?? {}
+    if (!isStringArray(courseCodes) || !isStringArray(studentNumbers)) {
+      return res.status(400).json({ error: 'Course codes or student numbers had incorrect format' })
+    }
+
+    const updatedSearch = await updateSearch(req.user.id, id, courseCodes, studentNumbers)
+    if (!updatedSearch) {
+      return res.status(404).json({ error: 'Saved search could not be found' })
+    }
+    return res.json(updatedSearch)
+  }
+)
+
+router.delete<SearchParams, CanError<string>>('/searches/:id', async (req, res) => {
+  const { id: searchId } = req.params
+  if (!isValidSearchId(searchId)) {
+    return res.status(404).json({ error: 'Search could not be found' })
+  }
   const { id: userId } = req.user
-
-  if (!id || !userId) {
-    return res.status(422).end()
+  const deletedCount = (await deleteSearch(userId, searchId)) ?? 0
+  if (!deletedCount) {
+    return res.status(404).json({ error: 'Search could not be found' })
   }
-
-  const deletedSearch = await deleteUserSearch(userId, id)
-  if (!deletedSearch) {
-    return res.status(404).json({ error: 'Courselist could not be found' })
-  }
-
-  return res.json(id)
+  return res.json(searchId)
 })
 
 export default router

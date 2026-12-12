@@ -26,6 +26,7 @@ import {
 } from '../models'
 import {
   BannerModel,
+  CompletedCoursesSearchModel,
   CustomPopulationSearchModel,
   ExcludedCourseModel,
   NewsletterModel,
@@ -118,6 +119,7 @@ const sequelizeKone = new Sequelize(conf.DB_URL_KONE!, {
   },
   models: [
     BannerModel,
+    CompletedCoursesSearchModel,
     CustomPopulationSearchModel,
     ExcludedCourseModel,
     NewsletterModel,

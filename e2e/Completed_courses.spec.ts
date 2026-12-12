@@ -3,6 +3,7 @@ import { init } from './support/commands'
 
 const studentSet1 = ['433237', '457144', '458090', '474270', '479440']
 const coursesSet1 = ['TKT10001', 'TKT10002', 'TKT10003', 'TKT10004']
+const savedSearchUrl = /\/completedcoursessearch\/\d+$/
 
 const hasLanded = async (page: Page) => {
   await expect(page.getByRole('button', { name: 'Search completed courses of students' })).toBeVisible()
@@ -50,6 +51,7 @@ const createCourseList = async (page: Page, courseCodes: string[], courseListNam
   await page.getByTestId('course-list-input').getByRole('textbox').fill(courseCodes.join('\n'))
   await page.getByTestId('search-name').getByRole('textbox').fill(courseListName)
   await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page).toHaveURL(savedSearchUrl)
 }
 
 const generateCourseListName = () => `TEST-course-list-${Date.now()}`
@@ -79,17 +81,6 @@ test.describe('When search modal is opened', () => {
     await expect(page.getByText('Insert name for this course list if you wish to save it')).toBeVisible()
   })
 
-  test('Modal gets the correct course codes and student numbers from the URL', async ({ page }) => {
-    await init(
-      page,
-      '/completedcoursessearch?courseList=TKT10001&courseList=TKT10002&studentList=433237&studentList=457144'
-    )
-    await hasLanded(page)
-    await openCompletedCoursesModal(page)
-    await expect(page.getByTestId('student-no-input').getByRole('textbox')).toHaveValue('433237, 457144')
-    await expect(page.getByTestId('course-list-input').getByRole('textbox')).toHaveValue('TKT10001, TKT10002')
-  })
-
   test('Returns empty table and notification for invalid input', async ({ page }) => {
     await openSearch(page)
     await openCompletedCoursesModal(page)
@@ -114,12 +105,14 @@ test.describe('When search modal is opened', () => {
       await page.getByRole('button', { name: 'Search' }).click()
     })
 
-    test('Pushes the query to url', async ({ page }) => {
-      await expect(page).toHaveURL(
-        new RegExp(
-          `/completedcoursessearch\\?courseList=${coursesSet1.join('&courseList=')}&studentList=${studentSet1.join('&studentList=')}`
-        )
-      )
+    test('Keeps the search lists out of the url', async ({ page }) => {
+      await expect(page).toHaveURL(/\/completedcoursessearch$/)
+    })
+
+    test('Modal is prefilled with the current search', async ({ page }) => {
+      await openCompletedCoursesModal(page)
+      await expect(page.getByTestId('student-no-input').getByRole('textbox')).toHaveValue(studentSet1.join(', '))
+      await expect(page.getByTestId('course-list-input').getByRole('textbox')).toHaveValue(coursesSet1.join(', '))
     })
 
     test('Finds correct students and courses', async ({ page }) => {
@@ -169,9 +162,38 @@ test.describe('Courselist saving-related functions work', () => {
     await selectSavedCourselist(page, courseList)
     await page.getByTestId('course-list-input').getByRole('textbox').pressSequentially(',TKT10001')
     await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page).toHaveURL(savedSearchUrl)
     await openSearch(page)
     await openCompletedCoursesModal(page)
     await selectSavedCourselist(page, courseList)
     await expect(page.getByTestId('course-list-input').getByRole('textbox')).toHaveValue('CSM14204, TKT10004, TKT10001')
+  })
+
+  test('Saved search redirects to its own url and can be reloaded', async ({ page }) => {
+    const searchName = generateCourseListName()
+    await page.getByTestId('student-no-input').getByRole('textbox').fill(studentSet1.join('\n'))
+    await page.getByTestId('course-list-input').getByRole('textbox').fill(coursesSet1.join('\n'))
+    await page.getByTestId('search-name').getByRole('textbox').fill(searchName)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page).toHaveURL(savedSearchUrl)
+
+    await page.reload()
+    const table = page.getByTestId('completed-courses-table-div')
+    for (const studentNumber of studentSet1) await expect(table).toContainText(studentNumber)
+    for (const courseCode of coursesSet1) await expect(table).toContainText(courseCode)
+  })
+
+  test('Saved search stores student numbers', async ({ page }) => {
+    const searchName = generateCourseListName()
+    await page.getByTestId('student-no-input').getByRole('textbox').fill(studentSet1.join('\n'))
+    await page.getByTestId('course-list-input').getByRole('textbox').fill(coursesSet1.join('\n'))
+    await page.getByTestId('search-name').getByRole('textbox').fill(searchName)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page).toHaveURL(savedSearchUrl)
+
+    await openSearch(page)
+    await openCompletedCoursesModal(page)
+    await selectSavedCourselist(page, searchName)
+    await expect(page.getByTestId('student-no-input').getByRole('textbox')).toHaveValue(studentSet1.join(', '))
   })
 })

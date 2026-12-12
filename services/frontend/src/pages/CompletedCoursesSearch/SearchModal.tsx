@@ -8,22 +8,40 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 
-import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
 
 import { SearchHistory } from '@/components/common/SearchHistory'
 import { useStatusNotification } from '@/components/StatusNotification/Context'
+import type { SearchValues } from '@/pages/CompletedCoursesSearch'
 import {
-  useCreateCourseListMutation,
-  useDeleteCourseListMutation,
-  useGetSavedCourseListsQuery,
-  useUpdateCourseListMutation,
+  useCreateCompletedCoursesSearchMutation,
+  useDeleteCompletedCoursesSearchMutation,
+  useGetSavedCompletedCoursesSearchesQuery,
+  useUpdateCompletedCoursesSearchMutation,
 } from '@/redux/completedCoursesSearch'
 import { DeleteIcon, SaveIcon, SendIcon } from '@/theme'
-import { queryParamsToString } from '@/util/queryparams'
 
-export const SearchModal = ({ setValues }) => {
-  const [searchParams] = useSearchParams()
+const SEARCH_PATH = '/completedcoursessearch'
+
+const parseList = (input: string) =>
+  input
+    .split(/[;\s,]+/)
+    .map(item => item.trim())
+    .filter(item => item !== '')
+
+const parseStudentNumbers = (input: string) =>
+  parseList(input).map(studentNumber => (studentNumber.length === 8 ? `0${studentNumber}` : studentNumber))
+
+export const SearchModal = ({
+  savedSearchId,
+  searchValues,
+  setValues,
+}: {
+  savedSearchId?: string
+  searchValues: SearchValues
+  setValues: (values: SearchValues) => void
+}) => {
   const navigate = useNavigate()
   const [modalOpen, setModalOpen] = useState(false)
   const { setStatusNotification } = useStatusNotification()
@@ -31,30 +49,21 @@ export const SearchModal = ({ setValues }) => {
   const [studentInput, setStudentInput] = useState('')
   const [name, setName] = useState('')
   const [selectedSearchId, setSelectedSearchId] = useState('')
-  const { data: searchList = [], isFetching } = useGetSavedCourseListsQuery()
-  const [updateCourseList] = useUpdateCourseListMutation()
-  const [createCourseList] = useCreateCourseListMutation()
-  const [deleteCourseList] = useDeleteCourseListMutation()
-
-  const parseQueryFromUrl = useCallback(
-    () => ({
-      courseList: searchParams.getAll('courseList'),
-      studentList: searchParams.getAll('studentList'),
-    }),
-    [searchParams]
-  )
+  const { data: searchList = [], isFetching } = useGetSavedCompletedCoursesSearchesQuery()
+  const [updateSearch] = useUpdateCompletedCoursesSearchMutation()
+  const [createSearch] = useCreateCompletedCoursesSearchMutation()
+  const [deleteSearch] = useDeleteCompletedCoursesSearchMutation()
 
   const handleOpenModal = () => {
     setModalOpen(true)
-    const { courseList, studentList } = parseQueryFromUrl()
-    setCourseInput(courseList.join(', '))
-    setStudentInput(studentList.join(', '))
+    setCourseInput(searchValues.courseCodes.join(', '))
+    setStudentInput(searchValues.studentNumbers.join(', '))
+    const currentSearch = searchList.find(search => search.id === savedSearchId)
+    if (currentSearch) {
+      setName(currentSearch.name)
+      setSelectedSearchId(currentSearch.id)
+    }
   }
-
-  useEffect(() => {
-    const query = parseQueryFromUrl()
-    setValues(query)
-  }, [searchParams, parseQueryFromUrl, setValues])
 
   const clearForm = () => {
     setCourseInput('')
@@ -63,67 +72,71 @@ export const SearchModal = ({ setValues }) => {
     setSelectedSearchId('')
   }
 
-  const pushQueryToUrl = query => {
-    const searchString = queryParamsToString(query)
-    void navigate({ search: searchString })
-  }
-
   const handleClose = () => {
     setModalOpen(false)
     clearForm()
   }
 
   const onDelete = async () => {
-    await deleteCourseList({ id: selectedSearchId })
+    await deleteSearch({ id: selectedSearchId })
+    if (selectedSearchId === savedSearchId) {
+      void navigate(SEARCH_PATH)
+    }
     clearForm()
   }
 
   const onSave = async () => {
-    const courseList = courseInput
-      .split(/[\s,]+/)
-      .map(code => code.trim())
-      .filter(code => code !== '')
+    const courseCodes = parseList(courseInput)
+    const studentNumbers = parseStudentNumbers(studentInput)
     const result =
       selectedSearchId !== ''
-        ? await updateCourseList({ id: selectedSearchId, courseList })
-        : await createCourseList({ courseList, name })
+        ? await updateSearch({ id: selectedSearchId, courseCodes, studentNumbers })
+        : await createSearch({ courseCodes, studentNumbers, name })
 
-    if (result.data) {
-      setStatusNotification('The course list was saved successfully.', 'success')
-    } else {
-      setStatusNotification('An error occurred while saving the course list. Please try again.', 'error')
+    if (!result.data) {
+      setStatusNotification('An error occurred while saving the search. Please try again.', 'error')
+      return
     }
+    setStatusNotification('The search was saved successfully.', 'success')
+    setValues({ courseCodes, studentNumbers })
+    void navigate(`${SEARCH_PATH}/${result.data.id}`)
+    handleClose()
   }
 
-  const onSelectSearch = selectedId => {
-    if (!selectedId) {
+  const onSelectSearch = (params: { id: string } | null) => {
+    const selectedSearch = params && searchList.find(search => search.id === params.id)
+    if (!selectedSearch) {
       clearForm()
       return
     }
-    const { id: selectedSearchId } = selectedId
-    const selectedSearch = searchList.find(search => search.id === selectedSearchId)
-    if (selectedSearch) {
-      setCourseInput(selectedSearch.courseList.join(', '))
-      setName(selectedSearch.name)
-      setSelectedSearchId(selectedSearch.id)
-    }
+    setCourseInput(selectedSearch.courseCodes.join(', '))
+    setStudentInput(selectedSearch.studentNumbers.join(', '))
+    setName(selectedSearch.name)
+    setSelectedSearchId(selectedSearch.id)
   }
 
-  const onClicker = event => {
+  const onSearch = (event: React.MouseEvent) => {
     event.preventDefault()
+    const courseCodes = parseList(courseInput)
+    const studentNumbers = parseStudentNumbers(studentInput)
+    setValues({ courseCodes, studentNumbers })
 
-    const courseList = courseInput
-      .split(/[;\s,]+/)
-      .map(code => code.trim())
-      .filter(code => code !== '')
-    const studentList = studentInput
-      .split(/[;\s,]+/)
-      .map(code => code.trim())
-      .filter(s => s !== '')
-      .map(s => (s.length === 8 ? `0${s}` : s))
+    const selectedSearchValues = searchList.find(search => search.id === selectedSearchId)
 
-    setValues({ studentList, courseList })
-    pushQueryToUrl({ courseList, studentList })
+    // If codes and studentnumbers are same as in the selected search,
+    // route user to a search with /completedcoursessearch/<id>
+    //
+    // else go to /completedcoursessearch without id which gets wiped on refresh
+    if (
+      !!selectedSearchValues &&
+      new Set(courseCodes).symmetricDifference(new Set(selectedSearchValues?.courseCodes ?? [])).size === 0 &&
+      new Set(studentNumbers).symmetricDifference(new Set(selectedSearchValues?.studentNumbers ?? [])).size === 0
+    ) {
+      void navigate(`${SEARCH_PATH}/${selectedSearchId}`)
+    } else {
+      void navigate(SEARCH_PATH)
+    }
+
     handleClose()
   }
 
@@ -144,6 +157,7 @@ export const SearchModal = ({ setValues }) => {
                 data-cy="student-no-input"
                 fullWidth
                 minRows={3}
+                maxRows={20}
                 multiline
                 onChange={event => setStudentInput(event.target.value)}
                 placeholder="012345678, 012345679"
@@ -158,6 +172,7 @@ export const SearchModal = ({ setValues }) => {
                 data-cy="course-list-input"
                 fullWidth
                 minRows={3}
+                maxRows={20}
                 multiline
                 onChange={event => setCourseInput(event.target.value)}
                 placeholder="TKT12345, PSYK-123"
@@ -168,11 +183,11 @@ export const SearchModal = ({ setValues }) => {
               <Typography variant="body2">Insert name for this course list if you wish to save it.</Typography>
               <TextField
                 data-cy="search-name"
-                disabled={selectedSearchId !== ''}
                 fullWidth
                 onChange={event => setName(event.target.value)}
                 placeholder="name"
                 value={name}
+                disabled={selectedSearchId !== ''}
               />
             </Box>
             <SearchHistory
@@ -181,7 +196,7 @@ export const SearchModal = ({ setValues }) => {
               items={searchList.map(({ id, name, updatedAt }) => ({
                 id,
                 text: name,
-                timestamp: updatedAt,
+                timestamp: new Date(updatedAt),
                 params: { id },
               }))}
             />
@@ -217,7 +232,7 @@ export const SearchModal = ({ setValues }) => {
                 data-cy="completed-courses-search-button"
                 disabled={courseInput.trim() === '' || studentInput.trim() === ''}
                 endIcon={<SendIcon />}
-                onClick={event => onClicker(event)}
+                onClick={onSearch}
                 variant="contained"
               >
                 Search

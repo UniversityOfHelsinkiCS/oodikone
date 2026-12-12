@@ -1,4 +1,5 @@
 export type { Banner } from './banner'
+export type { CompletedCoursesSearch } from './completedCoursesSearch'
 export type { CustomPopulationSearch } from './customPopulationSearch'
 export type { ExcludedCourse } from './excludedCourse'
 export type { Newsletter, NewsletterInfo } from './newsletter'
