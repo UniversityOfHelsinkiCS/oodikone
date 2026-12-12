@@ -4,9 +4,13 @@ import { CompletedCoursesSearchModel } from '../models/kone'
 import logger from '../util/logger'
 
 const toSavedSearch = (search: CompletedCoursesSearchModel): SavedCompletedCoursesSearch => {
-  const { updatedAt, createdAt, ...rest } = search
+  const { id, userId, name, courseCodes, studentNumbers, updatedAt } = search
   return {
-    ...rest,
+    id,
+    userId,
+    name,
+    courseCodes,
+    studentNumbers,
     updatedAt: new Date(updatedAt).toISOString(),
   }
 }
@@ -15,13 +19,12 @@ export const getSearchesByUser = async (userId: string) => {
   const searches = await CompletedCoursesSearchModel.findAll({
     where: { userId },
     order: [['updatedAt', 'DESC']],
-    raw: true,
   })
   return searches.map(toSavedSearch)
 }
 
 export const getSearchById = async (user: Pick<FormattedUser, 'id' | 'isAdmin'>, id: string) => {
-  const search = await CompletedCoursesSearchModel.findByPk(id, { raw: true })
+  const search = await CompletedCoursesSearchModel.findByPk(id)
   // Show all saved searches to admins
   if (!search || (search.userId !== user.id && !user.isAdmin)) {
     return null
@@ -43,8 +46,13 @@ export const createSearch = async (userId: string, name: string, courseCodes: st
   }
 }
 
-export const updateSearch = async (userId: string, id: string, courseCodes: string[], studentNumbers: string[]) => {
-  const search = await CompletedCoursesSearchModel.findOne({ where: { userId, id }, raw: true })
+export const updateSearch = async (
+  userId: string,
+  searchId: string,
+  courseCodes: string[],
+  studentNumbers: string[]
+) => {
+  const search = await CompletedCoursesSearchModel.findOne({ where: { userId, id: searchId } })
   if (!search) {
     return null
   }
