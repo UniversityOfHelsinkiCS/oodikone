@@ -117,8 +117,26 @@ export const SearchModal = ({
 
   const onSearch = (event: React.MouseEvent) => {
     event.preventDefault()
-    setValues({ courseCodes: parseList(courseInput), studentNumbers: parseStudentNumbers(studentInput) })
-    void navigate(SEARCH_PATH)
+    const courseCodes = parseList(courseInput)
+    const studentNumbers = parseStudentNumbers(studentInput)
+    setValues({ courseCodes, studentNumbers })
+
+    const selectedSearchValues = searchList.find(search => search.id === selectedSearchId)
+
+    // If codes and studentnumbers are same as in the selected search,
+    // route user to a search with /completedcoursessearch/<id>
+    //
+    // else go to /completedcoursessearch without id which gets wiped on refresh
+    if (
+      !!selectedSearchValues &&
+      new Set(courseCodes).symmetricDifference(new Set(selectedSearchValues?.courseCodes ?? [])).size === 0 &&
+      new Set(studentNumbers).symmetricDifference(new Set(selectedSearchValues?.studentNumbers ?? [])).size === 0
+    ) {
+      void navigate(`${SEARCH_PATH}/${selectedSearchId}`)
+    } else {
+      void navigate(SEARCH_PATH)
+    }
+
     handleClose()
   }
 
