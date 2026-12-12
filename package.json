@@ -2,7 +2,7 @@
   "name": "oodikone",
   "description": "An application for analyzing university data.",
   "engines": {
-    "node": ">=24.15.0"
+    "node": ">=26.14.0"
   },
   "scripts": {
     "playwright": "playwright test -c playwright.config.ts",

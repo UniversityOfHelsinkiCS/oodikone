@@ -466,7 +466,7 @@ jobs:
       - name: Install node-24 for playwright
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26.14.0
 
       - name: Install dependencies
         run: |
