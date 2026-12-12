@@ -37,7 +37,7 @@ module.exports = {
         },
         { transaction }
       )
-      await queryInterface.addIndex('completed_courses_searches', ['user_id'])
+      await queryInterface.addIndex('completed_courses_searches', ['user_id'], { transaction })
 
       await queryInterface.sequelize.query(
         `
