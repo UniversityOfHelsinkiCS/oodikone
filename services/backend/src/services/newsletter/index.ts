@@ -58,6 +58,7 @@ const latexTemplate = (programmes: string[]) => `
 		Oodikone\\\\
 		Helsingin yliopisto\\\\
 		\\today\\\\
+    Feedback: grp-toska@helsinki.fi\\\\
 	}
 \\hfill\\includegraphics[width=70pt]{toska.pdf}
 \\hrule
@@ -171,7 +172,7 @@ ${chartSections.join('\n\\medskip\n')}`
 }
 
 const latexCenteredPage = (content: string) => `
-\\vspace*{\\fill}
+\\vspace*{1cm}
 ${content}
 \\vspace*{\\fill}
 \\clearpage

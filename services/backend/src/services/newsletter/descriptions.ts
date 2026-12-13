@@ -118,12 +118,12 @@ export const graduationTimesSectionTexts: Omit<ChartTexts, 'description'> = {
     [
       'How many students graduate within the target time, compared with those who graduate max one year overtime / more than one year overtime?',
       'Is the annual number of students graduating within the target time increasing / decreasing?',
-      'How many students have graduated only a couple of months overtime? What were the last courses they completed? Could the programme have helped them graduate within the target time?',
+      'How could the programme have helped students who exceeded the target time to graduate on time?',
     ],
     [
       'Paljonko tavoiteajassa valmistuneita on verrattuna korkeintaan vuosi / yli vuosi tavoiteajasta jääneisiin?',
       'Onko vuosittainen tavoiteajassa valmistuneiden määrä kasvussa / laskussa?',
-      'Kuinka moni opiskelija on valmistunut vain pari kuukautta tavoiteajasta jääneenä? Mitkä ovat olleet näiden opiskelijoiden viimeiset opinnot? Olisiko ohjelma voinut edesauttaa heidän valmistumistansa tavoiteajassa?',
+      'Millä keinoin ohjelma olisi voinut edesauttaa tavoiteajasta jääneiden valmistumista ajallaan?',
     ]
   )}
 
