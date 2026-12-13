@@ -98,6 +98,7 @@ describe('Completed courses search', { concurrent: false }, () => {
   })
 
   it('hides the saved search from other users', async () => {
+    assert.match(searchId, /^\d+$/)
     const res = await request(app).get(`/completedcoursessearch/searches/${searchId}`).set(otherUserHeaders)
 
     assert.strictEqual(res.status, 404)
@@ -120,6 +121,7 @@ describe('Completed courses search', { concurrent: false }, () => {
   })
 
   it('does not let other users update or delete the saved search', async () => {
+    assert.match(searchId, /^\d+$/)
     const updateRes = await request(app)
       .put(`/completedcoursessearch/searches/${searchId}`)
       .set(otherUserHeaders)
@@ -128,5 +130,15 @@ describe('Completed courses search', { concurrent: false }, () => {
 
     assert.strictEqual(updateRes.status, 404)
     assert.strictEqual(deleteRes.status, 404)
+  })
+
+  it('keeps the saved search unchanged after other users try to modify it', async () => {
+    const res = (await request(app)
+      .get(`/completedcoursessearch/searches/${searchId}`)
+      .set(ownerHeaders)) as ResponseWithBody<SavedCompletedCoursesSearch>
+
+    assert.strictEqual(res.status, 200)
+    assert.deepEqual(res.body.courseCodes, ['TKT10001'])
+    assert.deepEqual(res.body.studentNumbers, ['458090'])
   })
 })
