@@ -49,7 +49,7 @@ void describe('LaTeX generator', () => {
       'Programmes graduates have continued to',
     ].forEach((title, index) => {
       assert.include(pages[index], `\\section{${title}}`)
-      assert.match(pages[index], /\\vspace\*\{\\fill\}[\s\S]*\\vspace\*\{\\fill\}\s*$/)
+      assert.match(pages[index], /\\vspace\*\{1cm\}[\s\S]*\\vspace\*\{\\fill\}\s*$/)
     })
   })
 
