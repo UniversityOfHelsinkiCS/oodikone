@@ -176,6 +176,105 @@ database_menu() {
   done
 }
 
+is_oc_logged_production() {
+  local context
+  context="$(oc config current-context 2>/dev/null || true)"
+  if [[ $context != "toska/api-ocp-prod-0-k8s-it-helsinki-fi"* ]]; then
+    errormsg "\nNot logged in to toska production environment: ${context:-no oc context}"
+    return 1
+  fi
+  infomsg "\nUsing oc context: $context"
+}
+
+import_production_images() {
+  is_oc_logged_production || return 0
+  local imagestream
+  for imagestream in "$@"; do
+    msg "Importing $imagestream:production"
+    oc import-image "$imagestream:production" || errormsg "Failed to import $imagestream:production"
+  done
+}
+
+production_images_menu_opts() {
+  msg "\nProduction: update images"
+  msg "1) oodikone-backend"
+  msg "2) oodikone-frontend"
+  msg "3) oodikone-updater-scheduler"
+  msg "4) oodikone-updater-worker"
+  msg "5) All"
+  msg "q) Go back"
+  msg ""
+}
+
+production_images_menu() {
+  production_images_menu_opts
+
+  local userinput
+  while true; do
+    read -r -s -n 1 -p "Please select an option: " userinput
+
+    case ${userinput} in
+      1)
+        import_production_images oodikone-backend
+        production_images_menu_opts
+        ;;
+      2)
+        import_production_images oodikone-frontend
+        production_images_menu_opts
+        ;;
+      3)
+        import_production_images oodikone-updater-scheduler
+        production_images_menu_opts
+        ;;
+      4)
+        import_production_images oodikone-updater-worker
+        production_images_menu_opts
+        ;;
+      5)
+        import_production_images oodikone-backend oodikone-frontend oodikone-updater-scheduler oodikone-updater-worker
+        production_images_menu_opts
+        ;;
+      q|Q)
+        msg ""
+        break
+        ;;
+      *)
+        true
+        ;;
+    esac
+  done
+}
+
+data_refresh_menu_opts() {
+  msg "\nData refresh"
+  msg "1) Production: update images"
+  msg "q) Go back"
+  msg ""
+}
+
+data_refresh_menu() {
+  data_refresh_menu_opts
+
+  local userinput
+  while true; do
+    read -r -s -n 1 -p "Please select an option: " userinput
+
+    case ${userinput} in
+      1)
+        production_images_menu
+        data_refresh_menu_opts
+        ;;
+      q|Q)
+        msg ""
+        break
+        ;;
+      *)
+        true
+        ;;
+    esac
+  done
+}
+
 main_loop() {
   local userinput
 
@@ -189,7 +288,7 @@ main_loop() {
       2)
         database_menu;;
       3)
-        msg "\nTODO: todo\n";;
+        data_refresh_menu;;
       4)
         msg "\nTODO: todo\n";;
       5|q|Q)
