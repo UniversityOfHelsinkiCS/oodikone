@@ -3,7 +3,7 @@ import request from 'supertest'
 import { describe, it, beforeAll, assert } from 'vitest'
 
 import type { PopulationstatisticsbycourseResBody } from '@oodikone/shared/routes/populations'
-import { initTests } from '../../utils'
+import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,

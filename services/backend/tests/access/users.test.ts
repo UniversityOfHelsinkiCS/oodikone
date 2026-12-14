@@ -3,7 +3,7 @@ import request from 'supertest'
 import { describe, it, beforeAll, assert } from 'vitest'
 
 import type { GetUsersResBody } from '@oodikone/shared/routes/users'
-import { initTests, ResponseWithBody } from '../../utils'
+import { initTests, ResponseWithBody } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
@@ -78,6 +78,16 @@ describe('User management access', () => {
 
     it('can preview access email', async () => {
       await expectSuccess(request(app).get('/users/email/preview').set(adminRightsUserHeaders))
+    })
+  })
+
+  describe('POST /users/language', () => {
+    it('lets any logged-in user change their own language', async () => {
+      const res = await expectStatus(request(app).get('/login').set(noRightsUserHeaders), 200)
+      await expectStatus(
+        request(app).post('/users/language').send({ language: res.body.user.language }).set(noRightsUserHeaders),
+        204
+      )
     })
   })
 

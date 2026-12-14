@@ -2,7 +2,7 @@ import { Express } from 'express'
 import request from 'supertest'
 import { describe, it, beforeAll } from 'vitest'
 
-import { initTests } from '../../utils'
+import { initTests } from '../utils'
 import { expectStatus, noRightsUserHeaders } from './helpers'
 
 describe('University access', () => {

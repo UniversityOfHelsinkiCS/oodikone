@@ -329,6 +329,27 @@ jobs:
           username: ${{ secrets.username }}
           password: ${{ secrets.password }}
           version_pull_secret: ${{ secrets.version_pull_secret }}
+
+  # === Backend access-tests ===
+  test_access:
+    name: 'Run backend access tests'
+    runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    if: |
+      !cancelled() && !failure()
+    needs:
+      - run_updater_updates
+      - build_and_push_anon_user_db
+      - build_and_push_anon_kone_db
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run access tests
+        uses: ./.github/actions/test/access
+        with:
+          username: ${{ secrets.username }}
+          password: ${{ secrets.password }}
+          version_pull_secret: ${{ secrets.version_pull_secret }}
   #
   # === Backend service-tests ===
   test_services:

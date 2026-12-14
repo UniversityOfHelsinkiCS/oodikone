@@ -3,7 +3,7 @@ import request from 'supertest'
 import { describe, it, beforeAll, afterAll, assert } from 'vitest'
 
 import type { Tag } from '@oodikone/shared/types'
-import { initTests } from '../../utils'
+import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,

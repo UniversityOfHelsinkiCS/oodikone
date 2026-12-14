@@ -29,6 +29,13 @@ export const facultyStatisticsUserHeaders = {
   hygroupcn: 'grp-oodikone-users',
 }
 
+export const languageCenterUserHeaders = {
+  'shib-session-id': 'test',
+  uid: 'access-test-language-center',
+  displayname: 'Access Test Language Center',
+  hygroupcn: 'grp-oodikone-basic-users;grp-kielikeskus-esihenkilot',
+}
+
 export const deanUserHeaders = {
   'shib-session-id': 'test',
   uid: 'access-test-dean',

@@ -3,7 +3,7 @@ import request from 'supertest'
 import { describe, it, beforeAll, afterAll, assert } from 'vitest'
 
 import type { CustomPopulationSearch } from '@oodikone/shared/models/kone'
-import { initTests } from '../../utils'
+import { initTests } from '../utils'
 import { basicRightsUserHeaders, expectStatus, noRightsUserHeaders } from './helpers'
 
 const searchBody = { mode: 'studentNumbers', students: ['433237'], programmes: [], year: '' }
