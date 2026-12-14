@@ -8,6 +8,7 @@ import {
   findTagsByStudyTrack,
   createNewTag,
   deleteTag,
+  findTagById,
   getStudentTagsByStudyTrack,
   createMultipleStudentTags,
   findTagsFromStudyTrackById,
@@ -84,17 +85,18 @@ export type DeleteTagResBody = Tag[] | void
 export type DeleteTagReqBody = { tag: Tag }
 
 router.delete<never, DeleteTagResBody, DeleteTagReqBody>('/tags', async (req, res) => {
-  const {
-    tag: { id, personalUserId, studyTrack },
-  } = req.body
   const { roles, id: userId, programmeRights } = req.user
+
+  const storedTag = req.body.tag?.id ? await findTagById(req.body.tag.id) : null
+  if (!storedTag) return res.status(404).end()
+
+  const { id, personalUserId, studyTrack } = storedTag
 
   const fullStudyProgrammeRights = getFullStudyProgrammeRights(programmeRights)
   const programmeCodes = getProgrammeCodes(studyTrack)
 
-  if (userIsUnauthorized(fullStudyProgrammeRights, programmeCodes, roles) && !(personalUserId === userId)) {
+  if (userIsUnauthorized(fullStudyProgrammeRights, programmeCodes, roles) && personalUserId !== userId)
     return res.status(403).end()
-  }
 
   await deleteTag(id)
   const tags = await findTagsByStudyTrack(studyTrack)

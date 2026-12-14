@@ -153,20 +153,38 @@ describe('Tag access', () => {
 
   describe('DELETE /tags', () => {
     it('returns 403 for user with rights to a different programme', async () => {
+      const name = `access-test-other-${Date.now()}`
+      const res = await expectStatus(
+        request(app)
+          .post('/tags')
+          .send({ tag: { name, personalUserId: null, studyTrack: OTHER_PROGRAMME_CODE } })
+          .set(adminRightsUserHeaders),
+        200
+      )
+      const tag = (res.body as Tag[]).find(tag => tag.name === name)
+      assert.isDefined(tag)
+      try {
+        await expectForbidden(request(app).delete('/tags').send({ tag }).set(basicRightsUserHeaders))
+      } finally {
+        await request(app).delete('/tags').send({ tag }).set(adminRightsUserHeaders)
+      }
+    })
+
+    it('uses the stored programme instead of the one in the request', async () => {
       await expectForbidden(
         request(app)
           .delete('/tags')
           .send({ tag: { ...sharedTag, studyTrack: OTHER_PROGRAMME_CODE } })
-          .set(basicRightsUserHeaders)
+          .set(noRightsUserHeaders)
       )
+      assert.include(await getTagIds(basicRightsUserHeaders), sharedTag.id)
     })
 
     it('returns 403 for user without rights to the programme', async () => {
       await expectForbidden(request(app).delete('/tags').send({ tag: sharedTag }).set(noRightsUserHeaders))
     })
 
-    // FIXME: personalUserId is read from the request body, so anyone can delete any tag by claiming it as their own
-    it.fails('returns 403 for user without rights to the programme claiming the tag is their personal tag', async () => {
+    it('returns 403 for user without rights to the programme claiming the tag is their personal tag', async () => {
       const tag = await createTag(`access-test-claimed-${Date.now()}`, null)
       try {
         const claimedTag = { ...tag, personalUserId: await getUserId(noRightsUserHeaders) }
