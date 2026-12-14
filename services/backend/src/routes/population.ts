@@ -183,6 +183,12 @@ router.get<
   } = req.user
   const { courses, from, to, separate, unifyCourses, substitutions } = req.query
 
+  const fullStudyProgrammeRights = getFullStudyProgrammeRights(userProgrammeRights)
+  const hasAccessToCourseStats = hasFullAccessToStudentData(userRoles) || userRoles.includes('courseStatistics')
+  if (!hasAccessToCourseStats && !fullStudyProgrammeRights.length) {
+    return res.status(403).json({ error: 'No valid rights provided' })
+  }
+
   const coursesArray = handleQueryArrays(courses) as string[]
 
   if (!coursesArray.length || !from || !to) {
@@ -210,7 +216,6 @@ router.get<
   }
 
   const courseProviders = await getCourseProvidersForCourses(relevantCourseIds)
-  const fullStudyProgrammeRights = getFullStudyProgrammeRights(userProgrammeRights)
   const rightsMappedToProviders = mapToProviders(fullStudyProgrammeRights)
 
   const studentsUserCanAccess = courseProviders.some(provider => rightsMappedToProviders.includes(provider))

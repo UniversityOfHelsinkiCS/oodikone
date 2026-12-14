@@ -59,8 +59,7 @@ describe('Course population access', () => {
       assert.strictEqual(obfuscated, total)
     })
 
-    // FIXME: Unlike courseyearlystats, this returns obfuscated data instead of 403 to facultyStatistics-only users
-    it.fails('returns 403 for user without courseStatistics role or programme rights', async () => {
+    it('returns 403 for user without courseStatistics role or programme rights', async () => {
       await expectForbidden(request(app).get(coursePopulationPath).set(facultyStatisticsUserHeaders))
     })
 

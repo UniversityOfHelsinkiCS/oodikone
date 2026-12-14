@@ -55,6 +55,11 @@ export const createNewTag = async (tag: NewTag) => {
   })
 }
 
+export const findTagById = async (tagId: string) => {
+  const tag = await TagModel.findByPk(tagId)
+  return tag ? formatTag(tag) : null
+}
+
 export const deleteTag = async (tagId: string) => {
   return TagModel.destroy({
     where: {
