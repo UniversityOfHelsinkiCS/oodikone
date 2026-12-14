@@ -6,6 +6,10 @@ export const checkUserAccess = (requiredRoles: Role[], roles: Role[]) => {
   return intersection(requiredRoles, roles).length > 0
 }
 
+export const getStudyProgrammeRights = (programmeRights: DetailedProgrammeRights[] = []) => {
+  return programmeRights.map(({ code }) => code)
+}
+
 export const getFullStudyProgrammeRights = (programmeRights: DetailedProgrammeRights[] = []) => {
   return programmeRights.filter(({ limited }) => !limited).map(({ code }) => code)
 }

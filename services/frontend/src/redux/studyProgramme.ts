@@ -19,8 +19,10 @@ const studyProgrammeApi = RTKApi.injectEndpoints({
       BasicStats,
       { id: string; yearType: YearType; specialGroups: SpecialGroups; combinedProgramme: string }
     >({
-      query: ({ id, yearType, specialGroups, combinedProgramme }) =>
-        `/studyprogrammes/${id}/basicstats?year_type=${yearType}&special_groups=${specialGroups}&combined_programme=${combinedProgramme}`,
+      query: ({ id, yearType, specialGroups, combinedProgramme }) => ({
+        url: `/studyprogrammes/${id}/basicstats`,
+        params: { yearType, specialGroups, combinedProgramme },
+      }),
     }),
     getColorizedTableCourseStats: builder.query<
       any, // TODO: Type
@@ -32,24 +34,28 @@ const studyProgrammeApi = RTKApi.injectEndpoints({
       CreditStatsPayload,
       { codes: string[]; specialGroups: SpecialGroups; yearType: YearType }
     >({
-      query: ({ codes, specialGroups, yearType }) =>
-        `/studyprogrammes/creditstats?codes=${JSON.stringify(
-          codes
-        )}&yearType=${yearType}&specialGroups=${specialGroups}`,
+      query: ({ codes, specialGroups, yearType }) => ({
+        url: '/studyprogrammes/creditstats',
+        params: { codes, yearType, specialGroups },
+      }),
     }),
     getGraduationStats: builder.query<
       ProgrammeGraduationStats,
       { id: string; yearType: YearType; specialGroups: SpecialGroups; combinedProgramme: string }
     >({
-      query: ({ id, yearType, specialGroups, combinedProgramme }) =>
-        `/studyprogrammes/${id}/graduationstats?year_type=${yearType}&special_groups=${specialGroups}&combined_programme=${combinedProgramme}`,
+      query: ({ id, yearType, specialGroups, combinedProgramme }) => ({
+        url: `/studyprogrammes/${id}/graduationstats`,
+        params: { yearType, specialGroups, combinedProgramme },
+      }),
     }),
     getStudyTrackStats: builder.query<
       StudyTrackStats,
       { id: string; specialGroups: SpecialGroups; combinedProgramme: string }
     >({
-      query: ({ id, specialGroups, combinedProgramme }) =>
-        `/studyprogrammes/${id}/studytrackstats?special_groups=${specialGroups}&combined_programme=${combinedProgramme}`,
+      query: ({ id, specialGroups, combinedProgramme }) => ({
+        url: `/studyprogrammes/${id}/studytrackstats`,
+        params: { specialGroups, combinedProgramme },
+      }),
     }),
     getProgrammeCoursesStats: builder.query<
       StudyProgrammeCourse[],
@@ -61,8 +67,10 @@ const studyProgrammeApi = RTKApi.injectEndpoints({
         toYearCode: string | number
       }
     >({
-      query: ({ id, yearType, combinedProgramme, fromYearCode, toYearCode }) =>
-        `/studyprogrammes/${id}/coursestats?yearType=${yearType}&combinedProgramme=${combinedProgramme}&fromYearCode=${fromYearCode}&toYearCode=${toYearCode}`,
+      query: ({ id, yearType, combinedProgramme, fromYearCode, toYearCode }) => ({
+        url: `/studyprogrammes/${id}/coursestats`,
+        params: { yearType, combinedProgramme, fromYearCode, toYearCode },
+      }),
     }),
     getStudyTracks: builder.query<Record<string, Name | string>, { id: string }>({
       query: ({ id }) => `/studyprogrammes/${id}/studytracks`,
@@ -71,15 +79,19 @@ const studyProgrammeApi = RTKApi.injectEndpoints({
       any, // TODO: Type
       { id: string; combinedProgramme: string }
     >({
-      query: ({ id, combinedProgramme }) =>
-        `/studyprogrammes/${id}/update_basicview?combined_programme=${combinedProgramme}`,
+      query: ({ id, combinedProgramme }) => ({
+        url: `/studyprogrammes/${id}/update_basicview`,
+        params: { combinedProgramme },
+      }),
     }),
     updateStudyTrackView: builder.query<
       any, // TODO: Type
       { id: string; combinedProgramme: string }
     >({
-      query: ({ id, combinedProgramme }) =>
-        `/studyprogrammes/${id}/update_studytrackview?combined_programme=${combinedProgramme}`,
+      query: ({ id, combinedProgramme }) => ({
+        url: `/studyprogrammes/${id}/update_studytrackview`,
+        params: { combinedProgramme },
+      }),
     }),
   }),
   overrideExisting: false,

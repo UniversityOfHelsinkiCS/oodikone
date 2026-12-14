@@ -19,10 +19,11 @@ import { TagsTab } from '@/pages/StudyProgramme/TagsTab'
 import { UpdateStatisticsTab } from '@/pages/StudyProgramme/UpdateStatisticsTab'
 import { useGetAuthorizedUserQuery } from '@/redux/auth'
 import { useGetProgrammesQuery } from '@/redux/populations'
-import { getFullStudyProgrammeRights } from '@/util/access'
+import { getFullStudyProgrammeRights, getStudyProgrammeRights, hasAccessToProgrammePopulation } from '@/util/access'
 import { getCombinedProgrammeName } from '@/util/combinedProgramme'
 import { Language } from '@oodikone/shared/language'
 import { ProgrammeModuleWithRelevantAttributes } from '@oodikone/shared/types'
+import { AccessDeniedMessage } from '@/components/Routes/AccessDeniedMessage'
 
 const getProgrammeName = (
   studyProgrammeId: string | undefined,
@@ -78,8 +79,18 @@ export const StudyProgramme = () => {
   if (!studyProgrammeId || !programmeId) return <StudyProgrammeSelector />
   if (!programmes) return null
 
+  const studyProgrammeRights = getStudyProgrammeRights(programmeRights)
   const fullStudyProgrammeRights = getFullStudyProgrammeRights(programmeRights)
-  const otherTabsVisible: boolean =
+
+  const hasAccess = hasAccessToProgrammePopulation(
+    secondProgrammeId,
+    fullAccessToStudentData,
+    programmeId,
+    studyProgrammeRights
+  )
+
+  /** Only visible if user has FULL access to a programme */
+  const additionalTabsVisible: boolean =
     !!fullAccessToStudentData ||
     fullStudyProgrammeRights.includes(programmeId) ||
     fullStudyProgrammeRights.includes(secondProgrammeId)
@@ -115,7 +126,7 @@ export const StudyProgramme = () => {
     },
   ]
 
-  if (otherTabsVisible) {
+  if (additionalTabsVisible) {
     tabs.push({
       key: 'ProgrammeCoursesTab',
       label: 'Programme courses',
@@ -131,7 +142,7 @@ export const StudyProgramme = () => {
     })
   }
 
-  if (otherTabsVisible) {
+  if (additionalTabsVisible) {
     tabs.push(
       {
         key: 'DegreeCoursesTab',
@@ -163,6 +174,8 @@ export const StudyProgramme = () => {
       ),
     })
   }
+
+  if (!isAdmin && !fullAccessToStudentData && !hasAccess) return <AccessDeniedMessage />
 
   return (
     <PageLayout maxWidth="lg">
