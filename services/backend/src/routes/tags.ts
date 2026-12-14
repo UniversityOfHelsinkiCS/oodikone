@@ -100,7 +100,7 @@ router.delete<never, DeleteTagResBody, DeleteTagReqBody>('/tags', async (req, re
 
   await deleteTag(id)
   const tags = await findTagsByStudyTrack(studyTrack)
-  res.status(200).json(filterRelevantTags(tags, id))
+  res.status(200).json(filterRelevantTags(tags, userId))
 })
 
 export type GetStudentTagsByStudyTrackParams = { studyTrack: string }
