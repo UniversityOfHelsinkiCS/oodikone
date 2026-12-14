@@ -285,6 +285,14 @@ describe('Tag access', () => {
     assert.notInclude(tagIds, tag.id)
   })
 
+  it('returns the remaining tags with own personal tags after a delete', async () => {
+    const tag = await createTag(`access-test-response-${Date.now()}`, null)
+    const res = await expectStatus(request(app).delete('/tags').send({ tag }).set(basicRightsUserHeaders), 200)
+    const tagIds = (res.body as Tag[]).map(({ id }) => id)
+    assert.notInclude(tagIds, tag.id)
+    assert.include(tagIds, personalTag.id)
+  })
+
   describe.each([
     ['GET /tags/:studyTrack', (app: Express) => request(app).get(`/tags/${PROGRAMME_CODE}`)],
     ['POST /tags', (app: Express) => request(app).post('/tags').send({})],
