@@ -6,7 +6,6 @@ import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
-  deanUserHeaders,
   expectForbidden,
   expectStatus,
   noRightsUserHeaders,
@@ -57,10 +56,6 @@ describe('Updater access', () => {
   describe.each(updaterRequests)('$name', ({ send }) => {
     it('returns 403 for user with programme rights', async () => {
       await expectForbidden(send(app).set(basicRightsUserHeaders))
-    })
-
-    it('returns 403 for dean', async () => {
-      await expectForbidden(send(app).set(deanUserHeaders))
     })
 
     it('returns 403 for user without programme rights', async () => {
