@@ -61,7 +61,8 @@ type StatsRequestQuery = {
 router.get<StudyProgrammeParams, unknown, never, StatsRequestQuery>('/:id/basicstats', async (req, res) => {
   const code = req.params.id
   const { roles: userRoles, programmeRights: userProgrammeRights } = req.user
-  const { yearType, specialGroups, combinedProgramme } = req.query
+  const { yearType, specialGroups } = req.query
+  const combinedProgramme = req.query.combinedProgramme ?? ''
 
   const userProgrammeRightCodes = userProgrammeRights.map(({ code }) => code)
   const hasFullAccessToStudents = hasFullAccessToStudentData(userRoles)
@@ -98,7 +99,8 @@ router.get<StudyProgrammeParams, unknown, never, StatsRequestQuery>('/:id/basics
 router.get<StudyProgrammeParams, unknown, never, StatsRequestQuery>('/:id/graduationstats', async (req, res) => {
   const code = req.params.id
   const { roles: userRoles, programmeRights: userProgrammeRights } = req.user
-  const { yearType, specialGroups, combinedProgramme } = req.query
+  const { yearType, specialGroups } = req.query
+  const combinedProgramme = req.query.combinedProgramme ?? ''
   if (!code) {
     return res.status(422).end()
   }
@@ -142,7 +144,8 @@ type CourseStatsQuery = {
 router.get<StudyProgrammeParams, unknown, never, CourseStatsQuery>('/:id/coursestats', async (req, res) => {
   const code = req.params.id
   const { roles: userRoles, programmeRights: userProgrammeRights } = req.user
-  const { combinedProgramme, yearType, fromYearCode, toYearCode } = req.query
+  const { yearType, fromYearCode, toYearCode } = req.query
+  const combinedProgramme = req.query.combinedProgramme ?? ''
 
   const userProgrammeRightCodes = userProgrammeRights.map(({ code }) => code)
 
@@ -180,7 +183,8 @@ type StudyTrackStatsQuery = {
 router.get<StudyProgrammeParams, unknown, never, StudyTrackStatsQuery>('/:id/studytrackstats', async (req, res) => {
   const code = req.params.id
   const { roles: userRoles, programmeRights: userProgrammeRights } = req.user
-  const { specialGroups, combinedProgramme } = req.query
+  const { specialGroups } = req.query
+  const combinedProgramme = req.query.combinedProgramme ?? ''
   if (!code) {
     return res.status(422).end()
   }
