@@ -22,6 +22,7 @@ const accumulateGrades = (
         if (failedKeys.includes(mergedKey.toLowerCase())) {
           failed += v
         } else {
+          acc[mergedKey] ??= []
           acc[mergedKey].push(v)
         }
       })
