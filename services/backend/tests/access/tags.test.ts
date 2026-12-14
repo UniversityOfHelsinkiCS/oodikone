@@ -7,6 +7,7 @@ import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
+  expectForbidden,
   expectStatus,
   expectSuccess,
   noRightsUserHeaders,
@@ -85,19 +86,18 @@ describe('Tag access', () => {
 
   describe('POST /tags', () => {
     it('returns 403 for user without rights to the programme', async () => {
-      await expectStatus(
+      await expectForbidden(
         request(app)
           .post('/tags')
           .send({ tag: { name: 'access-test-forbidden', personalUserId: null, studyTrack: PROGRAMME_CODE } })
-          .set(noRightsUserHeaders),
-        403
+          .set(noRightsUserHeaders)
       )
     })
   })
 
   describe('DELETE /tags', () => {
     it('returns 403 for user without rights to the programme', async () => {
-      await expectStatus(request(app).delete('/tags').send({ tag: sharedTag }).set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).delete('/tags').send({ tag: sharedTag }).set(noRightsUserHeaders))
     })
 
     // FIXME: personalUserId is read from the request body, so anyone can delete any tag by claiming it as their own
@@ -105,7 +105,7 @@ describe('Tag access', () => {
       const tag = await createTag(`access-test-claimed-${Date.now()}`, null)
       try {
         const claimedTag = { ...tag, personalUserId: await getUserId(noRightsUserHeaders) }
-        await expectStatus(request(app).delete('/tags').send({ tag: claimedTag }).set(noRightsUserHeaders), 403)
+        await expectForbidden(request(app).delete('/tags').send({ tag: claimedTag }).set(noRightsUserHeaders))
       } finally {
         await request(app).delete('/tags').send({ tag }).set(basicRightsUserHeaders)
       }
@@ -129,34 +129,31 @@ describe('Tag access', () => {
 
   describe('POST /studenttags', () => {
     it('returns 403 for user without rights to the programme', async () => {
-      await expectStatus(
+      await expectForbidden(
         request(app)
           .post('/studenttags')
           .send({ studyTrack: PROGRAMME_CODE, combinedProgramme: '', studentTags: [] })
-          .set(noRightsUserHeaders),
-        403
+          .set(noRightsUserHeaders)
       )
     })
 
     it('returns 403 for user with rights to a different programme', async () => {
-      await expectStatus(
+      await expectForbidden(
         request(app)
           .post('/studenttags')
           .send({ studyTrack: OTHER_PROGRAMME_CODE, combinedProgramme: '', studentTags: [] })
-          .set(basicRightsUserHeaders),
-        403
+          .set(basicRightsUserHeaders)
       )
     })
   })
 
   describe('DELETE /studenttags', () => {
     it('returns 403 for user without rights to the programme', async () => {
-      await expectStatus(
+      await expectForbidden(
         request(app)
           .delete('/studenttags')
           .send({ studyTrack: PROGRAMME_CODE, combinedProgramme: '', tagId: sharedTag.id, studentNumbers: [] })
-          .set(noRightsUserHeaders),
-        403
+          .set(noRightsUserHeaders)
       )
     })
   })

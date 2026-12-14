@@ -7,7 +7,13 @@ import type {
   PopulationstatisticsResBody,
 } from '@oodikone/shared/routes/populations'
 import { initTests } from '../utils'
-import { adminRightsUserHeaders, basicRightsUserHeaders, expectStatus, noRightsUserHeaders } from './helpers'
+import {
+  adminRightsUserHeaders,
+  basicRightsUserHeaders,
+  expectForbidden,
+  expectStatus,
+  noRightsUserHeaders,
+} from './helpers'
 
 const PROGRAMME_CODE = 'KH50_001' // Math-bachelor
 const OTHER_PROGRAMME_CODE = 'KH50_005' // CSI-bachelor
@@ -50,12 +56,12 @@ describe('Population access', () => {
     })
 
     it('returns 403 for user with rights to a different programme', async () => {
-      const res = await expectStatus(send(app, OTHER_PROGRAMME_CODE).set(basicRightsUserHeaders), 403)
+      const res = await expectForbidden(send(app, OTHER_PROGRAMME_CODE).set(basicRightsUserHeaders))
       assert.deepStrictEqual(res.body, { error: 'Trying to request unauthorized students data' })
     })
 
     it('returns 403 for user without programme rights', async () => {
-      const res = await expectStatus(send(app, PROGRAMME_CODE).set(noRightsUserHeaders), 403)
+      const res = await expectForbidden(send(app, PROGRAMME_CODE).set(noRightsUserHeaders))
       assert.deepStrictEqual(res.body, { error: 'Trying to request unauthorized students data' })
     })
   })

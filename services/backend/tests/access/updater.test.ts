@@ -7,6 +7,7 @@ import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
   deanUserHeaders,
+  expectForbidden,
   expectStatus,
   noRightsUserHeaders,
 } from './helpers'
@@ -55,15 +56,15 @@ describe('Updater access', () => {
 
   describe.each(updaterRequests)('$name', ({ send }) => {
     it('returns 403 for user with programme rights', async () => {
-      await expectStatus(send(app).set(basicRightsUserHeaders), 403)
+      await expectForbidden(send(app).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for dean', async () => {
-      await expectStatus(send(app).set(deanUserHeaders), 403)
+      await expectForbidden(send(app).set(deanUserHeaders))
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectStatus(send(app).set(noRightsUserHeaders), 403)
+      await expectForbidden(send(app).set(noRightsUserHeaders))
     })
   })
 

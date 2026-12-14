@@ -6,6 +6,7 @@ import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
+  expectForbidden,
   expectStatus,
   facultyStatisticsUserHeaders,
   noRightsUserHeaders,
@@ -30,10 +31,10 @@ describe('Close to graduation access', () => {
   it.todo('allows user with studyGuidanceGroups role')
 
   it('returns 403 for user with only facultyStatistics role', async () => {
-    await expectStatus(request(app).get('/close-to-graduation').set(facultyStatisticsUserHeaders), 403)
+    await expectForbidden(request(app).get('/close-to-graduation').set(facultyStatisticsUserHeaders))
   })
 
   it('returns 403 for user without programme rights', async () => {
-    await expectStatus(request(app).get('/close-to-graduation').set(noRightsUserHeaders), 403)
+    await expectForbidden(request(app).get('/close-to-graduation').set(noRightsUserHeaders))
   })
 })

@@ -7,6 +7,7 @@ import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
+  expectForbidden,
   expectStatus,
   facultyStatisticsUserHeaders,
   noRightsUserHeaders,
@@ -38,7 +39,7 @@ describe('Course access', () => {
     })
 
     it('returns 403 without authentication headers', async () => {
-      await expectStatus(request(app).get(path), 403)
+      await expectForbidden(request(app).get(path))
     })
   })
 
@@ -66,7 +67,7 @@ describe('Course access', () => {
     })
 
     it('returns 403 for user without courseStatistics role or programme rights', async () => {
-      await expectStatus(request(app).get(yearlyStatsPath).set(facultyStatisticsUserHeaders), 403)
+      await expectForbidden(request(app).get(yearlyStatsPath).set(facultyStatisticsUserHeaders))
     })
   })
 
@@ -86,17 +87,15 @@ describe('Course access', () => {
     it.each(['post', 'delete'] as const)(
       '%s returns 403 for user with rights to a different programme',
       async method => {
-        await expectStatus(
-          request(app)[method]('/course-exclusions').send(exclusion(OTHER_PROGRAMME_CODE)).set(basicRightsUserHeaders),
-          403
+        await expectForbidden(
+          request(app)[method]('/course-exclusions').send(exclusion(OTHER_PROGRAMME_CODE)).set(basicRightsUserHeaders)
         )
       }
     )
 
     it.each(['post', 'delete'] as const)('%s returns 403 for user without programme rights', async method => {
-      await expectStatus(
-        request(app)[method]('/course-exclusions').send(exclusion(PROGRAMME_CODE)).set(noRightsUserHeaders),
-        403
+      await expectForbidden(
+        request(app)[method]('/course-exclusions').send(exclusion(PROGRAMME_CODE)).set(noRightsUserHeaders)
       )
     })
   })

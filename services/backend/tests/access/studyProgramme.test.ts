@@ -6,7 +6,7 @@ import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
-  expectStatus,
+  expectForbidden,
   expectSuccess,
   noRightsUserHeaders,
   REFRESH_TIMEOUT,
@@ -47,18 +47,16 @@ describe('Study programme access', () => {
     })
 
     it('returns 403 for user with rights to only some of the requested programmes', async () => {
-      await expectStatus(
+      await expectForbidden(
         request(app)
           .get(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}&codes=${OTHER_PROGRAMME_CODE}`)
-          .set(basicRightsUserHeaders),
-        403
+          .set(basicRightsUserHeaders)
       )
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectStatus(
-        request(app).get(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`).set(noRightsUserHeaders),
-        403
+      await expectForbidden(
+        request(app).get(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`).set(noRightsUserHeaders)
       )
     })
   })
@@ -75,13 +73,12 @@ describe('Study programme access', () => {
     })
 
     it('returns 403 for user without rights to the programme', async () => {
-      await expectStatus(request(app).get(path).set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(path).set(noRightsUserHeaders))
     })
 
     it('returns 403 for user without rights to the combined programme', async () => {
-      await expectStatus(
-        request(app).get(`${path}&combinedProgramme=${OTHER_PROGRAMME_CODE}`).set(basicRightsUserHeaders),
-        403
+      await expectForbidden(
+        request(app).get(`${path}&combinedProgramme=${OTHER_PROGRAMME_CODE}`).set(basicRightsUserHeaders)
       )
     })
   })
@@ -98,7 +95,7 @@ describe('Study programme access', () => {
     })
 
     it('returns 403 for user without rights to the programme', async () => {
-      await expectStatus(request(app).get(path).set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(path).set(noRightsUserHeaders))
     })
   })
 
@@ -117,11 +114,11 @@ describe('Study programme access', () => {
     it.todo('returns 403 for user with full access to student data')
 
     it('returns 403 for user with rights to the programme', async () => {
-      await expectStatus(request(app).get(path).set(basicRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(path).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without rights to the programme', async () => {
-      await expectStatus(request(app).get(path).set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(path).set(noRightsUserHeaders))
     })
   })
 })

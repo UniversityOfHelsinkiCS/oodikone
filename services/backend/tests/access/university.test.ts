@@ -3,7 +3,7 @@ import request from 'supertest'
 import { describe, it, beforeAll } from 'vitest'
 
 import { initTests } from '../utils'
-import { expectStatus, noRightsUserHeaders } from './helpers'
+import { expectForbidden, expectStatus, noRightsUserHeaders } from './helpers'
 
 describe('University access', () => {
   let app: Express
@@ -18,7 +18,7 @@ describe('University access', () => {
     })
 
     it('returns 403 without authentication headers', async () => {
-      await expectStatus(request(app).get(`/university/${path}`), 403)
+      await expectForbidden(request(app).get(`/university/${path}`))
     })
   })
 })
