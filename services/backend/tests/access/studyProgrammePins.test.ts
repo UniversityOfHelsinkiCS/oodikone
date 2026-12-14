@@ -3,9 +3,10 @@ import request from 'supertest'
 import { describe, it, beforeAll, afterAll, assert } from 'vitest'
 
 import { initTests } from '../utils'
-import { basicRightsUserHeaders, expectStatus, noRightsUserHeaders } from './helpers'
+import { adminRightsUserHeaders, basicRightsUserHeaders, expectStatus, noRightsUserHeaders } from './helpers'
 
 const PROGRAMME_CODE = 'KH50_001' // Math-bachelor
+const OTHER_PROGRAMME_CODE = 'KH50_005' // CSI-bachelor
 
 type Pins = { userId: number; studyProgrammes: string[] } | null
 
@@ -36,12 +37,36 @@ describe('Study programme pin access', () => {
     assert.include(await getPinnedProgrammes(basicRightsUserHeaders), PROGRAMME_CODE)
   })
 
-  it('hides the pin from other users', async () => {
-    assert.notInclude(await getPinnedProgrammes(noRightsUserHeaders), PROGRAMME_CODE)
+  it('lets user without programme rights pin a programme', async () => {
+    await expectStatus(
+      request(app).post('/study-programme-pins').send({ programmeCode: OTHER_PROGRAMME_CODE }).set(noRightsUserHeaders),
+      201
+    )
+    try {
+      assert.include(await getPinnedProgrammes(noRightsUserHeaders), OTHER_PROGRAMME_CODE)
+    } finally {
+      await expectStatus(
+        request(app)
+          .delete('/study-programme-pins')
+          .send({ programmeCode: OTHER_PROGRAMME_CODE })
+          .set(noRightsUserHeaders),
+        204
+      )
+    }
   })
 
-  it('does not let other users remove the pin', async () => {
-    await request(app).delete('/study-programme-pins').send({ programmeCode: PROGRAMME_CODE }).set(noRightsUserHeaders)
+  it.each([
+    ['admin', adminRightsUserHeaders],
+    ['other users', noRightsUserHeaders],
+  ])('hides the pin from %s', async (_, headers) => {
+    assert.notInclude(await getPinnedProgrammes(headers), PROGRAMME_CODE)
+  })
+
+  it.each([
+    ['admin', adminRightsUserHeaders],
+    ['other users', noRightsUserHeaders],
+  ])('does not let %s remove the pin', async (_, headers) => {
+    await request(app).delete('/study-programme-pins').send({ programmeCode: PROGRAMME_CODE }).set(headers)
     assert.include(await getPinnedProgrammes(basicRightsUserHeaders), PROGRAMME_CODE)
   })
 })
