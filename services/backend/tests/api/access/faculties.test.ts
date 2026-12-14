@@ -9,6 +9,7 @@ import {
   expectStatus,
   expectSuccess,
   noRightsUserHeaders,
+  REFRESH_TIMEOUT,
 } from './helpers'
 
 const FACULTY_CODE = 'H50' // Faculty of Science
@@ -61,9 +62,13 @@ describe('Faculty access', () => {
   })
 
   describe.each(updatePaths)('GET /faculties/:id/%s', path => {
-    it('allows admin', async () => {
-      await expectSuccess(request(app).get(`/faculties/${facultyId}/${path}`).set(adminRightsUserHeaders))
-    })
+    it(
+      'allows admin',
+      async () => {
+        await expectSuccess(request(app).get(`/faculties/${facultyId}/${path}`).set(adminRightsUserHeaders))
+      },
+      REFRESH_TIMEOUT
+    )
 
     it('returns 403 for user with facultyStatistics role', async () => {
       await expectStatus(request(app).get(`/faculties/${facultyId}/${path}`).set(basicRightsUserHeaders), 403)

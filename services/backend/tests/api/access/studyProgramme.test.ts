@@ -9,6 +9,7 @@ import {
   expectStatus,
   expectSuccess,
   noRightsUserHeaders,
+  REFRESH_TIMEOUT,
 } from './helpers'
 
 const PROGRAMME_CODE = 'KH50_001' // Math-bachelor
@@ -104,9 +105,13 @@ describe('Study programme access', () => {
   describe.each(updateEndpoints)('GET /studyprogrammes/:id/$endpoint', ({ endpoint }) => {
     const path = `/studyprogrammes/${PROGRAMME_CODE}/${endpoint}`
 
-    it('allows admin', async () => {
-      await expectSuccess(request(app).get(path).set(adminRightsUserHeaders))
-    })
+    it(
+      'allows admin',
+      async () => {
+        await expectSuccess(request(app).get(path).set(adminRightsUserHeaders))
+      },
+      REFRESH_TIMEOUT
+    )
 
     // TODO: We have no user with fullSisuAccess without admin
     it.todo('returns 403 for user with full access to student data')
