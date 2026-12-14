@@ -42,7 +42,7 @@ router.get<StudyProgrammeParams, unknown, never, CreditStatsQuery>('/creditstats
   const hasFullAccessToStudents = hasFullAccessToStudentData(userRoles)
   const userProgrammeRightCodes = userProgrammeRights.map(({ code }) => code)
   if (!hasFullAccessToStudents && !codes.every(code => userProgrammeRightCodes.includes(code)))
-    return res.status(401).json({ error: 'User has no rights to programme' })
+    return res.status(403).json({ error: 'User has no rights to programme' })
 
   const stats: CreditStatsPayload = {}
   for (const code of codes) {
@@ -68,7 +68,7 @@ router.get<StudyProgrammeParams, unknown, never, StatsRequestQuery>('/:id/basics
     !hasFullAccessToStudents &&
     ![code, combinedProgramme].filter(Boolean).every(code => userProgrammeRightCodes.includes(code))
   )
-    return res.status(401).json({ error: 'User has no rights to all required programmes' })
+    return res.status(403).json({ error: 'User has no rights to all required programmes' })
 
   if (!code) {
     return res.status(422).end()
@@ -109,7 +109,7 @@ router.get<StudyProgrammeParams, unknown, never, StatsRequestQuery>('/:id/gradua
     !hasFullAccessToStudents &&
     ![code, combinedProgramme].filter(Boolean).every(code => userProgrammeRightCodes.includes(code))
   )
-    return res.status(401).json({ error: 'User has no rights to all required programmes' })
+    return res.status(403).json({ error: 'User has no rights to all required programmes' })
 
   const data = await getGraduationStats(code, combinedProgramme, yearType, specialGroups)
   if (data) {
@@ -150,7 +150,7 @@ router.get<StudyProgrammeParams, unknown, never, CourseStatsQuery>('/:id/courses
     !hasFullAccessToStudents &&
     ![code, combinedProgramme].filter(Boolean).every(code => userProgrammeRightCodes.includes(code))
   )
-    return res.status(401).json({ error: 'User has no rights to all required programmes' })
+    return res.status(403).json({ error: 'User has no rights to all required programmes' })
 
   const date = now()
   date.setHours(23, 59, 59, 999)
@@ -191,7 +191,7 @@ router.get<StudyProgrammeParams, unknown, never, StudyTrackStatsQuery>('/:id/stu
     !hasFullAccessToStudents &&
     ![code, combinedProgramme].filter(Boolean).every(code => userProgrammeRightCodes.includes(code))
   )
-    return res.status(401).json({ error: 'User has no rights to all required programmes' })
+    return res.status(403).json({ error: 'User has no rights to all required programmes' })
 
   void logInfoForGrafana(code, combinedProgramme)
   const data = await getStudyTrackStats(code, combinedProgramme, specialGroups)
@@ -225,7 +225,7 @@ router.get<StudyProgrammeParams>('/:id/colorizedtablecoursestats', async (req, r
 
   const hasFullAccessToStudents = hasFullAccessToStudentData(userRoles)
   if (!hasFullAccessToStudents && !userProgrammeRightCodes.includes(code))
-    return res.status(401).json({ error: 'User has no rights to programme' })
+    return res.status(403).json({ error: 'User has no rights to programme' })
 
   try {
     const data = await getStudyProgrammeStatsForColorizedCoursesTable(code)
@@ -243,7 +243,7 @@ router.get<StudyProgrammeParams>('/:id/studytracks', async (req, res) => {
 
   const hasFullAccessToStudents = hasFullAccessToStudentData(userRoles)
   if (!hasFullAccessToStudents && !userProgrammeRightCodes.includes(code))
-    return res.status(401).json({ error: 'User has no rights to programme' })
+    return res.status(403).json({ error: 'User has no rights to programme' })
 
   if (!code) return res.status(422).end()
 
@@ -262,7 +262,7 @@ router.get<StudyProgrammeParams, unknown, never, UpdateStudyProgrammeQuery>(
     const combinedProgramme = req.query?.combinedProgramme ?? ''
     const { roles: userRoles } = req.user
 
-    if (!userRoles.includes('admin')) return res.status(401).json({ error: 'User has no permissions' })
+    if (!userRoles.includes('admin')) return res.status(403).json({ error: 'User has no permissions' })
 
     if (!code) return res.status(400).json({ error: 'Missing code' })
 
@@ -284,7 +284,7 @@ router.get<StudyProgrammeParams, unknown, never, UpdateStudyProgrammeQuery>(
     const combinedProgramme = req.query?.combinedProgramme ?? ''
     const { roles: userRoles } = req.user
 
-    if (!userRoles.includes('admin')) return res.status(401).json({ error: 'User has no permissions' })
+    if (!userRoles.includes('admin')) return res.status(403).json({ error: 'User has no permissions' })
 
     if (!code) return res.status(400).json({ error: 'Missing code' })
 

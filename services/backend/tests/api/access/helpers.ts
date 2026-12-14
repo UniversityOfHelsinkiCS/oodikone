@@ -1,0 +1,39 @@
+import { Test } from 'supertest'
+import { assert } from 'vitest'
+
+export const noRightsUserHeaders = {
+  'shib-session-id': 'test',
+  uid: 'no-rights-user',
+  displayname: 'No Rights User',
+  hygroupcn: 'grp-oodikone-basic-users',
+}
+
+export const basicRightsUserHeaders = {
+  'shib-session-id': 'test',
+  uid: 'basic',
+  displayname: 'Basic User',
+  hygroupcn: 'grp-oodikone-users',
+}
+
+export const adminRightsUserHeaders = {
+  'shib-session-id': 'test',
+  uid: 'mluukkai',
+  displayname: 'Matti Luukkainen',
+  hygroupcn: 'grp-oodikone-users',
+}
+
+export const expectStatus = async (req: Test, expected: number) => {
+  const res = await req
+  assert.strictEqual(
+    res.status,
+    expected,
+    `Got ${res.status} when ${expected} was expected for ${req.method} ${req.url}`
+  )
+  return res
+}
+
+export const expectSuccess = async (req: Test) => {
+  const res = await req
+  assert.isBelow(res.status, 400, `Got ${res.status} when 2xx or 3xx was expected for ${req.method} ${req.url}`)
+  return res
+}
