@@ -1,12 +1,29 @@
 import { Express } from 'express'
 import request from 'supertest'
-import { describe, it, beforeAll, assert } from 'vitest'
+import { describe, it, beforeAll } from 'vitest'
 
 import { initTests } from '../../utils'
-import { adminRightsUserHeaders, basicRightsUserHeaders, noRightsUserHeaders } from './helpers'
+import {
+  adminRightsUserHeaders,
+  basicRightsUserHeaders,
+  expectStatus,
+  expectSuccess,
+  noRightsUserHeaders,
+} from './helpers'
 
 const PROGRAMME_CODE = 'KH50_001' // Math-bachelor
 const OTHER_PROGRAMME_CODE = 'KH50_005' // CSI-bachelor
+
+const statsEndpointsWithCombinedProgramme = [
+  { endpoint: 'basicstats', query: 'yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED' },
+  { endpoint: 'graduationstats', query: 'yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED' },
+  { endpoint: 'coursestats', query: 'yearType=ACADEMIC_YEAR' },
+  { endpoint: 'studytrackstats', query: 'specialGroups=SPECIAL_EXCLUDED&graduated=GRADUATED_INCLUDED' },
+]
+
+const statsEndpoints = [{ endpoint: 'colorizedtablecoursestats' }, { endpoint: 'studytracks' }]
+
+const updateEndpoints = [{ endpoint: 'update_basicview' }, { endpoint: 'update_studytrackview' }]
 
 describe('Study programme access', () => {
   let app: Express
@@ -15,216 +32,91 @@ describe('Study programme access', () => {
     app = await initTests()
   })
 
-  const expectForbidden = async (path: string, headers: Record<string, string>) => {
-    const res = await request(app).get(path).set(headers)
-    assert.strictEqual(res.status, 403, `Got ${res.status} when 403 was expected querying ${path}`)
-  }
-
-  const expectAccess = async (path: string, headers: Record<string, string>) => {
-    const res = await request(app).get(path).set(headers)
-    assert.isBelow(res.status, 400, `Got ${res.status} when 2xx or 3xx was expected querying ${path}`)
-  }
-
   describe('GET /studyprogrammes/creditstats', () => {
     it('allows user with full access to student data', async () => {
-      await expectAccess(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`, adminRightsUserHeaders)
+      await expectSuccess(
+        request(app).get(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`).set(adminRightsUserHeaders)
+      )
     })
 
     it('allows user with rights to all requested programmes', async () => {
-      await expectAccess(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`, basicRightsUserHeaders)
+      await expectSuccess(
+        request(app).get(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`).set(basicRightsUserHeaders)
+      )
     })
 
     it('returns 403 for user with rights to only some of the requested programmes', async () => {
-      await expectForbidden(
-        `/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}&codes=${OTHER_PROGRAMME_CODE}`,
-        basicRightsUserHeaders
+      await expectStatus(
+        request(app)
+          .get(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}&codes=${OTHER_PROGRAMME_CODE}`)
+          .set(basicRightsUserHeaders),
+        403
       )
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectForbidden(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`, noRightsUserHeaders)
+      await expectStatus(
+        request(app).get(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`).set(noRightsUserHeaders),
+        403
+      )
     })
   })
 
-  describe('GET /studyprogrammes/:id/basicstats', () => {
+  describe.each(statsEndpointsWithCombinedProgramme)('GET /studyprogrammes/:id/$endpoint', ({ endpoint, query }) => {
+    const path = `/studyprogrammes/${PROGRAMME_CODE}/${endpoint}?${query}`
+
     it('allows user with full access to student data', async () => {
-      await expectAccess(
-        `/studyprogrammes/${PROGRAMME_CODE}/basicstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED`,
-        adminRightsUserHeaders
-      )
+      await expectSuccess(request(app).get(path).set(adminRightsUserHeaders))
     })
 
     it('allows user with rights to the programme', async () => {
-      await expectAccess(
-        `/studyprogrammes/${PROGRAMME_CODE}/basicstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED`,
-        basicRightsUserHeaders
-      )
+      await expectSuccess(request(app).get(path).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without rights to the programme', async () => {
-      await expectForbidden(
-        `/studyprogrammes/${PROGRAMME_CODE}/basicstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED`,
-        noRightsUserHeaders
-      )
+      await expectStatus(request(app).get(path).set(noRightsUserHeaders), 403)
     })
 
     it('returns 403 for user without rights to the combined programme', async () => {
-      await expectForbidden(
-        `/studyprogrammes/${PROGRAMME_CODE}/basicstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED&combinedProgramme=${OTHER_PROGRAMME_CODE}`,
-        basicRightsUserHeaders
+      await expectStatus(
+        request(app).get(`${path}&combinedProgramme=${OTHER_PROGRAMME_CODE}`).set(basicRightsUserHeaders),
+        403
       )
     })
   })
 
-  describe('GET /studyprogrammes/:id/graduationstats', () => {
+  describe.each(statsEndpoints)('GET /studyprogrammes/:id/$endpoint', ({ endpoint }) => {
+    const path = `/studyprogrammes/${PROGRAMME_CODE}/${endpoint}`
+
     it('allows user with full access to student data', async () => {
-      await expectAccess(
-        `/studyprogrammes/${PROGRAMME_CODE}/graduationstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED`,
-        adminRightsUserHeaders
-      )
+      await expectSuccess(request(app).get(path).set(adminRightsUserHeaders))
     })
 
     it('allows user with rights to the programme', async () => {
-      await expectAccess(
-        `/studyprogrammes/${PROGRAMME_CODE}/graduationstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED`,
-        basicRightsUserHeaders
-      )
+      await expectSuccess(request(app).get(path).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without rights to the programme', async () => {
-      await expectForbidden(
-        `/studyprogrammes/${PROGRAMME_CODE}/graduationstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED`,
-        noRightsUserHeaders
-      )
-    })
-
-    it('returns 403 for user without rights to the combined programme', async () => {
-      await expectForbidden(
-        `/studyprogrammes/${PROGRAMME_CODE}/graduationstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED&combinedProgramme=${OTHER_PROGRAMME_CODE}`,
-        basicRightsUserHeaders
-      )
+      await expectStatus(request(app).get(path).set(noRightsUserHeaders), 403)
     })
   })
 
-  describe('GET /studyprogrammes/:id/coursestats', () => {
-    it('allows user with full access to student data', async () => {
-      await expectAccess(
-        `/studyprogrammes/${PROGRAMME_CODE}/coursestats?yearType=ACADEMIC_YEAR`,
-        adminRightsUserHeaders
-      )
-    })
+  describe.each(updateEndpoints)('GET /studyprogrammes/:id/$endpoint', ({ endpoint }) => {
+    const path = `/studyprogrammes/${PROGRAMME_CODE}/${endpoint}`
 
-    it('allows user with rights to the programme', async () => {
-      await expectAccess(
-        `/studyprogrammes/${PROGRAMME_CODE}/coursestats?yearType=ACADEMIC_YEAR`,
-        basicRightsUserHeaders
-      )
-    })
-
-    it('returns 403 for user without rights to the programme', async () => {
-      await expectForbidden(
-        `/studyprogrammes/${PROGRAMME_CODE}/coursestats?yearType=ACADEMIC_YEAR`,
-        noRightsUserHeaders
-      )
-    })
-
-    it('returns 403 for user without rights to the combined programme', async () => {
-      await expectForbidden(
-        `/studyprogrammes/${PROGRAMME_CODE}/coursestats?yearType=ACADEMIC_YEAR&combinedProgramme=${OTHER_PROGRAMME_CODE}`,
-        basicRightsUserHeaders
-      )
-    })
-  })
-
-  describe('GET /studyprogrammes/:id/studytrackstats', () => {
-    it('allows user with full access to student data', async () => {
-      await expectAccess(
-        `/studyprogrammes/${PROGRAMME_CODE}/studytrackstats?specialGroups=SPECIAL_EXCLUDED&graduated=GRADUATED_INCLUDED`,
-        adminRightsUserHeaders
-      )
-    })
-
-    it('allows user with rights to the programme', async () => {
-      await expectAccess(
-        `/studyprogrammes/${PROGRAMME_CODE}/studytrackstats?specialGroups=SPECIAL_EXCLUDED&graduated=GRADUATED_INCLUDED`,
-        basicRightsUserHeaders
-      )
-    })
-
-    it('returns 403 for user without rights to the programme', async () => {
-      await expectForbidden(
-        `/studyprogrammes/${PROGRAMME_CODE}/studytrackstats?specialGroups=SPECIAL_EXCLUDED&graduated=GRADUATED_INCLUDED`,
-        noRightsUserHeaders
-      )
-    })
-
-    it('returns 403 for user without rights to the combined programme', async () => {
-      await expectForbidden(
-        `/studyprogrammes/${PROGRAMME_CODE}/studytrackstats?specialGroups=SPECIAL_EXCLUDED&graduated=GRADUATED_INCLUDED&combinedProgramme=${OTHER_PROGRAMME_CODE}`,
-        basicRightsUserHeaders
-      )
-    })
-  })
-
-  describe('GET /studyprogrammes/:id/colorizedtablecoursestats', () => {
-    it('allows user with full access to student data', async () => {
-      await expectAccess(`/studyprogrammes/${PROGRAMME_CODE}/colorizedtablecoursestats`, adminRightsUserHeaders)
-    })
-
-    it('allows user with rights to the programme', async () => {
-      await expectAccess(`/studyprogrammes/${PROGRAMME_CODE}/colorizedtablecoursestats`, basicRightsUserHeaders)
-    })
-
-    it('returns 403 for user without rights to the programme', async () => {
-      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/colorizedtablecoursestats`, noRightsUserHeaders)
-    })
-  })
-
-  describe('GET /studyprogrammes/:id/studytracks', () => {
-    it('allows user with full access to student data', async () => {
-      await expectAccess(`/studyprogrammes/${PROGRAMME_CODE}/studytracks`, adminRightsUserHeaders)
-    })
-
-    it('allows user with rights to the programme', async () => {
-      await expectAccess(`/studyprogrammes/${PROGRAMME_CODE}/studytracks`, basicRightsUserHeaders)
-    })
-
-    it('returns 403 for user without rights to the programme', async () => {
-      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/studytracks`, noRightsUserHeaders)
-    })
-  })
-
-  describe('GET /studyprogrammes/:id/update_basicview', () => {
-    it('allows user with admin rights', async () => {
-      await expectAccess(`/studyprogrammes/${PROGRAMME_CODE}/update_basicview`, adminRightsUserHeaders)
+    it('allows admin', async () => {
+      await expectSuccess(request(app).get(path).set(adminRightsUserHeaders))
     })
 
     // TODO: We have no user with fullSisuAccess without admin
     it.todo('returns 403 for user with full access to student data')
 
     it('returns 403 for user with rights to the programme', async () => {
-      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/update_basicview`, basicRightsUserHeaders)
+      await expectStatus(request(app).get(path).set(basicRightsUserHeaders), 403)
     })
 
     it('returns 403 for user without rights to the programme', async () => {
-      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/update_basicview`, noRightsUserHeaders)
-    })
-  })
-
-  describe('GET /studyprogrammes/:id/update_studytrackview', () => {
-    it('allows user with full access to student data', async () => {
-      await expectAccess(`/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview`, adminRightsUserHeaders)
-    })
-
-    // TODO: We have no user with fullSisuAccess without admin
-    it.todo('returns 403 for user with full access to student data')
-
-    it('returns 403 for user with rights to the programme', async () => {
-      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview`, basicRightsUserHeaders)
-    })
-
-    it('returns 403 for user without rights to the programme', async () => {
-      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview`, noRightsUserHeaders)
+      await expectStatus(request(app).get(path).set(noRightsUserHeaders), 403)
     })
   })
 })
