@@ -22,7 +22,7 @@ const adminHeaders = {
   hypersonsisuid: 'hy-hlo-1441871',
 }
 
-const overviewQuery = 'year_type=CALENDAR_YEAR&special_groups=SPECIAL_INCLUDED&combined_programme='
+const overviewQuery = 'yearType=CALENDAR_YEAR&specialGroups=SPECIAL_INCLUDED&combinedProgramme='
 
 type Series = { name: string; data: number[] }
 type PointSeries = { name: string; data: { value: number }[] }
