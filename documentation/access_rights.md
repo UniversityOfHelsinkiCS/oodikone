@@ -24,25 +24,25 @@ The roles `facultyStatistics` and `studyGuidanceGroups` simply enable certain vi
 - This role always needs to be given and removed manually
 - If the user is a member of the `hy-dekaanit` or `hy-varadekaanit-opetus` IAM group (or is an admin), they can see leaderboards, information about individual teachers, and statistics of all course providers. They don't need to be given the `teachers` role manually.
 
-### Other roles
+### Views by role
 
-|                      | Everybody\* | Admin | fullSisuAccess |
-| -------------------- | :---------: | :---: | :------------: |
-| Front page           |     ✅      |  ✅   |       ✅       |
-| Feedback             |     ✅      |  ✅   |       ✅       |
-| University           |     ✅      |  ✅   |       ✅       |
-| Language center view |             |  ✅   |                |
-| Faculties            |             |  ✅   |       ✅       |
-| Updater              |             |  ✅   |                |
-| Users                |             |  ✅   |                |
-| Programmes           |             |  ✅   |       ✅       |
-| Students             |             |  ✅   |       ✅       |
-| Teachers             |             |  ✅   |                |
-| Guidance groups      |             |       |                |
-| Custom population    |             |  ✅   |       ✅       |
-| Completed courses    |     ✅      |  ✅   |       ✅       |
-| Close to graduation  |             |  ✅   |       ✅       |
-| Courses              |             |  ✅   |       ✅       |
+|                      | Everybody\* | Admin | fullSisuAccess | courseStatistics | facultyStatistics |     (full)ProgrammeRights      |
+| -------------------- | :---------: | :---: | :------------: | :--------------: | :---------------: | :----------------------------: |
+| Front page           |     ✅      |  ✅   |       ✅       |        ✅        |        ✅         |               ✅               |
+| Feedback             |     ✅      |  ✅   |       ✅       |        ✅        |        ✅         |               ✅               |
+| University           |     ✅      |  ✅   |       ✅       |        ✅        |        ✅         |               ✅               |
+| Courses              |             |  ✅   |       ✅       |        ✅        |                   |                                |
+| Faculties            |             |  ✅   |       ✅       |                  |        ✅         |                                |
+| Programmes           |             |  ✅   |       ✅       |                  |                   |               ✅               |
+| Students             |             |  ✅   |       ✅       |                  |                   | ✅(only students in programme) |
+| Completed courses    |             |  ✅   |       ✅       |        ✅        |                   |               ✅               |
+| Custom population    |             |  ✅   |       ✅       |                  |                   |                                |
+| Close to graduation  |             |  ✅   |       ✅       |                  |                   |      ✅(full rights only)      |
+| Language center view |             |  ✅   |                |                  |                   |                                |
+| Users                |             |  ✅   |                |                  |                   |                                |
+| Updater              |             |  ✅   |                |                  |                   |                                |
+| Teachers             |             |  ✅   |                |                  |                   |                                |
+| Guidance groups      |             |       |                |                  |                   |                                |
 
 \* = anyone who can log in to Oodikone, check the [IAM groups](#iam-groups) section for more information
 
@@ -67,3 +67,15 @@ A user must be a member of either the `grp-oodikone-basic-users` or `grp-oodikon
 `grp-oodikone-users`: more limited (e.g. _koulutussuunnittelijat_, _ospa_, _opintoasiainpäälliköt_, _(vara)dekaanit_, _johtoryhmä_)
 
 `grp-kielikeskus-esihenkilot`: gives access to the language center view
+
+### Roles and views given by condition
+
+| Condition                                                       | Role / view                               |
+| --------------------------------------------------------------- | ----------------------------------------- |
+| Programme steering group (jory) rights, not staff               | facultyStatistics, limited programme view |
+| Staff (all-staff → `grp-oodikone-basic-users`)                  | courseStatistics                          |
+| Programme steering group (jory) rights, staff                   | facultyStatistics, courseStatistics       |
+| Given by [Jami](https://github.com/UniversityOfHelsinkiCS/jami) | fullSisuAccess                            |
+| Language center IAM groups                                      | Language center view                      |
+| `hy-dekaanit`, `hy-varadekaanit-opetus`                         | teachers                                  |
+| Has guidance groups in Sisu                                     | Guidance groups                           |
