@@ -14,7 +14,7 @@ Käyttämällä vipua "Separate semesters" suoritukset jaetaan kevät- ja syyslu
     STUDENTS: `
 **Table - Students**
 
-Taulukko näyttää opiskelijat, jotka ovat ilmoittautuneet tai suorittaneet opintojakson. Opiskelija merkataan ensimmäiselle lukuvuodelle, jolla hänellä on suoritus tarkasteltavan aikavälin sisällä. Tarkasteltavaa aikaväliä voi muokata ohieman ylempänä sivulla *Statistics by time range* -osiossa. Oletuksena valittuna on kaikki lukuvuodet joilla kurssilla on ilmoittautumisia tai suorituksia, jolloin taulukko näyttää opiskelijoiden ensimmäisen suorituksen.
+Taulukko näyttää opiskelijat, jotka ovat ilmoittautuneet tai suorittaneet opintojakson. Opiskelija merkataan ensimmäiselle lukuvuodelle, jolla hänellä on suoritus tarkasteltavan aikavälin sisällä. Tarkasteltavaa aikaväliä voi muokata ylempänä sivulla *Statistics by time range* -osiossa. Oletuksena valittuna on kaikki lukuvuodet joilla kurssilla on ilmoittautumisia tai suorituksia, jolloin taulukko näyttää opiskelijoiden ensimmäisen suorituksen.
 
 **Esimerkki:** opiskelija joka on yrittänyt kurssia syksyllä 2017 ja saanut silloin hylätyn arvosanan, mutta läpäissyt kurssin
 myöhemmin keväällä 2019, tulisi merkityksi lukuvuodelle 2017-2018 (mikäli valittu aikaväli sisältäisi molemmat lukuvuodet). Jos ylempänä valittu aikaväli ei sisältäisi lukuvuotta 2017-2018, mutta sisältäisi lukuvuoden 2018-2019, opiskelija tulisi merkityksi lukuvuodelle 2018-2019.
