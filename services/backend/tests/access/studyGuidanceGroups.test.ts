@@ -1,6 +1,6 @@
 import { Express } from 'express'
 import request from 'supertest'
-import { describe, it, beforeAll } from 'vitest'
+import { describe, it, beforeAll, assert } from 'vitest'
 
 import { initTests } from '../utils'
 import {
@@ -40,6 +40,17 @@ describe('Study guidance group access', () => {
 
   it('allows admin to list groups', async () => {
     await expectStatus(request(app).get('/studyguidancegroups').set(adminRightsUserHeaders), 200)
+  })
+
+  it('refuses admin to change tags of a group that is not theirs', async () => {
+    const res = await expectStatus(
+      request(app)
+        .put('/studyguidancegroups/access-test-group/tags')
+        .send({ studyProgramme: 'KH50_001' })
+        .set(adminRightsUserHeaders),
+      400
+    )
+    assert.deepStrictEqual(res.body, { error: 'Access denied' })
   })
 
   // TODO: We have no user with the studyGuidanceGroups role. Note that editing another user's group returns 400.
