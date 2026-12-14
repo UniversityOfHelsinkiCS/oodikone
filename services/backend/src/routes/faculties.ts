@@ -263,7 +263,7 @@ router.get<
   CanError<GetUpdateBasicViewResBody, GenericApplicationError>,
   GetStatsReqBody,
   GetUpdateBasicViewQuery
->('/:id/update_basicview', auth.roles(['facultyStatistics']), async (req, res) => {
+>('/:id/update_basicview', auth.roles(['admin']), async (req, res) => {
   const { id: facultyId } = req.params
   const { stats_type: statsType } = req.query
 
@@ -280,7 +280,7 @@ router.get<
 
 router.get<GetStatsParams, CanError<never, GenericApplicationError>, GetStatsReqBody, GetStatsQuery>(
   '/:id/update_progressview',
-  auth.roles(['facultyStatistics']),
+  auth.roles(['admin']),
   async (req, res) => {
     const { id: facultyId } = req.params
 
