@@ -36,6 +36,9 @@ export const deanUserHeaders = {
   hygroupcn: 'grp-oodikone-users;hy-dekaanit',
 }
 
+// Refreshes recompute statistics and get slow when the whole suite shares the database
+export const REFRESH_TIMEOUT = 30_000
+
 export const expectStatus = async (req: Test, expected: number) => {
   const res = await req
   assert.strictEqual(
