@@ -114,11 +114,8 @@ export const SingleCourseStats = ({
   const [minFromYearCode, setMinFromYearCode] = useState(minYearCode)
   const [maxToYearCode, setMaxToYearCode] = useState(maxYearCode)
 
-  // Initialize filters with proper yearcodes
-  useEffect(() => {
-    setFromYearCode(minYearCode)
-    setToYearCode(maxYearCode)
-  }, [])
+  const effectiveFromYearCode = Math.max(fromYearCode, minYearCode)
+  const effectiveToYearCode = Math.min(toYearCode, maxYearCode)
 
   const semestersReversed = Object.values(semesters ?? [])
     .map(({ semestercode, name, yearcode }) => ({
@@ -202,7 +199,7 @@ export const SingleCourseStats = ({
   }
 
   const isStatInYearRange = ({ name }: { name: Name | string }) => {
-    const timeFilter = ({ value }: { value: number }) => value >= fromYearCode && value <= toYearCode
+    const timeFilter = ({ value }: { value: number }) => value >= effectiveFromYearCode && value <= effectiveToYearCode
     const filteredSemesters = semestersReversed.filter(timeFilter)
     const filteredYears = semesterYearsReversed.filter(timeFilter)
     if (separate) {
@@ -370,7 +367,7 @@ export const SingleCourseStats = ({
 
   const handleToYearChange = event => {
     const newYear = event.target.value as number
-    if (newYear >= fromYearCode) {
+    if (newYear >= effectiveFromYearCode) {
       setToYearCode(newYear)
       setMaxToYearCode(Math.max(maxToYearCode, newYear))
     }
@@ -378,7 +375,7 @@ export const SingleCourseStats = ({
 
   const handleFromYearChange = event => {
     const newYear = event.target.value as number
-    if (newYear <= toYearCode) {
+    if (newYear <= effectiveToYearCode) {
       setFromYearCode(newYear)
       setMinFromYearCode(Math.min(minFromYearCode, newYear))
     }
@@ -434,7 +431,8 @@ export const SingleCourseStats = ({
   const statistics = filteredProgrammeStatistics()
   const filteredYears = getFilteredYears()
 
-  const timeFilter = (_, value: string) => Number(value) >= fromYearCode && Number(value) <= toYearCode
+  const timeFilter = (_, value: string) =>
+    Number(value) >= effectiveFromYearCode && Number(value) <= effectiveToYearCode
   const filteredProgrammes = programmes
     .map(programme => {
       const students = new Set(Object.values(pickBy(programme.students, timeFilter)).flat())
@@ -456,8 +454,8 @@ export const SingleCourseStats = ({
   }))
 
   const queryObject = {
-    from: fromYearCode,
-    to: toYearCode,
+    from: effectiveFromYearCode,
+    to: effectiveToYearCode,
     courses: courseGroupId,
     separate,
     unifyCourses: openOrRegular,
@@ -470,10 +468,10 @@ export const SingleCourseStats = ({
       <Section title="Statistics by time range">
         <Stack direction="row" spacing={2}>
           <YearFilter
-            fromYear={fromYearCode}
+            fromYear={effectiveFromYearCode}
             handleFromYearChange={handleFromYearChange}
             handleToYearChange={handleToYearChange}
-            toYear={toYearCode}
+            toYear={effectiveToYearCode}
             years={filteredYears}
           />
           <RenderShowPopulation
