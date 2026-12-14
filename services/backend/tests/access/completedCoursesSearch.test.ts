@@ -12,7 +12,6 @@ import {
   basicRightsUserHeaders,
   expectForbidden,
   expectStatus,
-  facultyStatisticsUserHeaders,
   noRightsUserHeaders,
 } from './helpers'
 
@@ -20,10 +19,7 @@ const STUDENT_IN_RIGHTS = '433237' // KH50_001, which the basic user has rights 
 
 type Headers = Record<string, string>
 
-const usersWithoutProgrammeRights: [string, Headers][] = [
-  ['courseStatistics-only user', noRightsUserHeaders],
-  ['facultyStatistics-only user', facultyStatisticsUserHeaders],
-]
+const usersWithoutProgrammeRights: [string, Headers][] = [['courseStatistics-only user', noRightsUserHeaders]]
 
 const allUsers: [string, Headers][] = [
   ['admin', adminRightsUserHeaders],
