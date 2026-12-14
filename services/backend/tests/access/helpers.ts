@@ -61,3 +61,5 @@ export const expectSuccess = async (req: Test) => {
   assert.isBelow(res.status, 400, `Got ${res.status} when 2xx or 3xx was expected for ${req.method} ${req.url}`)
   return res
 }
+
+export const expectForbidden = (req: Test) => expectStatus(req, 403)

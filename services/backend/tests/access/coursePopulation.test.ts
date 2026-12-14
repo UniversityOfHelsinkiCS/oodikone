@@ -7,6 +7,7 @@ import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
+  expectForbidden,
   expectStatus,
   facultyStatisticsUserHeaders,
   noRightsUserHeaders,
@@ -60,7 +61,7 @@ describe('Course population access', () => {
 
     // FIXME: Unlike courseyearlystats, this returns obfuscated data instead of 403 to facultyStatistics-only users
     it.fails('returns 403 for user without courseStatistics role or programme rights', async () => {
-      await expectStatus(request(app).get(coursePopulationPath).set(facultyStatisticsUserHeaders), 403)
+      await expectForbidden(request(app).get(coursePopulationPath).set(facultyStatisticsUserHeaders))
     })
   })
 })

@@ -7,6 +7,7 @@ import { initTests, ResponseWithBody } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
+  expectForbidden,
   expectStatus,
   expectSuccess,
   noRightsUserHeaders,
@@ -56,11 +57,11 @@ describe('User management access', () => {
 
   describe.each(adminRequests)('$name', ({ send }) => {
     it('returns 403 for user with programme rights', async () => {
-      await expectStatus(send(app).set(basicRightsUserHeaders), 403)
+      await expectForbidden(send(app).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectStatus(send(app).set(noRightsUserHeaders), 403)
+      await expectForbidden(send(app).set(noRightsUserHeaders))
     })
   })
 
@@ -92,11 +93,10 @@ describe('User management access', () => {
   })
 
   it('does not let a non-admin act as an admin with x-show-as-user', async () => {
-    await expectStatus(
+    await expectForbidden(
       request(app)
         .get('/users')
-        .set({ ...basicRightsUserHeaders, 'x-show-as-user': adminRightsUserHeaders.uid }),
-      403
+        .set({ ...basicRightsUserHeaders, 'x-show-as-user': adminRightsUserHeaders.uid })
     )
   })
 })

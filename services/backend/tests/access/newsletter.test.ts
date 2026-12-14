@@ -3,7 +3,13 @@ import request from 'supertest'
 import { describe, it, beforeAll } from 'vitest'
 
 import { initTests } from '../utils'
-import { adminRightsUserHeaders, basicRightsUserHeaders, expectStatus, noRightsUserHeaders } from './helpers'
+import {
+  adminRightsUserHeaders,
+  basicRightsUserHeaders,
+  expectForbidden,
+  expectStatus,
+  noRightsUserHeaders,
+} from './helpers'
 
 const NONEXISTENT_ID = '999999999'
 
@@ -40,11 +46,11 @@ describe('Newsletter access', () => {
 
   describe.each(newsletterRequests)('$name', ({ send }) => {
     it('returns 403 for user with programme rights', async () => {
-      await expectStatus(send(app).set(basicRightsUserHeaders), 403)
+      await expectForbidden(send(app).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectStatus(send(app).set(noRightsUserHeaders), 403)
+      await expectForbidden(send(app).set(noRightsUserHeaders))
     })
   })
 

@@ -6,6 +6,7 @@ import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
+  expectForbidden,
   expectStatus,
   languageCenterUserHeaders,
   noRightsUserHeaders,
@@ -27,10 +28,10 @@ describe('Language center access', () => {
   })
 
   it('returns 403 for user with programme rights', async () => {
-    await expectStatus(request(app).get('/languagecenterdata').set(basicRightsUserHeaders), 403)
+    await expectForbidden(request(app).get('/languagecenterdata').set(basicRightsUserHeaders))
   })
 
   it('returns 403 for user without programme rights', async () => {
-    await expectStatus(request(app).get('/languagecenterdata').set(noRightsUserHeaders), 403)
+    await expectForbidden(request(app).get('/languagecenterdata').set(noRightsUserHeaders))
   })
 })

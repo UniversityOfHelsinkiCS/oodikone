@@ -4,7 +4,13 @@ import { describe, it, beforeAll, assert } from 'vitest'
 
 import type { GetStudentRequestResBody } from '@oodikone/shared/routes/students'
 import { initTests, ResponseWithBody } from '../utils'
-import { adminRightsUserHeaders, basicRightsUserHeaders, expectStatus, noRightsUserHeaders } from './helpers'
+import {
+  adminRightsUserHeaders,
+  basicRightsUserHeaders,
+  expectForbidden,
+  expectStatus,
+  noRightsUserHeaders,
+} from './helpers'
 
 const STUDENT_IN_RIGHTS = '433237' // KH50_001, which the basic user has rights to
 const STUDENT_OUTSIDE_RIGHTS = '499930' // Law bachelor
@@ -54,19 +60,19 @@ describe('Student access', () => {
     })
 
     it('returns 403 for user without rights to the student', async () => {
-      await expectStatus(request(app).get(`/students/${STUDENT_OUTSIDE_RIGHTS}`).set(basicRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(`/students/${STUDENT_OUTSIDE_RIGHTS}`).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectStatus(request(app).get(`/students/${STUDENT_IN_RIGHTS}`).set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(`/students/${STUDENT_IN_RIGHTS}`).set(noRightsUserHeaders))
     })
 
     it('returns 403 instead of 404 for nonexistent student to user without full access', async () => {
-      await expectStatus(request(app).get(`/students/${NONEXISTENT_STUDENT}`).set(basicRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(`/students/${NONEXISTENT_STUDENT}`).set(basicRightsUserHeaders))
     })
 
     it('returns 403 without authentication headers', async () => {
-      await expectStatus(request(app).get(`/students/${STUDENT_IN_RIGHTS}`), 403)
+      await expectForbidden(request(app).get(`/students/${STUDENT_IN_RIGHTS}`))
     })
   })
 })

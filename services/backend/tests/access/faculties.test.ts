@@ -6,6 +6,7 @@ import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
+  expectForbidden,
   expectStatus,
   expectSuccess,
   noRightsUserHeaders,
@@ -57,7 +58,7 @@ describe('Faculty access', () => {
     it.todo('allows user with full access to student data')
 
     it('returns 403 for user without facultyStatistics role', async () => {
-      await expectStatus(request(app).get(`/faculties/${facultyId}/${path}`).set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(`/faculties/${facultyId}/${path}`).set(noRightsUserHeaders))
     })
   })
 
@@ -71,11 +72,11 @@ describe('Faculty access', () => {
     )
 
     it('returns 403 for user with facultyStatistics role', async () => {
-      await expectStatus(request(app).get(`/faculties/${facultyId}/${path}`).set(basicRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(`/faculties/${facultyId}/${path}`).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without any roles', async () => {
-      await expectStatus(request(app).get(`/faculties/${facultyId}/${path}`).set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(`/faculties/${facultyId}/${path}`).set(noRightsUserHeaders))
     })
   })
 })

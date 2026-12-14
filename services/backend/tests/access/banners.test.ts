@@ -3,7 +3,13 @@ import request from 'supertest'
 import { describe, it, beforeAll } from 'vitest'
 
 import { initTests } from '../utils'
-import { adminRightsUserHeaders, basicRightsUserHeaders, expectStatus, noRightsUserHeaders } from './helpers'
+import {
+  adminRightsUserHeaders,
+  basicRightsUserHeaders,
+  expectForbidden,
+  expectStatus,
+  noRightsUserHeaders,
+} from './helpers'
 
 // Users are cached by username, so the admin without grp-toska cannot be tested in the same file
 const toskaAdminHeaders = { ...adminRightsUserHeaders, hygroupcn: 'grp-oodikone-users;grp-toska' }
@@ -35,21 +41,21 @@ describe('Banner access', () => {
     })
 
     it('returns 403 for user with programme rights', async () => {
-      await expectStatus(request(app).get('/banners/all').set(basicRightsUserHeaders), 403)
+      await expectForbidden(request(app).get('/banners/all').set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectStatus(request(app).get('/banners/all').set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).get('/banners/all').set(noRightsUserHeaders))
     })
   })
 
   describe.each(bannerWriteRequests)('$name', ({ send }) => {
     it('returns 403 for user with programme rights', async () => {
-      await expectStatus(send(app).set(basicRightsUserHeaders), 403)
+      await expectForbidden(send(app).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectStatus(send(app).set(noRightsUserHeaders), 403)
+      await expectForbidden(send(app).set(noRightsUserHeaders))
     })
   })
 })

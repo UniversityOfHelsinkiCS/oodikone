@@ -7,6 +7,7 @@ import {
   adminRightsUserHeaders,
   basicRightsUserHeaders,
   deanUserHeaders,
+  expectForbidden,
   expectStatus,
   expectSuccess,
   noRightsUserHeaders,
@@ -39,11 +40,11 @@ describe('Teacher access', () => {
       })
 
       it('returns 403 for user with programme rights', async () => {
-        await expectStatus(request(app).get(path).set(basicRightsUserHeaders), 403)
+        await expectForbidden(request(app).get(path).set(basicRightsUserHeaders))
       })
 
       it('returns 403 for user without programme rights', async () => {
-        await expectStatus(request(app).get(path).set(noRightsUserHeaders), 403)
+        await expectForbidden(request(app).get(path).set(noRightsUserHeaders))
       })
     }
   )
@@ -58,11 +59,11 @@ describe('Teacher access', () => {
     })
 
     it('returns 403 for user with programme rights', async () => {
-      await expectStatus(request(app).get(`/teachers/${teacherId}`).set(basicRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(`/teachers/${teacherId}`).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectStatus(request(app).get(`/teachers/${teacherId}`).set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(`/teachers/${teacherId}`).set(noRightsUserHeaders))
     })
   })
 
@@ -80,21 +81,21 @@ describe('Teacher access', () => {
     it.todo('returns 403 for user with teachers role and rights to only some of the requested providers')
 
     it('returns 403 for user with programme rights but without teachers role', async () => {
-      await expectStatus(request(app).get(statsPath).set(basicRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(statsPath).set(basicRightsUserHeaders))
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectStatus(request(app).get(statsPath).set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).get(statsPath).set(noRightsUserHeaders))
     })
   })
 
   describe('POST /teachers/top', () => {
     it('returns 403 for dean', async () => {
-      await expectStatus(request(app).post('/teachers/top').send({}).set(deanUserHeaders), 403)
+      await expectForbidden(request(app).post('/teachers/top').send({}).set(deanUserHeaders))
     })
 
     it('returns 403 for user without programme rights', async () => {
-      await expectStatus(request(app).post('/teachers/top').send({}).set(noRightsUserHeaders), 403)
+      await expectForbidden(request(app).post('/teachers/top').send({}).set(noRightsUserHeaders))
     })
   })
 })
