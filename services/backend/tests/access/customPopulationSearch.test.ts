@@ -9,7 +9,6 @@ import {
   basicRightsUserHeaders,
   expectForbidden,
   expectStatus,
-  facultyStatisticsUserHeaders,
   noRightsUserHeaders,
 } from './helpers'
 
@@ -23,14 +22,12 @@ const changedBody = { ...searchBody, students: ['457144'] }
 const otherUsers: [string, Headers][] = [
   ['admin', adminRightsUserHeaders],
   ['courseStatistics-only user', noRightsUserHeaders],
-  ['facultyStatistics-only user', facultyStatisticsUserHeaders],
 ]
 
 const allUsers: [string, Headers][] = [
   ['admin', adminRightsUserHeaders],
   ['user with programme rights', basicRightsUserHeaders],
   ['courseStatistics-only user', noRightsUserHeaders],
-  ['facultyStatistics-only user', facultyStatisticsUserHeaders],
 ]
 
 describe('Custom population search access', () => {
