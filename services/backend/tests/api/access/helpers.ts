@@ -22,6 +22,20 @@ export const adminRightsUserHeaders = {
   hygroupcn: 'grp-oodikone-users',
 }
 
+export const facultyStatisticsUserHeaders = {
+  'shib-session-id': 'test',
+  uid: 'access-test-faculty-only',
+  displayname: 'Access Test Faculty Only',
+  hygroupcn: 'grp-oodikone-users',
+}
+
+export const deanUserHeaders = {
+  'shib-session-id': 'test',
+  uid: 'access-test-dean',
+  displayname: 'Access Test Dean',
+  hygroupcn: 'grp-oodikone-users;hy-dekaanit',
+}
+
 export const expectStatus = async (req: Test, expected: number) => {
   const res = await req
   assert.strictEqual(
