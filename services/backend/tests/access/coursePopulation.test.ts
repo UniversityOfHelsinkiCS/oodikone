@@ -63,5 +63,9 @@ describe('Course population access', () => {
     it.fails('returns 403 for user without courseStatistics role or programme rights', async () => {
       await expectForbidden(request(app).get(coursePopulationPath).set(facultyStatisticsUserHeaders))
     })
+
+    it('returns 403 without authentication headers', async () => {
+      await expectForbidden(request(app).get(coursePopulationPath))
+    })
   })
 })
