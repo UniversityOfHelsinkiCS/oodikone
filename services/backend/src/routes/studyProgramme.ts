@@ -22,7 +22,7 @@ import { now } from '../util/clock'
 import logger from '../util/logger'
 import { logInfoForGrafana } from '../util/logInfoForGrafana'
 import { yearToYearCode } from '@oodikone/shared/util'
-import { handleQueryArrays, hasFullAccessToStudentData } from '@/util'
+import { handleQueryArrays, hasFullAccessToStudentData } from '../util'
 
 const router = Router()
 
