@@ -3,6 +3,7 @@ import Stack from '@mui/material/Stack'
 import { useEffect, useState } from 'react'
 
 import { courseStatisticsToolTips } from '@/common/InfoToolTips'
+import { useLanguage } from '@/components/LanguagePicker/useLanguage'
 import { Section } from '@/components/Section'
 import type { CourseSearchState } from '@/pages/CourseStatistics'
 import { GradeDistributionChart } from '@/pages/CourseStatistics/CourseTab/SingleCourseStats/ResultTabs/tabs/charts/GradeDistributionChart'
@@ -46,6 +47,7 @@ export const ResultTab = ({
   courseCodes: string[]
 }) => {
   'use memo'
+  const { getTextIn } = useLanguage()
   const [settings, setSettings] = useState<ResultTabSettings>({
     isRelative: false,
     separate: initialSettings.separate,
@@ -70,7 +72,7 @@ export const ResultTab = ({
     <>
       <Section
         cypress={settings.viewMode === 'STUDENTS' ? 'StudentStatistics' : 'AttemptStatistics'}
-        infoBoxContent={courseStatisticsToolTips.tables[settings.viewMode]}
+        infoBoxContent={getTextIn(courseStatisticsToolTips.tables[settings.viewMode]) ?? ''}
         isLoading={loading}
         title={settings.viewMode === 'STUDENTS' ? 'Student statistics' : 'Attempt statistics'}
       >
@@ -116,7 +118,7 @@ export const ResultTab = ({
       {settings.showGrades ? (
         <Section
           cypress="GradeDistribution"
-          infoBoxContent={courseStatisticsToolTips.gradeDistribution}
+          infoBoxContent={getTextIn(courseStatisticsToolTips.gradeDistribution) ?? ''}
           isLoading={loading}
           title="Grade distribution"
         >
@@ -139,7 +141,7 @@ export const ResultTab = ({
       ) : (
         <Section
           cypress={settings.viewMode === 'STUDENTS' ? 'PassRateStudents' : 'PassRateAttempts'}
-          infoBoxContent={courseStatisticsToolTips.passRate[settings.viewMode]}
+          infoBoxContent={getTextIn(courseStatisticsToolTips.passRate[settings.viewMode]) ?? ''}
           isLoading={loading}
           title="Pass rate"
         >
