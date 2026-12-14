@@ -31,6 +31,9 @@ export default defineConfig({
 
     /* Fix import from "@/xyz"*/
     ctViteConfig: {
+      // Playwright CT bundles an older esbuild that does not recognize the ES2025 target in tsconfig.json.
+      // Can be removed when Vite updates
+      esbuild: { tsconfigRaw: { compilerOptions: { target: 'ES2024' } } },
       resolve: {
         alias: {
           '@': path.resolve(fileURLToPath(import.meta.url), '../src'),
