@@ -142,7 +142,12 @@ export const StudentsTable = ({
         cell: ctx => (ctx.row.original.rowObfuscated ? <ObfuscatedCell /> : ctx.getValue() || 0),
       }),
       columnHelper.accessor('failed', {
-        header: 'Failed',
+        header: _ => (
+          <TableHeaderWithTooltip
+            header="Failed"
+            tooltipText="Students, who have received a failing grade for the **course unit** (**opintojakso**). Failing a related **assessment item** (**arviointikohde**) such as an exam might not mark the entire course unit as failed."
+          />
+        ),
         cell: ctx => (ctx.row.original.rowObfuscated ? <ObfuscatedCell /> : ctx.getValue() || 0),
       }),
       ...getGradeColumns<TableData>(resolveGrades(stats)),
@@ -156,11 +161,18 @@ export const StudentsTable = ({
         cell: ctx => (ctx.row.original.rowObfuscated ? <ObfuscatedCell /> : ctx.getValue()),
       }),
       columnHelper.accessor('passRate', {
-        header: 'Pass rate',
+        header: _ => (
+          <TableHeaderWithTooltip
+            header="Pass rate"
+            tooltipText="Includes students who have completed the course with a passing grade"
+          />
+        ),
         cell: ctx => (ctx.row.original.rowObfuscated ? <ObfuscatedCell /> : ctx.getValue()),
       }),
       columnHelper.accessor('failRate', {
-        header: 'Fail rate',
+        header: _ => (
+          <TableHeaderWithTooltip header="Fail rate" tooltipText="Includes everything but the passing students" />
+        ),
         cell: ctx => (ctx.row.original.rowObfuscated ? <ObfuscatedCell /> : ctx.getValue()),
       }),
     ],
