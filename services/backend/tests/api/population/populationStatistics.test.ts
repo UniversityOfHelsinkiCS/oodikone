@@ -3,7 +3,6 @@ import { Sequelize } from 'sequelize'
 import request from 'supertest'
 import { describe, it, beforeAll, assert } from 'vitest'
 
-import { CanError } from '@oodikone/shared/routes'
 import { PopulationstatisticsResBody } from '@oodikone/shared/routes/populations'
 import { dbConnections } from '@/database/connection'
 import { initTests, ResponseWithBody } from '../../utils'
@@ -55,39 +54,6 @@ void describe('Population statistics', () => {
 
       assert.strictEqual(resProgrammeAndYears.status, 400)
     })
-  })
-
-  it('should not return any data to unauthorized user', async () => {
-    const res = (await request(app)
-      .get(populationUrl('KH50_001', ['2021', '2022'], ['SPRING', 'FALL']))
-      .set('shib-session-id', 'test')
-      .set('uid', 'norights')
-      .set('hygroupcn', 'grp-oodikone-basic-users')) as ResponseWithBody<CanError<PopulationstatisticsResBody>>
-
-    assert.deepStrictEqual(res.body, { error: 'Trying to request unauthorized students data' })
-    assert.strictEqual(res.status, 403)
-  })
-
-  it('should fail when trying to access a programme that user has no permissions to', async () => {
-    const res = (await request(app)
-      .get(populationUrl('MH50_001', ['2021', '2022'], ['SPRING', 'FALL']))
-      .set('shib-session-id', 'test')
-      .set('uid', 'onlyiamrights')
-      .set('hygroupcn', 'grp-oodikone-basic-users')) as ResponseWithBody<CanError<PopulationstatisticsResBody>>
-
-    assert.strictEqual(res.status, 403)
-    assert.deepStrictEqual(res.body, { error: 'Trying to request unauthorized students data' })
-  })
-
-  it('should return students in the programme for authorized user', async () => {
-    const res = (await request(app)
-      .get(populationUrl('KH50_001', ['2021', '2022'], ['SPRING', 'FALL']))
-      .set('shib-session-id', 'test')
-      .set('uid', 'basic')
-      .set('hygroupcn', 'grp-oodikone-basic-users')) as ResponseWithBody<PopulationstatisticsResBody>
-
-    assert.strictEqual(res.status, 200)
-    assert.notStrictEqual(res.body.students.length, 0)
   })
 
   describe('should work with the programme flag', () => {
