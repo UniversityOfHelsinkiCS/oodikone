@@ -149,7 +149,8 @@ export const OodiTableExcelExport = <TData extends object>({
     const selectedCols = pivotedData.filter((_, index) => selectedRows.includes(index)).map(({ header }) => header)
 
     const worksheet = utils.json_to_sheet(
-      exportData.map(row => Object.fromEntries(Object.entries(row).filter(([key, _]) => selectedCols.includes(key))))
+      exportData.map(row => Object.fromEntries(selectedCols.map(key => [key, row[key]]))),
+      { header: selectedCols }
     )
     const workbook = utils.book_new()
     utils.book_append_sheet(workbook, worksheet)

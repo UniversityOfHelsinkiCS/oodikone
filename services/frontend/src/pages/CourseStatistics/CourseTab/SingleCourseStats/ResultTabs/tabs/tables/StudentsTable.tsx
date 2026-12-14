@@ -82,12 +82,19 @@ export const StudentsTable = ({
   )
 
   const data = useMemo(() => getTableData(stats), [stats])
-  const excelData = useMemo(() => {
-    return data.map(({ grades, ...rest }) => ({
-      ...rest,
-      ...Object.fromEntries(Object.entries(grades).map(([key, val]) => [key, val])),
-    }))
-  }, [data])
+  const gradeKeys = useMemo(() => resolveGrades(stats).map(({ key }) => key), [stats])
+  const excelData = useMemo(
+    () =>
+      data.map(({ grades, ...rest }) => ({
+        ...rest,
+        ...Object.fromEntries(gradeKeys.map(key => [key, grades[key] ?? 0])),
+      })),
+    [data, gradeKeys]
+  )
+  const exportColumnKeys = useMemo(
+    () => ['name', 'totalStudents', 'passed', 'failed', ...gradeKeys, 'enrolledNoGrade', 'passRate', 'failRate'],
+    [gradeKeys]
+  )
 
   useEffect(() => {
     setColumnVisibility(prev => {
@@ -194,9 +201,7 @@ export const StudentsTable = ({
         columns={ooditable_columns}
         data={data}
         options={ooditable_table}
-        toolbarContent={
-          <OodiTableExcelExport data={excelData} exportColumnKeys={ooditable_table.state?.columnOrder ?? []} />
-        }
+        toolbarContent={<OodiTableExcelExport data={excelData} exportColumnKeys={exportColumnKeys} />}
       />
       <TotalsDisclaimer userHasAccessToAllStats={userHasAccessToAllStats} />
     </>
