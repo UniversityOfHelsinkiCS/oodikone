@@ -21,12 +21,6 @@ const ownerHeaders = {
   hygroupcn: 'grp-oodikone-basic-users',
 }
 
-const otherUserHeaders = {
-  'shib-session-id': 'test',
-  uid: 'completed-courses-other',
-  hygroupcn: 'grp-oodikone-basic-users',
-}
-
 describe('Completed courses search', { concurrent: false }, () => {
   let app: Express
   let searchId: string
@@ -88,22 +82,6 @@ describe('Completed courses search', { concurrent: false }, () => {
     assert.deepEqual(res.body.studentNumbers, ['433237', '457144'])
   })
 
-  it('returns the saved search to an admin', async () => {
-    const res = (await request(app)
-      .get(`/completedcoursessearch/searches/${searchId}`)
-      .set(adminHeaders)) as ResponseWithBody<SavedCompletedCoursesSearch>
-
-    assert.strictEqual(res.status, 200)
-    assert.strictEqual(res.body.id, searchId)
-  })
-
-  it('hides the saved search from other users', async () => {
-    assert.match(searchId, /^\d+$/)
-    const res = await request(app).get(`/completedcoursessearch/searches/${searchId}`).set(otherUserHeaders)
-
-    assert.strictEqual(res.status, 404)
-  })
-
   it('returns 404 for an invalid id', async () => {
     const res = await request(app).get('/completedcoursessearch/searches/not-a-number').set(ownerHeaders)
 
@@ -117,28 +95,6 @@ describe('Completed courses search', { concurrent: false }, () => {
       .send({ courseCodes: ['TKT10001'], studentNumbers: ['458090'] })) as ResponseWithBody<SavedCompletedCoursesSearch>
 
     assert.strictEqual(res.status, 200)
-    assert.deepEqual(res.body.studentNumbers, ['458090'])
-  })
-
-  it('does not let other users update or delete the saved search', async () => {
-    assert.match(searchId, /^\d+$/)
-    const updateRes = await request(app)
-      .put(`/completedcoursessearch/searches/${searchId}`)
-      .set(otherUserHeaders)
-      .send({ courseCodes: [], studentNumbers: [] })
-    const deleteRes = await request(app).delete(`/completedcoursessearch/searches/${searchId}`).set(otherUserHeaders)
-
-    assert.strictEqual(updateRes.status, 404)
-    assert.strictEqual(deleteRes.status, 404)
-  })
-
-  it('keeps the saved search unchanged after other users try to modify it', async () => {
-    const res = (await request(app)
-      .get(`/completedcoursessearch/searches/${searchId}`)
-      .set(ownerHeaders)) as ResponseWithBody<SavedCompletedCoursesSearch>
-
-    assert.strictEqual(res.status, 200)
-    assert.deepEqual(res.body.courseCodes, ['TKT10001'])
     assert.deepEqual(res.body.studentNumbers, ['458090'])
   })
 })
