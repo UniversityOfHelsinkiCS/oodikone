@@ -2,6 +2,7 @@ import { Router } from 'express'
 
 import { Graduated, SpecialGroups, YearType } from '@oodikone/shared/types'
 import { CreditStatsPayload } from '@oodikone/shared/types/studyProgramme'
+import * as auth from '../middleware/auth'
 import {
   getBasicStats,
   setBasicStats,
@@ -257,12 +258,10 @@ router.get<StudyProgrammeParams>('/:id/studytracks', async (req, res) => {
 
 router.get<StudyProgrammeParams, unknown, never, UpdateStudyProgrammeQuery>(
   '/:id/update_basicview',
+  auth.roles(['admin']),
   async (req, res) => {
     const code = req.params.id
     const combinedProgramme = req.query?.combinedProgramme ?? ''
-    const { roles: userRoles } = req.user
-
-    if (!userRoles.includes('admin')) return res.status(403).json({ error: 'User has no permissions' })
 
     if (!code) return res.status(400).json({ error: 'Missing code' })
 
@@ -279,12 +278,10 @@ router.get<StudyProgrammeParams, unknown, never, UpdateStudyProgrammeQuery>(
 
 router.get<StudyProgrammeParams, unknown, never, UpdateStudyProgrammeQuery>(
   '/:id/update_studytrackview',
+  auth.roles(['admin']),
   async (req, res) => {
     const code = req.params.id
     const combinedProgramme = req.query?.combinedProgramme ?? ''
-    const { roles: userRoles } = req.user
-
-    if (!userRoles.includes('admin')) return res.status(403).json({ error: 'User has no permissions' })
 
     if (!code) return res.status(400).json({ error: 'Missing code' })
 
