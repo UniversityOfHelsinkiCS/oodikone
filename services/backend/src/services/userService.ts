@@ -186,7 +186,8 @@ export const findAll = async () => {
       return formattedUser
     })
   )
-  return formattedUsers.sort(createLocaleComparator('name'))
+  const compareNames = createLocaleComparator()
+  return formattedUsers.sort((a, b) => compareNames(a.name ?? '', b.name ?? ''))
 }
 
 export const findOne = async (id: string) => {
