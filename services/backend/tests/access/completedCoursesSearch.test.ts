@@ -6,7 +6,7 @@ import type {
   CompletedCoursesRes,
   SavedCompletedCoursesSearch,
 } from '@oodikone/shared/routes/completedCoursesOfStudents'
-import { initTests } from '../../utils'
+import { initTests } from '../utils'
 import { adminRightsUserHeaders, basicRightsUserHeaders, expectStatus, noRightsUserHeaders } from './helpers'
 
 const STUDENT_IN_RIGHTS = '433237' // KH50_001, which the basic user has rights to

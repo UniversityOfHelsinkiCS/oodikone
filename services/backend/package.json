@@ -4,6 +4,7 @@
   "scripts": {
     "build": "tsc",
     "test:all": "vitest",
+    "test:access": "vitest ./tests/access",
     "test:api": "vitest ./tests/api",
     "test:services": "vitest ./tests/services",
     "test:unit": "vitest ./tests/unit",

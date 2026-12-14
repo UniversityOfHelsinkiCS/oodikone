@@ -25,7 +25,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'database',
-          include: ['tests/api/**/*.test.ts', 'tests/services/**/*.test.ts'],
+          include: ['tests/access/**/*.test.ts', 'tests/api/**/*.test.ts', 'tests/services/**/*.test.ts'],
           globalSetup: ['./tests/migrateDatabases.ts'],
           // Every test file opens its own pools in parallel, so the default size exhausts Postgres connections
           env: { DB_MAX_CONNECTIONS: '5' },

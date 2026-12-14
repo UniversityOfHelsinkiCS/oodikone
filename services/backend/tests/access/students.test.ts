@@ -3,7 +3,7 @@ import request from 'supertest'
 import { describe, it, beforeAll, assert } from 'vitest'
 
 import type { GetStudentRequestResBody } from '@oodikone/shared/routes/students'
-import { initTests, ResponseWithBody } from '../../utils'
+import { initTests, ResponseWithBody } from '../utils'
 import { adminRightsUserHeaders, basicRightsUserHeaders, expectStatus, noRightsUserHeaders } from './helpers'
 
 const STUDENT_IN_RIGHTS = '433237' // KH50_001, which the basic user has rights to

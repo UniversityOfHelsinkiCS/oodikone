@@ -6,7 +6,7 @@ import type {
   CustomPopulationByStudentNumbersResBody,
   PopulationstatisticsResBody,
 } from '@oodikone/shared/routes/populations'
-import { initTests } from '../../utils'
+import { initTests } from '../utils'
 import { adminRightsUserHeaders, basicRightsUserHeaders, expectStatus, noRightsUserHeaders } from './helpers'
 
 const PROGRAMME_CODE = 'KH50_001' // Math-bachelor
