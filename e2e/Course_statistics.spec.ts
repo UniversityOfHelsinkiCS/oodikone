@@ -573,7 +573,7 @@ test.describe('Basic user', () => {
 
         test('Show grades on, Separate by semesters off', async ({ page }) => {
           const tableContents = [
-            // [Time, Total students, Failed, 1, 2, 3, 4, 5, Other passed, Enrolled no grade, Pass rate, Fail rate]
+            // [Time, Total students, Fail, 1, 2, 3, 4, 5, Pass, Enrolled no grade, Pass rate, Fail rate]
             ['Total', 160, 6, 3, 8, 5, 24, 99, 1, 14, '87.50 %', '12.50 %'],
             ['2023-2024', 7, 0, 0, 0, 0, 0, 1, 0, 6, '14.29 %', '85.71 %'],
             ['2022-2023', 30, 0, 0, 0, 0, 6, 21, 0, 3, '90.00 %', '10.00 %'],
@@ -590,7 +590,7 @@ test.describe('Basic user', () => {
 
         test('Show grades on, Separate by semesters on', async ({ page }) => {
           const tableContents = [
-            // [Time, Total students, Failed, 1, 2, 3, 4, 5, Other passed, Enrolled no grade, Pass rate, Fail rate]
+            // [Time, Total students, Fail, 1, 2, 3, 4, 5, Pass, Enrolled no grade, Pass rate, Fail rate]
             ['Total', 160, 6, 3, 8, 5, 24, 99, 1, 14, '87.50 %', '12.50 %'],
             ['Syksy 2023', 7, 0, 0, 0, 0, 0, 1, 0, 6, '14.29 %', '85.71 %'],
             ['Kevät 2023', 9, 0, 0, 0, 0, 3, 6, 0, 0, '100.00 %', '0.00 %'],
@@ -689,7 +689,7 @@ test.describe('Basic user', () => {
 
         test('Show grades on, Separate by semesters off', async ({ page }) => {
           const tableContents = [
-            // [Time, Total attempts, 0, 1, 2, 3, 4, 5, Other passed]
+            // [Time, Total attempts, 0, 1, 2, 3, 4, 5, Pass]
             ['Total', 156, 16, 3, 8, 5, 24, 99, 1],
             ['2023-2024', 7, 0, 0, 0, 0, 0, 1, 0],
             ['2022-2023', 43, 0, 0, 0, 0, 6, 21, 0],
@@ -706,7 +706,7 @@ test.describe('Basic user', () => {
 
         test('Show grades on, Separate by semesters on', async ({ page }) => {
           const tableContents = [
-            // [Time, Total attempts, 0, 1, 2, 3, 4, 5, Other passed]
+            // [Time, Total attempts, 0, 1, 2, 3, 4, 5, Pass]
             ['Total', 160, 6, 3, 8, 5, 24, 99, 1, 14, '87.50 %', '12.50 %'],
             ['Syksy 2023', 7, 0, 0, 0, 0, 0, 1, 0, 6, '14.29 %', '85.71 %'],
             ['Kevät 2023', 9, 0, 0, 0, 0, 3, 6, 0, 0, '100.00 %', '0.00 %'],
@@ -854,7 +854,7 @@ test.describe('Basic user', () => {
 
         test('Show grades on, Separate by semesters off', async ({ page }) => {
           const tableContents = [
-            // [Time, Total students, Failed, 1, 2, 3, 4, 5, Other passed, Enrolled no grade, Pass rate, Fail rate]
+            // [Time, Total students, Fail, 1, 2, 3, 4, 5, Pass, Enrolled no grade, Pass rate, Fail rate]
             ['Total', 253, 8, 4, 13, 9, 37, 168, 5, 9, '93.28 %', '6.72 %'],
             ['2023-2024', 8, 0, 0, 0, 0, 0, 2, 0, 6, '25.00 %', '75.00 %'],
             ['2022-2023', 31, 0, 0, 0, 0, 6, 22, 0, 3, '90.32 %', '9.68 %'],
@@ -888,7 +888,7 @@ test.describe('Basic user', () => {
 
         test('Show grades on, Separate by semesters on', async ({ page }) => {
           const tableContents = [
-            // [Time, Total students, Failed, 1, 2, 3, 4, 5, Other passed, Enrolled no grade, Pass rate, Fail rate]
+            // [Time, Total students, Fail, 1, 2, 3, 4, 5, Pass, Enrolled no grade, Pass rate, Fail rate]
             ['Total', 254, 9, 4, 13, 9, 37, 168, 5, 9, '92.91 %', '7.09 %'],
             ['Syksy 2023', 8, 0, 0, 0, 0, 0, 2, 0, 6, '25.00 %', '75.00 %'],
             ['Kevät 2023', 10, 0, 0, 0, 0, 3, 7, 0, 0, '100.00 %', '0.00 %'],
@@ -1044,7 +1044,7 @@ test.describe('Basic user', () => {
 
         test('Show grades on, Separate by semesters off', async ({ page }) => {
           const tableContents = [
-            // [Time, Total attempts, 0, 1, 2, 3, 4, 5, Other passed]
+            // [Time, Total attempts, 0, 1, 2, 3, 4, 5, Pass]
             ['Total', 266, 25, 6, 15, 9, 37, 169, 5],
             ['2023-2024', 8, 0, 0, 0, 0, 0, 2, 0],
             ['2022-2023', 44, 0, 0, 0, 0, 6, 22, 0],
@@ -1078,7 +1078,7 @@ test.describe('Basic user', () => {
 
         test('Show grades on, Separate by semesters on', async ({ page }) => {
           const tableContents = [
-            // [Time, Total attempts, 0, 1, 2, 3, 4, 5, Other passed, Enrolled no grade, Pass rate, Fail rate]
+            // [Time, Total attempts, 0, 1, 2, 3, 4, 5, Pass, Enrolled no grade, Pass rate, Fail rate]
             ['Total', 254, 9, 4, 13, 9, 37, 168, 5, 9, '92.91 %', '7.09 %'],
             ['Syksy 2023', 8, 0, 0, 0, 0, 0, 2, 0, 6, '25.00 %', '75.00 %'],
             ['Kevät 2023', 10, 0, 0, 0, 0, 3, 7, 0, 0, '100.00 %', '0.00 %'],

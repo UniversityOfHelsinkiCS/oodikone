@@ -4,7 +4,7 @@ export const courseStatisticsToolTips = {
 **Table - Attempts**
 
 Taulukko näyttää suorituskerrat lukuvuositasolla. Samalla opiskelijalla voi olla useampia suorituskertoja.
-Hyväksytyt suoritukset sisältävät arvosanat 1-5 sekä arvosanan Hyv. (sarakkeessa Other passed).
+Hyväksytyt suoritukset sisältävät arvosanat 1-5 sekä arvosanan Hyv. (sarakkeessa Pass).
 Hylätyt suoritukset sisältävät arvosanat Hyl. ja 0, sekä suoritukset, joille opettaja on antanut merkinnän
 "Luop" (Luopunut suorituksesta) tai "Eisa" (Ei saapunut tenttiin).
 

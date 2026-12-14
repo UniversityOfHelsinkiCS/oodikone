@@ -41,9 +41,9 @@ const getSortedGrades = (grades: string[]) =>
     .sort((a: string, b: string) => Number(gradesOrder[a] - gradesOrder[b]))
     .map(grade => {
       if (grade === '0') {
-        return { key: grade, title: 'Failed' }
+        return { key: grade, title: 'Fail' }
       } else if (OTHER_PASSED_GRADES.includes(grade.toLowerCase())) {
-        return { key: grade, title: 'Other passed' }
+        return { key: grade, title: 'Pass' }
       }
 
       return { key: grade, title: grade.charAt(0).toUpperCase() + grade.slice(1) }
