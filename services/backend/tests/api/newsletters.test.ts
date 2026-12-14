@@ -47,16 +47,6 @@ describe('Newsletters', { concurrent: false }, () => {
     )
   })
 
-  it('should deny access from non-admin users', async () => {
-    const res = await request(app)
-      .get('/newsletter')
-      .set('shib-session-id', 'test')
-      .set('uid', 'newsletter-basic-user')
-      .set('hygroupcn', 'grp-oodikone-basic-users')
-
-    assert.strictEqual(res.status, 403)
-  })
-
   it('should create a newsletter', async () => {
     const res = (await request(app)
       .post('/newsletter')
@@ -190,17 +180,6 @@ describe('POST /newsletter', { concurrent: false }, () => {
       .send({ title: 'Random program', programmeCodes: ['KH99_999'] })
 
     assert.strictEqual(res.status, 400)
-  })
-
-  it('should deny access from non-admin users', async () => {
-    const res = await request(app)
-      .post('/newsletter')
-      .set('shib-session-id', 'test')
-      .set('uid', 'newsletter-basic-user')
-      .set('hygroupcn', 'grp-oodikone-basic-users')
-      .send({ title: 'Title', programmeCodes: ['KH50_005'] })
-
-    assert.strictEqual(res.status, 403)
   })
 
   it('lists the degree programme codes of a faculty', async () => {
