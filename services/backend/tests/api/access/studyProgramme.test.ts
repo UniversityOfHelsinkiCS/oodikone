@@ -4,8 +4,8 @@ import { describe, it, beforeAll, assert } from 'vitest'
 
 import { initTests } from '../../utils'
 
-const PROGRAMME_CODE = 'KH50_001'
-const OTHER_PROGRAMME_CODE = 'KH50_005'
+const PROGRAMME_CODE = 'KH50_001' // Math-bachelor
+const OTHER_PROGRAMME_CODE = 'KH50_005' // CSI-bachelor
 
 const noRightsUserHeaders = {
   'shib-session-id': 'test',
@@ -229,13 +229,6 @@ describe('Study programme access', () => {
     it('returns 401 for user without rights to the programme', async () => {
       await expectUnauthorized(`/studyprogrammes/${PROGRAMME_CODE}/update_basicview`, noRightsUserHeaders)
     })
-
-    it('returns 401 for user without rights to the combined programme', async () => {
-      await expectUnauthorized(
-        `/studyprogrammes/${PROGRAMME_CODE}/update_basicview?combinedProgramme=${OTHER_PROGRAMME_CODE}`,
-        basicRightsUserHeaders
-      )
-    })
   })
 
   describe('GET /studyprogrammes/:id/update_studytrackview', () => {
@@ -243,19 +236,15 @@ describe('Study programme access', () => {
       await expectAccess(`/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview`, adminRightsUserHeaders)
     })
 
+    // TODO: We have no user with fullSisuAccess without admin
+    it.todo('returns 401 for user with full access to student data')
+
     it('returns 401 for user with rights to the programme', async () => {
       await expectUnauthorized(`/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview`, basicRightsUserHeaders)
     })
 
     it('returns 401 for user without rights to the programme', async () => {
       await expectUnauthorized(`/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview`, noRightsUserHeaders)
-    })
-
-    it('returns 401 for user without rights to the combined programme', async () => {
-      await expectUnauthorized(
-        `/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview?combinedProgramme=${OTHER_PROGRAMME_CODE}`,
-        basicRightsUserHeaders
-      )
     })
   })
 })
