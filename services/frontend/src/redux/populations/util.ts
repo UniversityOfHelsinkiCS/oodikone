@@ -56,7 +56,9 @@ export const formatPopulationData = <T extends RequiredFields>(
       ...student,
       criteriaProgress: getProgressCriteria(otherParams.criteria, student.studyrightStart, hops, credits),
       courses: credits.map(credit => {
-        const passed = [CreditTypeCode.PASSED, CreditTypeCode.APPROVED].includes(credit.credittypecode)
+        const passed = [CreditTypeCode.PASSED, CreditTypeCode.APPROVED, CreditTypeCode.IMPROVED].includes(
+          credit.credittypecode
+        )
 
         return {
           course_id: credit.course_id,
