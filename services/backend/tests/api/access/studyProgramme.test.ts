@@ -3,30 +3,10 @@ import request from 'supertest'
 import { describe, it, beforeAll, assert } from 'vitest'
 
 import { initTests } from '../../utils'
+import { adminRightsUserHeaders, basicRightsUserHeaders, noRightsUserHeaders } from './helpers'
 
 const PROGRAMME_CODE = 'KH50_001' // Math-bachelor
 const OTHER_PROGRAMME_CODE = 'KH50_005' // CSI-bachelor
-
-const noRightsUserHeaders = {
-  'shib-session-id': 'test',
-  uid: 'no-rights-user',
-  displayname: 'No Rights User',
-  hygroupcn: 'grp-oodikone-basic-users',
-}
-
-const basicRightsUserHeaders = {
-  'shib-session-id': 'test',
-  uid: 'basic',
-  displayname: 'Basic User',
-  hygroupcn: 'grp-oodikone-users',
-}
-
-const adminRightsUserHeaders = {
-  'shib-session-id': 'test',
-  uid: 'mluukkai',
-  displayname: 'Matti Luukkainen',
-  hygroupcn: 'grp-oodikone-users',
-}
 
 describe('Study programme access', () => {
   let app: Express
@@ -35,9 +15,9 @@ describe('Study programme access', () => {
     app = await initTests()
   })
 
-  const expectUnauthorized = async (path: string, headers: Record<string, string>) => {
+  const expectForbidden = async (path: string, headers: Record<string, string>) => {
     const res = await request(app).get(path).set(headers)
-    assert.strictEqual(res.status, 401, `Got ${res.status} when 401 was expected querying ${path}`)
+    assert.strictEqual(res.status, 403, `Got ${res.status} when 403 was expected querying ${path}`)
   }
 
   const expectAccess = async (path: string, headers: Record<string, string>) => {
@@ -54,15 +34,15 @@ describe('Study programme access', () => {
       await expectAccess(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`, basicRightsUserHeaders)
     })
 
-    it('returns 401 for user with rights to only some of the requested programmes', async () => {
-      await expectUnauthorized(
+    it('returns 403 for user with rights to only some of the requested programmes', async () => {
+      await expectForbidden(
         `/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}&codes=${OTHER_PROGRAMME_CODE}`,
         basicRightsUserHeaders
       )
     })
 
-    it('returns 401 for user without programme rights', async () => {
-      await expectUnauthorized(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`, noRightsUserHeaders)
+    it('returns 403 for user without programme rights', async () => {
+      await expectForbidden(`/studyprogrammes/creditstats?codes=${PROGRAMME_CODE}`, noRightsUserHeaders)
     })
   })
 
@@ -81,15 +61,15 @@ describe('Study programme access', () => {
       )
     })
 
-    it('returns 401 for user without rights to the programme', async () => {
-      await expectUnauthorized(
+    it('returns 403 for user without rights to the programme', async () => {
+      await expectForbidden(
         `/studyprogrammes/${PROGRAMME_CODE}/basicstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED`,
         noRightsUserHeaders
       )
     })
 
-    it('returns 401 for user without rights to the combined programme', async () => {
-      await expectUnauthorized(
+    it('returns 403 for user without rights to the combined programme', async () => {
+      await expectForbidden(
         `/studyprogrammes/${PROGRAMME_CODE}/basicstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED&combinedProgramme=${OTHER_PROGRAMME_CODE}`,
         basicRightsUserHeaders
       )
@@ -111,15 +91,15 @@ describe('Study programme access', () => {
       )
     })
 
-    it('returns 401 for user without rights to the programme', async () => {
-      await expectUnauthorized(
+    it('returns 403 for user without rights to the programme', async () => {
+      await expectForbidden(
         `/studyprogrammes/${PROGRAMME_CODE}/graduationstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED`,
         noRightsUserHeaders
       )
     })
 
-    it('returns 401 for user without rights to the combined programme', async () => {
-      await expectUnauthorized(
+    it('returns 403 for user without rights to the combined programme', async () => {
+      await expectForbidden(
         `/studyprogrammes/${PROGRAMME_CODE}/graduationstats?yearType=ACADEMIC_YEAR&specialGroups=SPECIAL_EXCLUDED&combinedProgramme=${OTHER_PROGRAMME_CODE}`,
         basicRightsUserHeaders
       )
@@ -141,15 +121,15 @@ describe('Study programme access', () => {
       )
     })
 
-    it('returns 401 for user without rights to the programme', async () => {
-      await expectUnauthorized(
+    it('returns 403 for user without rights to the programme', async () => {
+      await expectForbidden(
         `/studyprogrammes/${PROGRAMME_CODE}/coursestats?yearType=ACADEMIC_YEAR`,
         noRightsUserHeaders
       )
     })
 
-    it('returns 401 for user without rights to the combined programme', async () => {
-      await expectUnauthorized(
+    it('returns 403 for user without rights to the combined programme', async () => {
+      await expectForbidden(
         `/studyprogrammes/${PROGRAMME_CODE}/coursestats?yearType=ACADEMIC_YEAR&combinedProgramme=${OTHER_PROGRAMME_CODE}`,
         basicRightsUserHeaders
       )
@@ -171,15 +151,15 @@ describe('Study programme access', () => {
       )
     })
 
-    it('returns 401 for user without rights to the programme', async () => {
-      await expectUnauthorized(
+    it('returns 403 for user without rights to the programme', async () => {
+      await expectForbidden(
         `/studyprogrammes/${PROGRAMME_CODE}/studytrackstats?specialGroups=SPECIAL_EXCLUDED&graduated=GRADUATED_INCLUDED`,
         noRightsUserHeaders
       )
     })
 
-    it('returns 401 for user without rights to the combined programme', async () => {
-      await expectUnauthorized(
+    it('returns 403 for user without rights to the combined programme', async () => {
+      await expectForbidden(
         `/studyprogrammes/${PROGRAMME_CODE}/studytrackstats?specialGroups=SPECIAL_EXCLUDED&graduated=GRADUATED_INCLUDED&combinedProgramme=${OTHER_PROGRAMME_CODE}`,
         basicRightsUserHeaders
       )
@@ -195,8 +175,8 @@ describe('Study programme access', () => {
       await expectAccess(`/studyprogrammes/${PROGRAMME_CODE}/colorizedtablecoursestats`, basicRightsUserHeaders)
     })
 
-    it('returns 401 for user without rights to the programme', async () => {
-      await expectUnauthorized(`/studyprogrammes/${PROGRAMME_CODE}/colorizedtablecoursestats`, noRightsUserHeaders)
+    it('returns 403 for user without rights to the programme', async () => {
+      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/colorizedtablecoursestats`, noRightsUserHeaders)
     })
   })
 
@@ -209,8 +189,8 @@ describe('Study programme access', () => {
       await expectAccess(`/studyprogrammes/${PROGRAMME_CODE}/studytracks`, basicRightsUserHeaders)
     })
 
-    it('returns 401 for user without rights to the programme', async () => {
-      await expectUnauthorized(`/studyprogrammes/${PROGRAMME_CODE}/studytracks`, noRightsUserHeaders)
+    it('returns 403 for user without rights to the programme', async () => {
+      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/studytracks`, noRightsUserHeaders)
     })
   })
 
@@ -220,14 +200,14 @@ describe('Study programme access', () => {
     })
 
     // TODO: We have no user with fullSisuAccess without admin
-    it.todo('returns 401 for user with full access to student data')
+    it.todo('returns 403 for user with full access to student data')
 
-    it('returns 401 for user with rights to the programme', async () => {
-      await expectUnauthorized(`/studyprogrammes/${PROGRAMME_CODE}/update_basicview`, basicRightsUserHeaders)
+    it('returns 403 for user with rights to the programme', async () => {
+      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/update_basicview`, basicRightsUserHeaders)
     })
 
-    it('returns 401 for user without rights to the programme', async () => {
-      await expectUnauthorized(`/studyprogrammes/${PROGRAMME_CODE}/update_basicview`, noRightsUserHeaders)
+    it('returns 403 for user without rights to the programme', async () => {
+      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/update_basicview`, noRightsUserHeaders)
     })
   })
 
@@ -237,14 +217,14 @@ describe('Study programme access', () => {
     })
 
     // TODO: We have no user with fullSisuAccess without admin
-    it.todo('returns 401 for user with full access to student data')
+    it.todo('returns 403 for user with full access to student data')
 
-    it('returns 401 for user with rights to the programme', async () => {
-      await expectUnauthorized(`/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview`, basicRightsUserHeaders)
+    it('returns 403 for user with rights to the programme', async () => {
+      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview`, basicRightsUserHeaders)
     })
 
-    it('returns 401 for user without rights to the programme', async () => {
-      await expectUnauthorized(`/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview`, noRightsUserHeaders)
+    it('returns 403 for user without rights to the programme', async () => {
+      await expectForbidden(`/studyprogrammes/${PROGRAMME_CODE}/update_studytrackview`, noRightsUserHeaders)
     })
   })
 })
