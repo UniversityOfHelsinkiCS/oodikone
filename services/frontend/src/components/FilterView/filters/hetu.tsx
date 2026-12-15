@@ -6,17 +6,18 @@ type Options = any
 type Args = any
 type Precompute = any
 
-const DEFAULT_STATE = 0
+const DEFAULT_STATE = '0'
 
-const HetuFilterCard = ({ onOptionsChange }: FilterTrayProps<Options, Args, Precompute>) => {
+const HetuFilterCard = ({ options, onOptionsChange }: FilterTrayProps<Options, Args, Precompute>) => {
   const modeOptions = [
-    { key: 'All', text: 'All', value: 0 },
-    { key: 'Has hetu', text: 'Has hetu', value: 1 },
-    { key: 'Does not have hetu', text: 'Does not have hetu', value: 2 },
+    { key: 'All', text: 'All', value: '0' },
+    { key: 'Has hetu', text: 'Has hetu', value: '1' },
+    { key: 'Does not have hetu', text: 'Does not have hetu', value: '2' },
   ]
 
   return (
     <FilterRadio
+      controlledValue={String(options.mode)}
       defaultValue={DEFAULT_STATE}
       filterKey={hetuFilter.key}
       onChange={({ target }) => onOptionsChange({ mode: target.value })}
@@ -38,7 +39,7 @@ export const hetuFilter = createFilter<Options, Args, Precompute>({
   info: filterToolTips.hetu,
 
   defaultOptions: {
-    mode: 0,
+    mode: DEFAULT_STATE,
   },
 
   isActive: ({ mode }) => Number(mode) !== 0,

@@ -14,7 +14,7 @@ const STUDYRIGHT_TYPES = [
   { text: 'Master only', value: '2' },
 ]
 
-const StudyRightTypeFilterCard = ({ onOptionsChange }: FilterTrayProps<Options, Args, Precompute>) => {
+const StudyRightTypeFilterCard = ({ options, onOptionsChange }: FilterTrayProps<Options, Args, Precompute>) => {
   const modeOptions = STUDYRIGHT_TYPES.map(({ text, value }) => ({
     key: text,
     text,
@@ -23,6 +23,7 @@ const StudyRightTypeFilterCard = ({ onOptionsChange }: FilterTrayProps<Options, 
 
   return (
     <FilterRadio
+      controlledValue={options.mode}
       defaultValue={DEFAULT_STATE}
       filterKey={studyRightTypeFilter.key}
       onChange={({ target }) => onOptionsChange({ mode: target.value })}

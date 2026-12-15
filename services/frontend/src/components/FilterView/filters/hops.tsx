@@ -52,9 +52,16 @@ const CombinedProgramme = ({ options, onOptionsChange, combinedProgramme }) => {
   }))
 
   const defaultOption = modeOptions.at(0)?.value ?? ''
+  const getSelectedMode = () => {
+    if (options.activeProgramme && options.activeCombinedProgramme) return 'Both studyrights'
+    if (options.activeProgramme) return 'Bachelor studyright'
+    if (options.activeCombinedProgramme) return `${typeOfCombined} studyright`
+    return 'None'
+  }
 
   return (
     <FilterRadio
+      controlledValue={getSelectedMode()}
       defaultValue={defaultOption}
       filterKey="hopsFilter"
       onChange={({ target }) => modeObject[target.value]()}

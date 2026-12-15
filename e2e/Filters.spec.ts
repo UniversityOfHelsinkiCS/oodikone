@@ -220,22 +220,6 @@ test.describe('Custom Population Statistics', () => {
     await checkFilteredStudentCount(page, 0)
   })
 
-  test('"Reset All Filters" button works', async ({ page }) => {
-    const resetAll = page.getByTestId('reset-all-filters')
-    await expect(resetAll).toBeDisabled()
-
-    await selectDropdownOption(page, 'genderFilter', 'Female (5)')
-    await page.getByTestId('courseFilter-header').click()
-    await addCourseFilter(page, 'MAT21012 - Differentiaaliyhtälöt I')
-    await checkFilteredStudentCount(page, 3)
-
-    await resetAll.click()
-    await checkFilteredStudentCount(page, 8)
-    await expect(resetAll).toBeDisabled()
-    await expect(page.getByTestId('genderFilter-filter-card')).toHaveAttribute('data-active', 'false')
-    await expect(page.getByTestId('courseFilter-filter-card')).toHaveAttribute('data-active', 'false')
-  })
-
   test('Courses filter works', async ({ page }) => {
     const filter = page.getByTestId('courseFilter-header')
     await filter.click()

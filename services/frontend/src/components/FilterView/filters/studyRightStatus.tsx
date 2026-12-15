@@ -40,6 +40,14 @@ const StudyRightStatusFilterCard = ({ args, options, onOptionsChange }: FilterTr
         [`Passive ${restOfTitle}`]: () => toggle(false, false),
       }
 
+  const getSelectedMode = () => {
+    if (activeCombinedProgramme !== null) {
+      return `${activeCombinedProgramme ? 'Active' : 'Passive'} ${typeOfCombined} study right`
+    }
+    if (activeProgramme !== null) return `${activeProgramme ? 'Active' : 'Passive'} ${restOfTitle}`
+    return 'All'
+  }
+
   const modeOptions = Object.keys(modeObject).map(key => ({
     key,
     text: key,
@@ -48,6 +56,7 @@ const StudyRightStatusFilterCard = ({ args, options, onOptionsChange }: FilterTr
 
   return (
     <FilterRadio
+      controlledValue={getSelectedMode()}
       defaultValue={modeOptions.at(0)?.value ?? ''}
       filterKey="studyRightStatusFilter"
       onChange={({ target }) => modeObject[target.value]()}

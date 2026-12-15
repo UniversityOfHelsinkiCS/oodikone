@@ -21,7 +21,11 @@ export const GRADUATION_PHASE = {
 } as const
 export type GraduationPhase = (typeof GRADUATION_PHASE)[keyof typeof GRADUATION_PHASE]
 
-const GraduatedFromProgrammeFilterCard = ({ args, onOptionsChange }: FilterTrayProps<Options, Args, Precompute>) => {
+const GraduatedFromProgrammeFilterCard = ({
+  args,
+  options,
+  onOptionsChange,
+}: FilterTrayProps<Options, Args, Precompute>) => {
   const isCombinedExtent = !!args.code && (!!args.combinedProgrammeCode || !!args.showBachelorAndMaster)
   const isLicentiate = args.combinedProgrammeCode === 'MH90_001'
 
@@ -54,6 +58,7 @@ const GraduatedFromProgrammeFilterCard = ({ args, onOptionsChange }: FilterTrayP
 
   return (
     <FilterRadio
+      controlledValue={options.mode}
       defaultValue={DEFAULT_STATE}
       filterKey={graduatedFromProgrammeFilter.key}
       onChange={({ target }) => onOptionsChange({ mode: target.value })}
