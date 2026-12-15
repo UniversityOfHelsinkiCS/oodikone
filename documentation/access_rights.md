@@ -31,12 +31,12 @@ The roles `facultyStatistics` and `studyGuidanceGroups` simply enable certain vi
 | Front page           |     ✅      |  ✅   |       ✅       |        ✅        |        ✅         |               ✅               |
 | Feedback             |     ✅      |  ✅   |       ✅       |        ✅        |        ✅         |               ✅               |
 | University           |     ✅      |  ✅   |       ✅       |        ✅        |        ✅         |               ✅               |
-| Courses              |             |  ✅   |       ✅       |        ✅        |                   |                                |
+| Courses              |             |  ✅   |       ✅       |        ✅        |                   |               ✅               |
 | Faculties            |             |  ✅   |       ✅       |                  |        ✅         |                                |
 | Programmes           |             |  ✅   |       ✅       |                  |                   |               ✅               |
 | Students             |             |  ✅   |       ✅       |                  |                   | ✅(only students in programme) |
 | Completed courses    |             |  ✅   |       ✅       |        ✅        |                   |               ✅               |
-| Custom population    |             |  ✅   |       ✅       |                  |                   |                                |
+| Custom population    |             |  ✅   |       ✅       |                  |                   |               ✅               |
 | Close to graduation  |             |  ✅   |       ✅       |                  |                   |      ✅(full rights only)      |
 | Language center view |             |  ✅   |                |                  |                   |                                |
 | Users                |             |  ✅   |                |                  |                   |                                |
