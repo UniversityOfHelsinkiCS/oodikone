@@ -479,6 +479,8 @@ jobs:
             spec: e2e/Completed_courses.spec.ts
           - name: 'Numbers match'
             spec: e2e/Numbers_match.spec.ts
+          - name: 'Close to graduation'
+            spec: e2e/Close_to_graduation.spec.ts
     name: ${{ matrix.name }}
     steps:
       - name: Checkout
