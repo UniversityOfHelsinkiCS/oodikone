@@ -2,6 +2,7 @@ import { StudentNameVisibilityToggle } from '@/components/common/StudentNameVisi
 import { BachelorHonours } from '@/pages/Students/StudentDetails/BachelorHonours'
 import { StudentGraphs } from '@/pages/Students/StudentDetails/StudentGraphs'
 import { StudentInfoCard } from '@/pages/Students/StudentDetails/StudentInfoCard'
+import { StudentSearch } from '@/pages/Students/StudentSearch'
 import type { Absence } from '@/types/students'
 import type { StudentPageStudent } from '@oodikone/shared/types/studentData'
 import { ReduxWrapper } from '../../ReduxWrapper'
@@ -34,5 +35,16 @@ export const StudentInfoCardWrapper = ({ student }: { student: StudentPageStuden
 export const StudentGraphsWrapper = ({ student }: { student: StudentPageStudent }) => (
   <ReduxWrapper
     component={<StudentGraphs absences={[]} graphYearStart={null} selectedStudyPlanId={null} student={student} />}
+  />
+)
+
+export const StudentSearchWrapper = () => (
+  <ReduxWrapper
+    component={
+      <>
+        <StudentNameVisibilityToggle />
+        <StudentSearch />
+      </>
+    }
   />
 )

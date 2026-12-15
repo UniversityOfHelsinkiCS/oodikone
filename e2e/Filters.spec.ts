@@ -5,10 +5,6 @@ const checkFilteredStudentCount = async (page: Page, count: number) => {
   await expect(page.getByText(`Students (${count})`)).toBeVisible()
 }
 
-const notYetImplemented = () => {
-  test.skip(true, 'TODO')
-}
-
 const selectDropdownOption = async (page: Page, selector: string, option: string | number) => {
   // Only open the filter card if it is closed
   const dropdown = page.getByTestId(`${selector}-selector`)
@@ -97,23 +93,12 @@ test.describe("Population statistics with a master's programme", () => {
   })
 })
 
-test.describe('Population Statistics', () => {
-  test.describe.skip('TODO', () => {
-    test('Study right type filter is not visible', async ({ page }) => {
-      await init(page, '/populations?years=2020&programme=KH50_001&semesters=FALL&semesters=SPRING')
-      await expect(page.getByText('Study right type')).not.toBeVisible()
-    })
-
-    test('Transfer filter works and is set to "not transferred" by default', notYetImplemented)
-    test('Graduation filter works', notYetImplemented)
-    test('Enrollment filter works', notYetImplemented)
-    test('Credit filter works', notYetImplemented)
-    test('Age filter works', notYetImplemented)
-    test('Gender filter works', notYetImplemented)
-    test('Starting year filter works', notYetImplemented)
-    test('Admission type filter works', notYetImplemented)
-    test('Courses filter works', notYetImplemented)
-    test('Filter combinations work', notYetImplemented)
+test.describe('Population Statistics with a bachelor', () => {
+  test('Study right type filter is not visible', async ({ page }) => {
+    await init(page, '/populations?years=2020&programme=KH50_001&semesters=FALL&semesters=SPRING')
+    await expect(page.getByTestId('filtered-students')).toBeVisible()
+    await expect(page.getByTestId('graduatedFromProgrammeFilter-filter-card')).toBeVisible()
+    await expect(page.getByTestId('studyRightTypeFilter-filter-card')).toHaveCount(0)
   })
 })
 
@@ -161,15 +146,6 @@ test.describe('Population Statistics with Bachelor + Master', () => {
       await checkFilteredStudentCount(page, count)
     }
   })
-})
-
-test.describe('Course Statistics', () => {
-  test('Grade filter works', notYetImplemented)
-  test('Programme filter works and defaults to "Attainment"', notYetImplemented)
-  test('Age filter works', notYetImplemented)
-  test('Gender filter works', notYetImplemented)
-  test('Starting year filter works', notYetImplemented)
-  test('Filter combinations work', notYetImplemented)
 })
 
 test.describe('Custom Population Statistics', () => {

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/experimental-ct-react'
 
 import { CourseStatistics } from '@/pages/CourseStatistics'
+import { SearchForm } from '@/pages/CourseStatistics/SearchForm'
 import { ReduxWrapper } from '../../ReduxWrapper'
 
 test.describe('Course statistics search', () => {
@@ -79,6 +80,20 @@ test.describe('Course statistics search', () => {
     await component.getByLabel('Code').fill('TKT')
     await expect(component).toContainText('Ohjelmoinnin perusteet')
     await expect(component).toContainText('Ohjelmoinnin jatkokurssi')
+  })
+
+  test('offers selecting all search results only when multiple courses can be selected', async ({ mount }) => {
+    const component = await mount(<ReduxWrapper component={<SearchForm />} />)
+    await component.getByLabel('Code').fill('TKT')
+    await expect(component).toContainText('Ohjelmoinnin jatkokurssi')
+
+    const toggle = component.locator('[data-cy="select-multiple-courses-toggle"]')
+    await expect(toggle).not.toBeChecked()
+    await expect(component.getByRole('button', { name: 'Select all search results' })).toHaveCount(0)
+
+    await toggle.click()
+    await expect(toggle).toBeChecked()
+    await expect(component.getByRole('button', { name: 'Select all search results' })).toBeVisible()
   })
 
   test('should exclude custom courses unless the switch is on', async ({ mount, router }) => {

@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { init } from './support/commands'
 
 const student = {
-  firstNames: 'Varpu Roope',
   lastName: 'Mårtensson',
   studentNumber: '550003',
 }
@@ -16,11 +15,6 @@ const openStudent = async (page: Page, studentNumber: string) => {
   await page.getByRole('cell', { name: studentNumber }).click()
 }
 
-const expectNamesHidden = async (page: Page) => {
-  await expect(page.getByText(student.firstNames)).toHaveCount(0)
-  await expect(page.getByText(student.lastName)).toHaveCount(0)
-}
-
 test.describe('Students tests', () => {
   test.describe('When using basic user', () => {
     test.beforeEach(async ({ page }) => {
@@ -29,31 +23,10 @@ test.describe('Students tests', () => {
       await expect(page.getByText('Show student names')).toBeVisible()
     })
 
-    test('Students search form is usable', async ({ page }) => {
+    test('Can search by name', async ({ page }) => {
       await searchFor(page, student.lastName)
-      await expect(page.getByText('Student number')).toBeVisible()
-      await expect(page.getByText('Last name')).toHaveCount(0)
-      await expect(page.getByText('First names')).toHaveCount(0)
-      await expect(page.getByText('Started')).toBeVisible()
-      await expect(page.getByText('Credits')).toBeVisible()
-      await expect(page.getByText('Active study rights')).toBeVisible()
-      await expectNamesHidden(page)
-
-      await page.getByTestId('toggleStudentNames').click()
-      await expect(page.getByText(student.firstNames)).toBeVisible()
-      await expect(page.getByText('Last name')).toBeVisible()
-      await expect(page.getByText('First names')).toBeVisible()
-      await expect(page.getByText(student.lastName)).toBeVisible()
-
-      await page.getByTestId('toggleStudentNames').click()
-      await expectNamesHidden(page)
-    })
-
-    test('Search term must be at least 4 characters long', async ({ page }) => {
-      await searchFor(page, student.lastName.slice(0, 3))
-      await expect(page.getByText('Search term is not accurate enough')).toBeVisible()
-      await page.getByTestId('student-search').getByRole('textbox').pressSequentially(student.lastName.slice(3)) // Appends to input
       await expect(page.locator('table tbody tr')).toHaveCount(1)
+      await expect(page.getByRole('cell', { name: student.studentNumber })).toBeVisible()
     })
 
     test('Can search with student number too', async ({ page }) => {
@@ -102,8 +75,8 @@ test.describe('Students tests', () => {
     })
 
     test("Searching with bad student number doesn't yield results", async ({ page }) => {
-      await searchFor(page, '01114')
-      await expect(page.getByText('Student number')).toHaveCount(0)
+      await searchFor(page, '999999999')
+      await expect(page.getByText('No students found')).toBeVisible()
     })
 
     test('Can jump to population page', async ({ page }) => {

@@ -317,21 +317,6 @@ test.describe('Basic user', () => {
     await expect(page.getByText('58131', { exact: true })).toBeVisible() // Tietorakenteet
   })
 
-  test('"Select all search results" button is not showing unless "Select multiple courses" toggle is on', async ({
-    page,
-  }) => {
-    await expect(page.getByText('Search for courses')).toBeVisible()
-    await searchByCourseCode(page, 'TKT')
-
-    await expect(page.getByTestId('select-multiple-courses-toggle')).not.toBeChecked()
-    await expect(page.getByText('Select all search results')).not.toBeVisible()
-    await page.getByTestId('select-multiple-courses-toggle').click()
-    await expect(page.getByTestId('select-multiple-courses-toggle')).toBeChecked()
-    await expect(page.getByTestId('select-multiple-courses-toggle')).toBeChecked()
-
-    await expect(page.getByText('Select all search results')).toBeVisible()
-  })
-
   test('Provider organization select works', async ({ page }) => {
     await expect(page.getByText('Search for courses')).toBeVisible()
     await searchByCourseName(page, 'tietokantojen perusteet')
