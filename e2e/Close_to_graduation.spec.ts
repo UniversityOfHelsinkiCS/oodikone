@@ -24,14 +24,14 @@ test.describe('Students close to graduation', () => {
     await expect(page.getByRole('heading', { name: 'Students close to graduation' })).toBeVisible()
 
     await page.getByRole('tab', { name: "Master's and licentiate's programmes" }).click()
-    await expect(summary(page)).toContainText('Showing 3 of 3 students')
-    await expect(table(page).locator('tbody tr')).toHaveCount(3)
+    await expect(summary(page)).toContainText('Showing 4 of 4 students')
+    await expect(table(page).locator('tbody tr')).toHaveCount(4)
 
     await selectOption(page, 'faculty', 'H30')
-    await expectShownStudents(page, ['0015188467', '0010549315'], 3)
+    await expectShownStudents(page, ['0015188467', '0010549315'], 4)
 
     await selectOption(page, 'programme', 'MH30_003')
-    await expectShownStudents(page, ['0010549315'], 3)
+    await expectShownStudents(page, ['0010549315'], 4)
 
     await expect(table(page).getByRole('columnheader', { name: 'Email', exact: true })).toHaveCount(0)
     await page.getByLabel('Show contact information').check()
@@ -48,12 +48,12 @@ test.describe('Students close to graduation', () => {
       'aria-selected',
       'true'
     )
-    await expectShownStudents(page, ['0015188467'], 3)
+    await expectShownStudents(page, ['0015188467'], 4)
 
     await page.locator('[data-cy="thesisCompleted-toggle"]').getByRole('button', { name: 'No', exact: true }).click()
     await expect(page.getByText('No students matching the current filters, or missing access rights.')).toBeVisible()
 
     await page.locator('[data-cy="clear-filters"]').click()
-    await expect(summary(page)).toContainText('Showing 3 of 3 students')
+    await expect(summary(page)).toContainText('Showing 4 of 4 students')
   })
 })
