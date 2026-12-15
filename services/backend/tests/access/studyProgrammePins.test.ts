@@ -10,7 +10,7 @@ const OTHER_PROGRAMME_CODE = 'KH50_005' // CSI-bachelor
 
 type Pins = { userId: number; studyProgrammes: string[] } | null
 
-describe('Study programme pin access', () => {
+describe('Study programme pin access', { concurrent: false }, () => {
   let app: Express
 
   const getPinnedProgrammes = async (headers: Record<string, string>) => {
