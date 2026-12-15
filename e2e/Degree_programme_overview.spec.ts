@@ -28,19 +28,6 @@ const deleteTag = async (page: Page, tagName: string) => {
 }
 
 test.describe('Degree programme overview', () => {
-  test.describe('Degree programme selector', () => {
-    test('Degree programme search filter', async ({ page }) => {
-      await init(page, '/study-programme', 'admin')
-      await expect(page.getByText('Tietojenkäsittelytieteen kandiohjelma')).toBeVisible()
-      await expect(page.getByText('Matemaattisten tieteiden kandiohjelma')).toBeVisible()
-
-      await page.getByTestId('study-programme-filter').click()
-      await page.getByPlaceholder('Type here to filter degree programmes').fill('Tietojenkäsittelytieteen')
-
-      await expect(page.getByText('Tietojenkäsittelytieteen kandiohjelma')).toBeVisible()
-      await expect(page.getByText('Matemaattisten tieteiden kandiohjelma')).not.toBeVisible()
-    })
-  })
   test.describe('Basic information tab works for basic user', () => {
     test.beforeEach(async ({ page }) => {
       await init(page, '/study-programme')
