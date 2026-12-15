@@ -26,6 +26,8 @@ update dependencies locally, then run `npm run ci:docker`; do not install in con
 - Do not access the database directly (e.g. `docker exec` into a database container, `psql`, Adminer, or similar).
   Go through the application's models or services instead or ask if there is questions about the data.
 - Add tests, especially unit tests, when adding or changing behavior.
+- For frontend behavior, prefer component tests over E2E tests. Still add E2E tests for key user flows and
+  integration between the frontend and backend.
 
 ## Local Commands
 
