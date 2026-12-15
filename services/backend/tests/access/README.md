@@ -54,6 +54,17 @@ Update the matrix by hand when you add, remove or change an access test.
   - Admin on most updater endpoints, since for an admin they would schedule updates or wipe redis.
   - `POST /feedback/email` and `GET /health`.
 
+## Known mismatches
+
+Places where the backend, the frontend and `documentation/access_rights.md` disagree:
+
+- **Faculties for fullSisuAccess**: `access_rights.md`, the frontend route and the navigation bar give Faculties to
+  fullSisuAccess, but every `/faculties/:id/*` stats endpoint requires the facultyStatistics role. A fullSisuAccess
+  user without that role can open the page but gets 403 for all statistics.
+- **Completed courses for programme rights**: `access_rights.md`, the navigation bar and the backend allow users with
+  programme rights, but the frontend route requires the fullSisuAccess, courseStatistics or studyGuidanceGroups role.
+  A user with only programme rights sees the menu item but gets Access Denied.
+
 ## Access matrix
 
 ### banners.ts
