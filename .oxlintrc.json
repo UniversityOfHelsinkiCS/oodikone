@@ -427,7 +427,8 @@
       ],
       "rules": {
         "react/jsx-filename-extension": "off",
-        "import/no-default-export": "off"
+        "import/no-default-export": "off",
+        "no-await-in-loop": "off"
       },
       "plugins": ["react"]
     }
