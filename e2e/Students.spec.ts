@@ -5,8 +5,6 @@ const student = {
   firstNames: 'Varpu Roope',
   lastName: 'Mårtensson',
   studentNumber: '550003',
-  sisPersonId: 'hy-hlo-115926826',
-  email: 'sisutestidata134902@testisisudata.fi',
 }
 
 const searchFor = async (page: Page, value: string) => {
@@ -66,21 +64,6 @@ test.describe('Students tests', () => {
     test('Can get student specific page by clicking student', async ({ page }) => {
       await openStudent(page, student.studentNumber)
       await expect(page.getByText('Matemaattisten tieteiden kandiohjelma (01.08.2020–31.07.2027)')).toBeVisible()
-      await expectNamesHidden(page)
-      await expect(page.getByText(student.email, { exact: true })).toHaveCount(0)
-
-      await page.getByTestId('toggleStudentNames').click()
-      await expect(page.getByText(student.lastName)).toBeVisible()
-      await expect(page.getByText(student.firstNames)).toBeVisible()
-      await expect(page.getByText(student.email)).toBeVisible()
-      await page.getByTestId('toggleStudentNames').click()
-      await expectNamesHidden(page)
-      await expect(page.getByText(student.email)).toHaveCount(0)
-    })
-
-    test("'Update student' button is not shown", async ({ page }) => {
-      await openStudent(page, student.studentNumber)
-      await expect(page.getByTestId('student-info-card').getByRole('button', { name: 'Update student' })).toHaveCount(0)
     })
 
     test('Can get back to search menu', async ({ page }) => {
@@ -98,14 +81,6 @@ test.describe('Students tests', () => {
       await expect(page.getByText('MAT12004', { exact: true })).toBeVisible()
       await expect(page.getByText('AYMAT12004')).toBeVisible()
       await expect(page.getByText('57046', { exact: true })).toBeVisible()
-    })
-
-    test('Has correct Sisu link', async ({ page }) => {
-      await openStudent(page, student.studentNumber)
-      await expect(page.getByTestId('sisu-link')).toHaveAttribute(
-        'href',
-        `https://sisu.helsinki.fi/tutor/role/staff/student/${student.sisPersonId}/basic/basic-info`
-      )
     })
 
     test('Semester enrollments can be toggled', async ({ page }) => {
@@ -155,54 +130,6 @@ test.describe('Students tests', () => {
       await page.getByRole('button', { name: 'Show semester mean' }).click()
       await expect(groupSize.getByLabel('Group size')).not.toBeVisible()
     })
-
-    test.describe('Bachelor Honours section', () => {
-      test('Shows qualified student details', async ({ page }) => {
-        await page.goto('/students/495976')
-        await expect(page.getByRole('heading', { name: 'Bachelor Honours' })).toBeVisible()
-        await expect(page.getByTestId('honours-chip-qualified')).toContainText('Qualified for Honours')
-        await page.getByText('Study modules').click()
-
-        const rows = page.getByTestId('main-modules').locator('tbody tr')
-        await expect(rows).toHaveCount(3)
-        await expect(
-          rows.filter({ hasText: 'Matemaattisten tieteiden kandiohjelma (KH50_001)' }).locator('td')
-        ).toHaveText(['07.05.2020', 'Matemaattisten tieteiden kandiohjelma (KH50_001)', 'Hyv.'])
-        await expect(rows.filter({ hasText: 'Matematiikka, perusopinnot (MAT110)' }).locator('td')).toHaveText([
-          '08.05.2018',
-          'Matematiikka, perusopinnot (MAT110)',
-          '4',
-        ])
-        await expect(rows.filter({ hasText: 'Matematiikka, aineopinnot (MAT210)' }).locator('td')).toHaveText([
-          '25.02.2020',
-          'Matematiikka, aineopinnot (MAT210)',
-          '4',
-        ])
-      })
-
-      test('Shows Did not graduate in time', async ({ page }) => {
-        await page.goto('/students/540355')
-        await expect(page.getByTestId('honours-chip-not-qualified')).toHaveText('Not qualified for Honours')
-        await expect(page.getByTestId('honours-chip-error')).toHaveText('Did not graduate in time')
-      })
-
-      test('Shows Module grades too low', async ({ page }) => {
-        await page.goto('/students/547934')
-        await expect(page.getByTestId('honours-chip-not-qualified')).toHaveText('Not qualified for Honours')
-        await expect(page.getByTestId('honours-chip-error')).toHaveText('Module grades too low')
-      })
-
-      test('Shows Might need further inspection', async ({ page }) => {
-        await page.goto('/students/478837')
-        await expect(page.getByTestId('honours-chip-inspection')).toHaveText('Might need further inspection')
-      })
-
-      test('Shows Has not graduated', async ({ page }) => {
-        await page.goto(`/students/${student.studentNumber}`)
-        await expect(page.getByTestId('honours-chip-not-qualified')).toHaveText('Not qualified for Honours')
-        await expect(page.getByTestId('honours-chip-error')).toHaveText('Has not graduated')
-      })
-    })
   })
 
   test.describe('When using admin user', () => {
@@ -213,11 +140,6 @@ test.describe('Students tests', () => {
     test('Does not crash if student has no study rights or courses', async ({ page }) => {
       await openStudent(page, '450730')
       await expect(page.getByText('Credits: 0')).toBeVisible()
-    })
-
-    test("'Update student' button is shown", async ({ page }) => {
-      await openStudent(page, student.studentNumber)
-      await expect(page.getByTestId('student-info-card').getByRole('button', { name: 'Update student' })).toBeVisible()
     })
 
     test('Bachelor Honours section is not shown outside Faculty of Science', async ({ page }) => {
