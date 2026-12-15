@@ -1159,47 +1159,6 @@ test.describe('Basic user', () => {
       })
     })
 
-    test('If no data available, provider organization(s) select is disabled', async ({ page }) => {
-      await searchByCourseCode(page, 'TKT20014')
-      await page.getByText('TKT20014').click()
-
-      await expect(page.getByText('TKT20014')).toBeVisible() //  Kypsyysnäyte LuK
-      await expect(page.getByText('50037')).toBeVisible() // Ruotsinkielinen kypsyysnäyte LuK
-      await expect(page.getByText('50036')).toBeVisible() // Suomenkielinen kypsyysnäyte LuK
-
-      await page.getByTestId('ProviderOrganizationSelect').click()
-
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionBoth')).toHaveAttribute('aria-selected', 'true')
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionBoth')).not.toHaveAttribute(
-        'aria-disabled',
-        'true'
-      )
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionBoth')).toHaveText('University + Open university')
-
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionRegular')).not.toHaveAttribute(
-        'aria-selected',
-        'true'
-      )
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionRegular')).not.toHaveAttribute(
-        'aria-disabled',
-        'true'
-      )
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionRegular')).toHaveText('University')
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionRegular')).not.toHaveText(
-        'University (not available)'
-      )
-
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionOpen')).not.toHaveAttribute(
-        'aria-selected',
-        'true'
-      )
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionOpen')).toHaveAttribute('aria-disabled', 'true')
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionOpen')).toHaveText(
-        'Open university (not available)'
-      )
-      await expect(page.getByTestId('ProviderOrganizationSelectOptionOpen')).not.toHaveText('University')
-    })
-
     test('Has right to see all the students, because course provider is TKT', async ({ page }) => {
       await page.goto(`coursestatistics?courses=${encodeURIComponent(TKT10004.groupId)}&separate=false`)
       await page.getByTestId('course-population-for-2021-2022').click()

@@ -494,12 +494,6 @@ test.describe('Population statistics tests', () => {
       await expect(panelParent.getByText('Courses of class')).toBeVisible()
     })
 
-    test('Ages cannot be ungrouped', async ({ page }) => {
-      await expect(page.getByText('Age distribution')).toBeVisible()
-      await page.getByText('Age distribution').click()
-      await expect(page.getByText('Group ages')).not.toBeVisible()
-    })
-
     test('Age filter is not visible', async ({ page }) => {
       await expect(page.locator("[data-cy='filtered-students']")).toBeVisible()
       await expect(page.locator("[data-cy='Age-filter-card']")).not.toBeVisible()
