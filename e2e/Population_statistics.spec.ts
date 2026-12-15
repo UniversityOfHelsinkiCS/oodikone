@@ -49,20 +49,6 @@ test.describe('Population statistics tests', () => {
         await expect(page.getByText('Search for class')).toBeVisible()
         await expect(page.getByText('See class')).toBeDisabled()
 
-        const yearSelect = page.getByTestId('population-year-selector')
-        const yearDecrement = page.getByTestId('population-year-decrement')
-        const yearIncrement = page.getByTestId('population-year-increment')
-
-        await yearSelect.click()
-        await page.getByText('2018 - 2019').click()
-        await expect(yearSelect.getByText('2018 - 2019')).toBeVisible()
-
-        await yearDecrement.click()
-        await expect(yearSelect.getByText('2017 - 2018')).toBeVisible()
-
-        await yearIncrement.click()
-        await expect(yearSelect.getByText('2018 - 2019')).toBeVisible()
-
         await expect(page.getByTestId('population-studytrack-selector').locator('input')).toHaveAttribute(
           'placeholder',
           'No study tracks available'

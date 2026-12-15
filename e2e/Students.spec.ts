@@ -115,21 +115,6 @@ test.describe('Students tests', () => {
         .click()
       await expect(page.getByText('Class of 2020 - 2021, 30 students')).toBeVisible()
     })
-
-    test('Grade graph works in all three different modes', async ({ page }) => {
-      await openStudent(page, student.studentNumber)
-      await page.getByRole('tab', { name: 'Grade graph' }).click()
-      await page.getByRole('button', { name: 'Show group mean' }).click()
-
-      const groupSize = page.getByTestId('group-size-input')
-      await expect(groupSize.getByLabel('Group size')).toBeVisible()
-      await expect(groupSize.locator('input')).toHaveValue('5')
-
-      await groupSize.locator('input').fill('10')
-      await expect(groupSize.locator('input')).toHaveValue('10')
-      await page.getByRole('button', { name: 'Show semester mean' }).click()
-      await expect(groupSize.getByLabel('Group size')).not.toBeVisible()
-    })
   })
 
   test.describe('When using admin user', () => {
