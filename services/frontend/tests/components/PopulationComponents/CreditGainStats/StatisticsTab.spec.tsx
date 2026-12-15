@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/experimental-ct-react'
-import type { Page } from '@playwright/test'
+import type { Page } from 'playwright/test'
 
 import { StatisticsTab } from '@/components/PopulationComponents/CreditGainStats/StatisticsTab'
 import type { FormattedStudent } from '@oodikone/shared/types'
