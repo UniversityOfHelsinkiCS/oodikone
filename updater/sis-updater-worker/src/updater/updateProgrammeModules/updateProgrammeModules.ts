@@ -1,4 +1,4 @@
-import { chunk } from 'lodash-es'
+import { chunk, omit } from 'lodash-es'
 
 import { dbConnections } from '../../db/connection'
 import { bulkCreate, selectFromByIds } from '../../db/index'
@@ -74,22 +74,29 @@ const recursiveWrite = (modArg, parentId, programmeMap, joinMap) => {
 const updateProgrammeModulesChunk = async programmeIds => {
   const moduleMap = {}
   const joinMap = {}
+  const rootModules: Record<string, unknown>[] = []
   const programmes = await selectFromByIds('modules', programmeIds)
 
   for (const programme of programmes) {
     const resolvedProgramme = await resolveProgramme(programme)
     recursiveWrite(resolvedProgramme, null, moduleMap, joinMap)
+    rootModules.push(omit(resolvedProgramme, 'children'))
   }
 
   await bulkCreate(ProgrammeModule, Object.values(moduleMap))
   await bulkCreate(ProgrammeModuleChild, Object.values(joinMap), null, [], false, 'composite')
+
+  return rootModules
 }
 
 export const updateProgrammeModules = async programmeIds => {
   await ProgrammeModuleChild.destroy({ where: {} })
   await ProgrammeModule.destroy({ where: {} })
+  const rootModules: Record<string, unknown>[] = []
   const programmeChunks = chunk(programmeIds, 25)
   for (const chunk of programmeChunks) {
-    await updateProgrammeModulesChunk(chunk)
+    rootModules.push(...(await updateProgrammeModulesChunk(chunk)))
   }
+  // A study module can be both a root and a child of a degree programme; the root version must win
+  await bulkCreate(ProgrammeModule, rootModules)
 }
