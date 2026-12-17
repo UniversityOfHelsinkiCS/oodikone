@@ -5,15 +5,36 @@ const anyCourse = rule => ({ id: rule.localId, name: 'Any course' })
 const unknownRule = rule => ({ type: rule.type, fact: 'Unhandled rule' })
 const unknownModule = mod => ({ name: mod.name, type: 'unknown' })
 
+const MODULE_COLUMNS = [
+  'id',
+  'group_id',
+  'code',
+  'name',
+  'type',
+  'study_level',
+  'validity_period',
+  'curriculum_period_ids',
+  'rule',
+]
+const COURSE_UNIT_COLUMNS = ['id', 'group_id', 'code', 'name', 'study_level', 'validity_period']
+
+export type ImporterRowCache = {
+  modules: Map<string, any[]>
+  courseUnits: Map<string, any[]>
+}
+
+export const createImporterRowCache = (): ImporterRowCache => ({ modules: new Map(), courseUnits: new Map() })
+
 export class ModuleResolver {
   knex: Knex
+  rowCache: ImporterRowCache
   moduleCache
   orderTable: Record<string, number>
   order: number
 
-  constructor(knex: Knex) {
-    /** @type {import('knex').Knex} */
+  constructor(knex: Knex, rowCache: ImporterRowCache = createImporterRowCache()) {
     this.knex = knex
+    this.rowCache = rowCache
     this.moduleCache = {}
     this.orderTable = {}
     this.order = 1
@@ -55,9 +76,17 @@ export class ModuleResolver {
       type: 'course',
       valid_from: course.validity_period?.startDate ?? null,
       valid_to: course.validity_period?.endDate ?? null,
-      curriculum_period_ids: course.curriculum_period_ids ?? [],
+      curriculum_period_ids: [],
       order: this.getOrder(course.group_id),
     }
+  }
+
+  async getRowsByGroupId(table: string, columns: string[], cache: Map<string, any[]>, groupId: string) {
+    const cachedRows = cache.get(groupId)
+    if (cachedRows) return cachedRows
+    const rows = await this.knex(table).select(columns).where({ group_id: groupId })
+    cache.set(groupId, rows)
+    return rows
   }
 
   async resolveSingleModule(mod) {
@@ -77,7 +106,7 @@ export class ModuleResolver {
   async moduleResolver(rule) {
     const id = rule.moduleGroupId
 
-    const modules = await this.knex('modules').where({ group_id: id })
+    const modules = await this.getRowsByGroupId('modules', MODULE_COLUMNS, this.rowCache.modules, id)
     const children: any[] = []
 
     for (const mod of modules) {
@@ -103,7 +132,12 @@ export class ModuleResolver {
 
   async courseResolver(rule) {
     const courseGroupId = rule.courseUnitGroupId
-    const courses = await this.knex('course_units').where({ group_id: courseGroupId })
+    const courses = await this.getRowsByGroupId(
+      'course_units',
+      COURSE_UNIT_COLUMNS,
+      this.rowCache.courseUnits,
+      courseGroupId
+    )
 
     if (!courses) {
       return { error: 'could not find course' }

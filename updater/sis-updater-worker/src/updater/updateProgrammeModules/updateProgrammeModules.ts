@@ -4,14 +4,14 @@ import { dbConnections } from '../../db/connection'
 import { bulkCreate, selectFromByIds } from '../../db/index'
 import { ProgrammeModule, ProgrammeModuleChild } from '../../db/models/index'
 import logger from '../../utils/logger'
-import { ModuleResolver } from './resolver'
+import { createImporterRowCache, ImporterRowCache, ModuleResolver } from './resolver'
 
-const resolveProgramme = async programme => {
+const resolveProgramme = async (programme, rowCache: ImporterRowCache) => {
   const responsibleOrg = programme.organisations
     ? programme.organisations.find(o => o.roleUrn === 'urn:code:organisation-role:responsible-organisation')
     : null
 
-  const resolver = new ModuleResolver(dbConnections.knex)
+  const resolver = new ModuleResolver(dbConnections.knex, rowCache)
 
   const children = await resolver.resolve(programme.rule)
 
@@ -71,14 +71,14 @@ const recursiveWrite = (modArg, parentId, programmeMap, joinMap) => {
   }
 }
 
-const updateProgrammeModulesChunk = async programmeIds => {
+const updateProgrammeModulesChunk = async (programmeIds: string[], rowCache: ImporterRowCache) => {
   const moduleMap = {}
   const joinMap = {}
   const rootModules: Record<string, unknown>[] = []
   const programmes = await selectFromByIds('modules', programmeIds)
 
   for (const programme of programmes) {
-    const resolvedProgramme = await resolveProgramme(programme)
+    const resolvedProgramme = await resolveProgramme(programme, rowCache)
     recursiveWrite(resolvedProgramme, null, moduleMap, joinMap)
     rootModules.push(omit(resolvedProgramme, 'children'))
   }
@@ -89,13 +89,14 @@ const updateProgrammeModulesChunk = async programmeIds => {
   return rootModules
 }
 
-export const updateProgrammeModules = async programmeIds => {
+export const updateProgrammeModules = async (programmeIds: string[]) => {
   await ProgrammeModuleChild.destroy({ where: {} })
   await ProgrammeModule.destroy({ where: {} })
   const rootModules: Record<string, unknown>[] = []
+  const rowCache = createImporterRowCache()
   const programmeChunks = chunk(programmeIds, 25)
   for (const chunk of programmeChunks) {
-    rootModules.push(...(await updateProgrammeModulesChunk(chunk)))
+    rootModules.push(...(await updateProgrammeModulesChunk(chunk, rowCache)))
   }
   // A study module can be both a root and a child of a degree programme; the root version must win
   await bulkCreate(ProgrammeModule, rootModules)
