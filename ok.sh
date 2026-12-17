@@ -107,8 +107,9 @@ database_menu_opts() {
   msg "1) Oodikone"
   msg "2) Importer"
   msg "3) Kone"
-  msg "4) Toggle data source (test/real)"
-  msg "5) Go back"
+  msg "4) User"
+  msg "5) Toggle data source (test/real)"
+  msg "6) Go back"
   msg ""
 }
 
@@ -162,12 +163,17 @@ database_menu() {
         $pgclient -h localhost -p 4321 -U postgres -d "kone-db$dbsuffix" -w
         database_menu_opts
         ;;
-      4|t|T)
+      4|u|U)
+        msg "User-db"
+        $pgclient -h localhost -p 4320 -U postgres -d "user-db$dbsuffix" -w
+        database_menu_opts
+        ;;
+      5|t|T)
         toggle_environment
         msg "Toggled environment to $datasource"
         database_menu_opts
         ;;
-      5|q|Q)
+      6|q|Q)
         msg ""
         break
         ;;
