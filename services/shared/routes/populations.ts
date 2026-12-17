@@ -123,3 +123,6 @@ export type PopulationstatisticsStudyprogrammesResBody = Record<
   'allProgrammes' | 'filteredProgrammes',
   Record<string, Unarray<ProgrammeModuleWithRelevantAttributes[]>>
 >
+
+// populationstatistics/nondegreeeducations
+export type PopulationstatisticsNonDegreeEducationsResBody = Record<string, ProgrammeModuleWithRelevantAttributes>

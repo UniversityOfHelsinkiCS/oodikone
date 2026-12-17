@@ -4,6 +4,8 @@ export type PopulationSearchProgramme = {
   pinned: boolean
 }
 
+export type ProgrammeSearchTab = 'degreeProgrammes' | 'nonDegreeEducations'
+
 export type PopulationSearchStudyTrack = {
   code: string
   name: string | undefined | null

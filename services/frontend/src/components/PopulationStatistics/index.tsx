@@ -40,7 +40,11 @@ import { useTitle } from '@/hooks/title'
 import { CurriculumProvider, useCurriculum } from '@/hooks/useCurriculum'
 import { useSemesters } from '@/hooks/useSemesters'
 import { useGetAuthorizedUserQuery } from '@/redux/auth'
-import { useGetProgrammesQuery, useGetPopulationStatisticsQuery } from '@/redux/populations'
+import {
+  useGetProgrammesQuery,
+  useGetPopulationStatisticsQuery,
+  useGetNonDegreeEducationsQuery,
+} from '@/redux/populations'
 import { HelpOutlineIcon } from '@/theme'
 import { DegreeProgramme } from '@/types/api/faculty'
 import type { PopulationQuery } from '@/types/populationSearch'
@@ -84,9 +88,12 @@ const useUserHasRestrictedAccess = () => {
 
 const useGetProgrammes = (): Record<string, DegreeProgramme> => {
   const { data } = useGetProgrammesQuery()
+  const { data: nonDegreeEducationData } = useGetNonDegreeEducationsQuery()
   const studyProgrammes = data?.filteredProgrammes ?? {}
+  const nonDegreeEducations = nonDegreeEducationData ?? {}
 
   return {
+    ...nonDegreeEducations,
     ...studyProgrammes,
     'KH90_001+MH90_001': {
       code: 'KH90_001+MH90_001',

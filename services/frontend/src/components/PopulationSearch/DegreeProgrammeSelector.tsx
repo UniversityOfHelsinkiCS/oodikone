@@ -11,14 +11,14 @@ import { InfoBox } from '@/components/InfoBox/InfoBoxWithTooltip'
 import { useLanguage } from '@/components/LanguagePicker/useLanguage'
 import { useDegreeProgrammeTypes } from '@/hooks/degreeProgrammeTypes'
 
-import { useGetProgrammesQuery } from '@/redux/populations'
 import { useGetStudyProgrammePinsQuery } from '@/redux/studyProgrammePins'
-import { PopulationSearchProgramme } from '@/types/populationSearch'
+import { PopulationSearchProgramme, ProgrammeSearchTab } from '@/types/populationSearch'
 import { createPinnedFirstComparator } from '@/util/comparator'
 import { isNewProgramme } from '@/util/studyProgramme'
-import { PopulationstatisticsStudyprogrammesResBody } from '@oodikone/shared/routes/populations'
+import { useProgrammesByTab } from '@/components/PopulationSearch/useProgrammesByTab'
 
 type StudyProgrammeSelectorProps = {
+  tab: ProgrammeSearchTab
   programme: PopulationSearchProgramme | null
   filterProgrammes: boolean
   showBachelorAndMaster: boolean
@@ -27,37 +27,20 @@ type StudyProgrammeSelectorProps = {
 }
 
 export const DegreeProgrammeSelector = ({
+  tab,
   programme,
   filterProgrammes,
   showBachelorAndMaster,
   setShowBachelorAndMaster,
   handleChange,
 }: StudyProgrammeSelectorProps) => {
-  const { data, isFetching: isLoading } = useGetProgrammesQuery()
+  const { degreeProgrammes, nonDegreeEducations, isLoading } = useProgrammesByTab()
   const { data: degreeProgrammePins } = useGetStudyProgrammePinsQuery()
   const degreeProgrammeType = useDegreeProgrammeTypes([programme?.code ?? ''])
 
   const { getTextIn } = useLanguage()
 
-  const programmes = data?.filteredProgrammes ?? {}
   const pinnedProgrammes = degreeProgrammePins?.studyProgrammes ?? []
-
-  // TODO: make it make sense
-  const degreeProgrammes: PopulationstatisticsStudyprogrammesResBody['filteredProgrammes'] =
-    (programmes?.KH90_001 || programmes?.MH90_001) && !Object.keys(programmes).includes('KH90_001+MH90_001')
-      ? {
-          ...programmes,
-          'KH90_001+MH90_001': {
-            ...(programmes.KH90_001 ?? {}),
-            code: 'KH90_001+MH90_001',
-            name: {
-              fi: 'Eläinlääketieteen kandiohjelma ja lisensiaatin koulutusohjelma',
-              en: "Bachelor's and Degree Programme in Vetenary Medicine",
-              sv: 'Kandidats- och Utbildningsprogrammet i veterinärmedicin',
-            },
-          },
-        }
-      : programmes
 
   const bachelorOrMasterProgrammeIsSelected = programme
     ? ['urn:code:degree-program-type:bachelors-degree', 'urn:code:degree-program-type:masters-degree'].includes(
@@ -65,12 +48,16 @@ export const DegreeProgrammeSelector = ({
       )
     : false
 
-  const pinnedFirstComparator = createPinnedFirstComparator(pinnedProgrammes)
-  const studyProgrammesAvailable = Object.values(degreeProgrammes).length > 0 && !isLoading
+  const programmesOfTab =
+    tab === 'nonDegreeEducations'
+      ? nonDegreeEducations
+      : degreeProgrammes.filter(programme => !filterProgrammes || isNewProgramme(programme.code))
 
-  const programmeOptions: PopulationSearchProgramme[] = studyProgrammesAvailable
-    ? Object.values(degreeProgrammes)
-        .filter(programme => !filterProgrammes || isNewProgramme(programme.code))
+  const pinnedFirstComparator = createPinnedFirstComparator(pinnedProgrammes)
+  const noProgrammeRights = degreeProgrammes.length === 0 && nonDegreeEducations.length === 0
+
+  const programmeOptions: PopulationSearchProgramme[] = !isLoading
+    ? programmesOfTab
         .map(({ code, name }) => ({
           code,
           name: getTextIn(name),
@@ -84,7 +71,7 @@ Bachelor + Master' on will also show information about the students' master's st
 choose a Master's programme, you can see information about the students' bachelor's studies.
 #### This feature is experimental and might still change`
 
-  if (Object.values(degreeProgrammes).length === 0 && !isLoading) {
+  if (noProgrammeRights && !isLoading) {
     return (
       <Alert severity="warning">
         You have no rights to access any data. If you should have access please contact grp-toska@helsinki.fi
@@ -107,7 +94,7 @@ choose a Master's programme, you can see information about the students' bachelo
           <TextField
             {...params}
             data-cy="population-programme-selector"
-            placeholder="Select degree programme"
+            placeholder={tab === 'nonDegreeEducations' ? 'Select non-degree education' : 'Select degree programme'}
             sx={{ p: 0, border: 'none' }}
           />
         )}
@@ -125,21 +112,23 @@ choose a Master's programme, you can see information about the students' bachelo
         }}
         value={programme}
       />
-      <FormControlLabel
-        control={
-          <Switch
-            checked={showBachelorAndMaster}
-            disabled={!bachelorOrMasterProgrammeIsSelected}
-            onChange={() => setShowBachelorAndMaster(prev => !prev)}
-          />
-        }
-        label={
-          <Stack direction="row" spacing={1}>
-            <Typography sx={{ whiteSpace: 'nowrap' }}>Show Bachelor & Master</Typography>
-            <InfoBox content={bachelorAndMasterInfoTooltip} mini />
-          </Stack>
-        }
-      />
+      {tab === 'degreeProgrammes' ? (
+        <FormControlLabel
+          control={
+            <Switch
+              checked={showBachelorAndMaster}
+              disabled={!bachelorOrMasterProgrammeIsSelected}
+              onChange={() => setShowBachelorAndMaster(prev => !prev)}
+            />
+          }
+          label={
+            <Stack direction="row" spacing={1}>
+              <Typography sx={{ whiteSpace: 'nowrap' }}>Show Bachelor & Master</Typography>
+              <InfoBox content={bachelorAndMasterInfoTooltip} mini />
+            </Stack>
+          }
+        />
+      ) : null}
     </Stack>
   )
 }
