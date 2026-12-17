@@ -82,6 +82,7 @@ const updateProgrammeModulesChunk = async (programmeIds: string[], rowCache: Imp
     recursiveWrite(resolvedProgramme, null, moduleMap, joinMap)
     rootModules.push(omit(resolvedProgramme, 'children'))
   }
+  for (const rootModule of rootModules) moduleMap[rootModule.id as string] = rootModule
 
   await bulkCreate(ProgrammeModule, Object.values(moduleMap))
   await bulkCreate(ProgrammeModuleChild, Object.values(joinMap), null, [], false, 'composite')
