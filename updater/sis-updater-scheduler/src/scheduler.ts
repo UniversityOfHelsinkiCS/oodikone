@@ -221,9 +221,13 @@ export const scheduleProgrammes = async () => {
   `
 
   const entityIds = await knex('modules')
-    .where({ type: 'DegreeProgramme' })
-    // Some "specialisation programmes" we need class statistics for have type "StudyModule" instead of "DegreeProgramme"
-    .orWhere(builder => builder.where({ type: 'StudyModule' }).whereRaw(`group_id IN (${educationModuleGroupIds})`))
+    .where({ document_state: 'ACTIVE' })
+    .andWhere(rootModules =>
+      rootModules
+        .where({ type: 'DegreeProgramme' })
+        // Some "specialisation programmes" we need class statistics for have type "StudyModule" instead of "DegreeProgramme"
+        .orWhere(builder => builder.where({ type: 'StudyModule' }).whereRaw(`group_id IN (${educationModuleGroupIds})`))
+    )
     .pluck('id')
 
   try {
