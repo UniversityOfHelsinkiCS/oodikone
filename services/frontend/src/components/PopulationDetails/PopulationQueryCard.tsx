@@ -10,6 +10,15 @@ type PopulationQueryCardProps = {
   populationTags: Map<string, string>
 }
 
+const StatusWord = ({ included }: { included: boolean }) =>
+  included ? (
+    <Box component="span" sx={{ color: 'text.primary', fontWeight: 'bold' }}>
+      Includes
+    </Box>
+  ) : (
+    'Excludes'
+  )
+
 export const PopulationQueryCard = ({ query, populationTags }: PopulationQueryCardProps) => {
   const { studentStatuses, tag } = query
   const { fullAccessToStudentData, programmeRights } = useGetAuthorizedUserQuery()
@@ -34,13 +43,13 @@ export const PopulationQueryCard = ({ query, populationTags }: PopulationQueryCa
             </Typography>
           )}
           <Typography sx={{ color: 'text.secondary' }}>
-            {studentStatuses?.includes('EXCHANGE') ? 'Includes' : 'Excludes'} exchange students
+            <StatusWord included={!!studentStatuses?.includes('EXCHANGE')} /> exchange students
           </Typography>
           <Typography sx={{ color: 'text.secondary' }}>
-            {studentStatuses?.includes('NONDEGREE') ? 'Includes' : 'Excludes'} students with non-degree study right
+            <StatusWord included={!!studentStatuses?.includes('NONDEGREE')} /> students with non-degree study right
           </Typography>
           <Typography sx={{ color: 'text.secondary' }}>
-            {studentStatuses?.includes('TRANSFERRED') ? 'Includes' : 'Excludes'} students who have transferred out of
+            <StatusWord included={!!studentStatuses?.includes('TRANSFERRED')} /> students who have transferred out of
             this programme
           </Typography>
         </CardContent>
