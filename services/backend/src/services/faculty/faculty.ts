@@ -14,7 +14,11 @@ const { sequelize } = dbConnections
 
 // Some programme modules are not directly associated to a faculty (organization).
 // Some have intermediate organizations, such as department, so the connection must be digged up
-export const getDegreeProgrammesOfOrganization = async (organizationId: string, onlyNewProgrammes: boolean) => {
+const getProgrammeModulesOfOrganization = async (
+  organizationId: string,
+  onlyNewProgrammes: boolean,
+  nonDegreeEducations: boolean
+) => {
   const programmesOfOrganization: Array<Omit<ProgrammeModuleWithRelevantAttributes, 'progId'> & { validFrom: Date }> =
     await sequelize.query(
       `
@@ -37,6 +41,7 @@ export const getDegreeProgrammesOfOrganization = async (organizationId: string, 
         )
         SELECT DISTINCT(id) FROM cte
       )
+      AND degree_programme_type IS ${nonDegreeEducations ? 'NULL' : 'NOT NULL'}
       ORDER BY code
     `,
       {
@@ -74,6 +79,12 @@ export const getDegreeProgrammesOfOrganization = async (organizationId: string, 
   }
   return relevantProgrammes
 }
+
+export const getDegreeProgrammesOfOrganization = (organizationId: string, onlyNewProgrammes: boolean) =>
+  getProgrammeModulesOfOrganization(organizationId, onlyNewProgrammes, false)
+
+export const getNonDegreeEducationsOfOrganization = (organizationId: string) =>
+  getProgrammeModulesOfOrganization(organizationId, false, true)
 
 export type ProgrammesOfOrganization = ProgrammeModuleWithRelevantAttributes[]
 

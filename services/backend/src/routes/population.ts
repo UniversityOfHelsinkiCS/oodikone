@@ -14,13 +14,18 @@ import {
   type CustomPopulationByProgrammesQuery,
   type CustomPopulationByProgrammesResBody,
   type PopulationstatisticsStudyprogrammesResBody,
+  type PopulationstatisticsNonDegreeEducationsResBody,
 } from '@oodikone/shared/routes/populations'
-import { Unification } from '@oodikone/shared/types'
+import { type FormattedUser, Unification } from '@oodikone/shared/types'
 import { keyBy, mapToProviders, MAX_POPULATION_SIZE } from '@oodikone/shared/util'
 import { rootOrgId } from '../config'
 import { getCourseProvidersForCourses, getRelevantCourseIdMap } from '../services/courses'
 import { encrypt } from '../services/encrypt'
-import { getDegreeProgrammesOfOrganization } from '../services/faculty/faculty'
+import {
+  getDegreeProgrammesOfOrganization,
+  getNonDegreeEducationsOfOrganization,
+  type ProgrammesOfOrganization,
+} from '../services/faculty/faculty'
 import { getStudentTagMap } from '../services/populations/getStudentData'
 import { parseDateRangeFromParams } from '../services/populations/shared'
 import { statisticsOf } from '../services/populations/statisticsOf'
@@ -344,25 +349,35 @@ router.post<never, CanError<CustomPopulationByProgrammesResBody>, CustomPopulati
   }
 )
 
+const filterByProgrammeRights = (
+  programmes: ProgrammesOfOrganization,
+  { roles, programmeRights }: Pick<FormattedUser, 'roles' | 'programmeRights'>
+) => {
+  if (hasFullAccessToStudentData(roles)) return programmes
+
+  const allRights = uniq(programmeRights.map(programme => programme.code))
+  if (allRights.includes('KH90_001') || allRights.includes('MH90_001')) {
+    allRights.push('KH90_001', 'MH90_001')
+  }
+  return programmes.filter(programme => allRights.includes(programme.code))
+}
+
 router.get<never, PopulationstatisticsStudyprogrammesResBody>(
   '/populationstatistics/studyprogrammes',
   async (req, res) => {
-    const { roles, programmeRights } = req.user
     const programmes = await getDegreeProgrammesOfOrganization(rootOrgId, false)
-    const allRights = uniq(programmeRights.map(programme => programme.code))
-    if (allRights.includes('KH90_001') || allRights.includes('MH90_001')) {
-      allRights.push('KH90_001', 'MH90_001')
-    }
-    const filteredProgrammes = hasFullAccessToStudentData(roles)
-      ? programmes
-      : programmes.filter(programme => allRights.includes(programme.code))
-    const formattedFilteredProgrammes = keyBy(filteredProgrammes, 'code')
-    const formattedAllProgrammes = keyBy(programmes, 'code')
-
     res.json({
-      allProgrammes: formattedAllProgrammes,
-      filteredProgrammes: formattedFilteredProgrammes,
+      allProgrammes: keyBy(programmes, 'code'),
+      filteredProgrammes: keyBy(filterByProgrammeRights(programmes, req.user), 'code'),
     })
+  }
+)
+
+router.get<never, PopulationstatisticsNonDegreeEducationsResBody>(
+  '/populationstatistics/nondegreeeducations',
+  async (req, res) => {
+    const nonDegreeEducations = await getNonDegreeEducationsOfOrganization(rootOrgId)
+    res.json(keyBy(filterByProgrammeRights(nonDegreeEducations, req.user), 'code'))
   }
 )
 
