@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Oodikone CLI tool (revision 2.0)
+# OK-utils (revision 2.0)
 # Bash template provided by:
 # https://betterdev.blog/minimal-safe-bash-script-template/
 
@@ -14,6 +14,7 @@ trap cleanup SIGINT SIGTERM ERR EXIT
 # shell function installed via `./ok.sh install`).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR" && git rev-parse --show-toplevel)"
+SELECT_PROMPT="Please select an option: "
 
 cd "$PROJECT_ROOT"
 
@@ -92,19 +93,17 @@ show_welcome() {
   if [ "$(tput cols)" -gt "76" ]; then
     while IFS="" read -r p || [ -n "$p" ]; do
       printf '%40s\n' "${cashmoneyyellow}$p${normal}"
-    done < "$PROJECT_ROOT"/scripts/assets/logo.txt
+    done < "$PROJECT_ROOT"/scripts/assets/ok-utils-logo.txt
   fi
-  msg "Welcome to Oodikone CLI!"
   msg ""
 }
 
 main_menu_opts() {
-  msg "1) Start Oodikone    2) Databases    3) Data refresh    4) Setup    q) Quit\n"
+  msg "1) Start Oodikone    2) Databases    3) Data refresh    q) Quit\n"
 }
 
 database_menu_opts() {
   msg "\nView local databases ($datasource data)"
-  msg "suffix: $dbsuffix"
   msg "1) Oodikone"
   msg "2) Importer"
   msg "3) Kone"
@@ -142,8 +141,10 @@ database_menu() {
   database_menu_opts $datasource
 
   local userinput
+  local prompt="$SELECT_PROMPT"
   while true; do
-    read -r -s -n 1 -p "Please select an option: " userinput
+    read -r -s -n 1 -p "$prompt" userinput
+    prompt="$SELECT_PROMPT"
 
     case ${userinput} in
       1|o|O)
@@ -162,7 +163,8 @@ database_menu() {
         database_menu_opts
         ;;
       4|t|T)
-        msg "Toggling environment..."
+        toggle_environment
+        msg "Toggled environment to $datasource"
         database_menu_opts
         ;;
       5|q|Q)
@@ -170,7 +172,7 @@ database_menu() {
         break
         ;;
       *)
-        true
+        prompt=""
         ;;
     esac
   done
@@ -210,8 +212,10 @@ production_images_menu() {
   production_images_menu_opts
 
   local userinput
+  local prompt="$SELECT_PROMPT"
   while true; do
-    read -r -s -n 1 -p "Please select an option: " userinput
+    read -r -s -n 1 -p "$prompt" userinput
+    prompt="$SELECT_PROMPT"
 
     case ${userinput} in
       1)
@@ -239,7 +243,7 @@ production_images_menu() {
         break
         ;;
       *)
-        true
+        prompt=""
         ;;
     esac
   done
@@ -256,8 +260,10 @@ data_refresh_menu() {
   data_refresh_menu_opts
 
   local userinput
+  local prompt="$SELECT_PROMPT"
   while true; do
-    read -r -s -n 1 -p "Please select an option: " userinput
+    read -r -s -n 1 -p "$prompt" userinput
+    prompt="$SELECT_PROMPT"
 
     case ${userinput} in
       1)
@@ -269,7 +275,77 @@ data_refresh_menu() {
         break
         ;;
       *)
-        true
+        prompt=""
+        ;;
+    esac
+  done
+}
+
+run_until_interrupted() {
+  trap ':' SIGINT
+  "$@" || true
+  trap cleanup SIGINT
+  msg ""
+}
+
+start_menu_opts() {
+  msg "\nStart Oodikone"
+  msg "1) Start with real data (u/r)"
+  msg "2) Start with anonymous data (a)"
+  msg "3) Restart with real data"
+  msg "4) Stop (d)"
+  msg "5) Follow logs (l)"
+  msg "6) Follow updater logs"
+  msg "q) Go back"
+  msg ""
+}
+
+start_menu() {
+  start_menu_opts
+
+  local userinput
+  local prompt="$SELECT_PROMPT"
+  while true; do
+    read -r -s -n 1 -p "$prompt" userinput
+    prompt="$SELECT_PROMPT"
+
+    case ${userinput} in
+      1|u|U|r|R)
+        msg ""
+        run_up
+        start_menu_opts
+        ;;
+      2|a|A)
+        msg ""
+        run_anon
+        start_menu_opts
+        ;;
+      3)
+        msg ""
+        run_restart
+        start_menu_opts
+        ;;
+      4|d|D)
+        msg ""
+        run_down
+        start_menu_opts
+        ;;
+      5|l|L)
+        msg ""
+        run_until_interrupted run_logs
+        start_menu_opts
+        ;;
+      6)
+        msg ""
+        run_until_interrupted run_logs_updater
+        start_menu_opts
+        ;;
+      q|Q)
+        msg ""
+        break
+        ;;
+      *)
+        prompt=""
         ;;
     esac
   done
@@ -280,18 +356,16 @@ main_loop() {
 
   while true; do
     main_menu_opts
-    read -r -s -n 1 -p "Please select an option: " userinput
+    read -r -s -n 1 -p "$SELECT_PROMPT" userinput
 
     case ${userinput} in
       1)
-        msg "\nTODO: todo\n";;
+        start_menu;;
       2)
         database_menu;;
       3)
         data_refresh_menu;;
-      4)
-        msg "\nTODO: todo\n";;
-      5|q|Q)
+      q|Q)
         break 2;;
       *)
         errormsg "${RED}Invalid option:${NOFORMAT} $userinput";;
