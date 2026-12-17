@@ -101,6 +101,31 @@ void describe('Population statistics (study programme)', () => {
     assert.deepStrictEqual(res.body.allProgrammes.KH50_001, testMathProgramme) // All programmes should still include filteredProgramme programmes
   })
 
+  it('should not return non-degree educations', async () => {
+    const res = await request(app)
+      .get('/populationstatistics/studyprogrammes')
+      .set('shib-session-id', 'test')
+      .set('uid', 'basic')
+      .set('hygroupcn', 'grp-oodikone-basic-users')
+
+    const programmesWithoutType = Object.values<{ degreeProgrammeType: string | null }>(res.body.allProgrammes).filter(
+      ({ degreeProgrammeType }) => degreeProgrammeType === null
+    )
+    assert.strictEqual(programmesWithoutType.length, 0)
+  })
+
+  it('should return only non-degree educations from the non-degree educations endpoint', async () => {
+    const res = await request(app)
+      .get('/populationstatistics/nondegreeeducations')
+      .set('shib-session-id', 'test')
+      .set('uid', 'basic')
+      .set('hygroupcn', 'grp-oodikone-basic-users')
+
+    assert.strictEqual(res.status, 200)
+    const nonDegreeEducations = Object.values<{ degreeProgrammeType: string | null }>(res.body)
+    assert.isTrue(nonDegreeEducations.every(({ degreeProgrammeType }) => degreeProgrammeType === null))
+  })
+
   it.todo(
     'should return both degree levels of study programme when searching KH90_001 or MH90_001 (ELK, ELL) in filteredProgrammes'
   )
