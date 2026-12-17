@@ -86,7 +86,11 @@ test.describe('Users tests', () => {
         })
 
         await init(page, '/populations', 'basic')
-        await expect(page.getByRole('heading', { name: 'Degree programme' })).toBeVisible()
+        await expect(
+          page
+            .getByRole('heading', { name: 'Degree programme' })
+            .or(page.getByRole('tab', { name: 'Degree programmes' }))
+        ).toBeVisible()
 
         const populationProgrammeSelector = page.getByTestId('population-programme-selector')
         await expect(populationProgrammeSelector.getByPlaceholder('Select degree programme')).toBeVisible()

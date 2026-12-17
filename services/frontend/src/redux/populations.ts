@@ -6,6 +6,7 @@ import type {
   PopulationstatisticsbycourseResBody,
   PopulationstatisticsbycourseParams,
   PopulationstatisticsStudyprogrammesResBody,
+  PopulationstatisticsNonDegreeEducationsResBody,
   CustomPopulationByStudentNumbersQuery,
   CustomPopulationByStudentNumbersResBody,
   CustomPopulationByProgrammesQuery,
@@ -58,6 +59,9 @@ const populationApi = RTKApi.injectEndpoints({
       query: () => '/populationstatistics/studyprogrammes',
       // keepUnusedDataFor: 60 * 60,
     }),
+    getNonDegreeEducations: builder.query<PopulationstatisticsNonDegreeEducationsResBody, void>({
+      query: () => '/populationstatistics/nondegreeeducations',
+    }),
   }),
   overrideExisting: false,
 })
@@ -68,4 +72,5 @@ export const {
   useGetCustomPopulationByProgrammesQuery,
   useGetPopulationStatisticsByCourseQuery,
   useGetProgrammesQuery,
+  useGetNonDegreeEducationsQuery,
 } = populationApi

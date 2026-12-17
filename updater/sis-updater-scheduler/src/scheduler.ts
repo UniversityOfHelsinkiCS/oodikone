@@ -212,7 +212,23 @@ export const scheduleProgrammes = async () => {
   logger.info('Scheduling programmes')
   const { knex } = knexConnection
 
-  const entityIds = await knex('modules').where({ type: 'DegreeProgramme' }).pluck('id')
+  const educationModuleGroupIds = `
+    SELECT option ->> 'moduleGroupId'
+    FROM educations,
+      jsonb_array_elements(
+        COALESCE(structure -> 'phase1' -> 'options', '[]'::jsonb) || COALESCE(structure -> 'phase2' -> 'options', '[]'::jsonb)
+      ) AS option
+  `
+
+  const entityIds = await knex('modules')
+    .where({ document_state: 'ACTIVE' })
+    .andWhere(rootModules =>
+      rootModules
+        .where({ type: 'DegreeProgramme' })
+        // Some "specialisation programmes" we need class statistics for have type "StudyModule" instead of "DegreeProgramme"
+        .orWhere(builder => builder.where({ type: 'StudyModule' }).whereRaw(`group_id IN (${educationModuleGroupIds})`))
+    )
+    .pluck('id')
 
   try {
     await queue.add('programme_modules', entityIds)

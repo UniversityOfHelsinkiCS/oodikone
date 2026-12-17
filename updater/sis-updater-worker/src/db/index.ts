@@ -152,7 +152,10 @@ export const bulkCreate = async (
       ? { updateOnDuplicate: getColumnsToUpdate(model, properties), transaction }
       : { ignoreDuplicates: true, transaction }
     await model.bulkCreate(entities, options)
-  } catch (_error) {
+  } catch (bulkError) {
+    logger.warn(`Bulk create into ${model.name} failed, retrying ${entities.length} entities one by one`, {
+      error: bulkError instanceof Error ? bulkError.toString() : bulkError,
+    })
     const failures: any[] = []
     for (const entity of entities) {
       try {

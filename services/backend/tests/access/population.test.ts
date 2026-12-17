@@ -6,7 +6,10 @@ import type {
   CustomPopulationByStudentNumbersResBody,
   PopulationstatisticsResBody,
   PopulationstatisticsStudyprogrammesResBody,
+  PopulationstatisticsNonDegreeEducationsResBody,
 } from '@oodikone/shared/routes/populations'
+import { rootOrgId } from '@/config'
+import { getNonDegreeEducationsOfOrganization } from '@/services/faculty/faculty'
 import { initTests } from '../utils'
 import {
   adminRightsUserHeaders,
@@ -135,6 +138,36 @@ describe('Population access', () => {
 
     it('returns 403 without authentication headers', async () => {
       await expectForbidden(request(app).get('/populationstatistics/studyprogrammes'))
+    })
+  })
+
+  describe('GET /populationstatistics/nondegreeeducations', () => {
+    const getNonDegreeEducationCodes = async (headers: Record<string, string>) => {
+      const res = await expectStatus(request(app).get('/populationstatistics/nondegreeeducations').set(headers), 200)
+      return Object.keys(res.body as PopulationstatisticsNonDegreeEducationsResBody)
+    }
+
+    it('returns every non-degree education to user with full access to student data', async () => {
+      const codes = await getNonDegreeEducationCodes(adminRightsUserHeaders)
+      const allNonDegreeEducations = await getNonDegreeEducationsOfOrganization(rootOrgId)
+      assert.sameMembers(
+        codes,
+        allNonDegreeEducations.map(({ code }) => code)
+      )
+    })
+
+    it('returns only non-degree educations the user has rights to', async () => {
+      const codes = await getNonDegreeEducationCodes(basicRightsUserHeaders)
+      assert.isEmpty(codes.filter(code => !PROGRAMMES_IN_RIGHTS.includes(code)))
+    })
+
+    it('returns no non-degree educations to user without programme rights', async () => {
+      const codes = await getNonDegreeEducationCodes(noRightsUserHeaders)
+      assert.isEmpty(codes)
+    })
+
+    it('returns 403 without authentication headers', async () => {
+      await expectForbidden(request(app).get('/populationstatistics/nondegreeeducations'))
     })
   })
 })
