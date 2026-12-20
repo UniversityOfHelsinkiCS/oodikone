@@ -1,33 +1,28 @@
-import { Model, DATE, JSONB, STRING } from 'sequelize'
+import { Column, CreatedAt, DataType, HasMany, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+import { Course } from './course'
 
-class CourseType extends Model {
-  [key: string]: any
+@Table({
+  underscored: true,
+  modelName: 'course_type',
+  tableName: 'course_types',
+})
+export class CourseType extends Model {
+  @PrimaryKey
+  @Column(DataType.STRING)
+  declare coursetypecode: string
+
+  @Column(DataType.JSONB)
+  declare name: Record<string, string>
+
+  @HasMany(() => Course, { foreignKey: 'coursetypecode', sourceKey: 'coursetypecode' })
+  declare courses: Course[]
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
 }
-
-CourseType.init(
-  {
-    coursetypecode: {
-      type: STRING,
-      primaryKey: true,
-    },
-    name: {
-      type: JSONB,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    underscored: true,
-    sequelize: dbConnections.sequelize,
-    modelName: 'course_type',
-    tableName: 'course_types',
-  }
-)
-
-export default CourseType

@@ -1,57 +1,47 @@
-import { Model, DATE, INTEGER, JSONB, STRING } from 'sequelize'
+import { Column, CreatedAt, DataType, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+@Table({
+  underscored: true,
+  modelName: 'semester',
+  tableName: 'semesters',
+})
+export class Semester extends Model {
+  @PrimaryKey
+  @Column(DataType.STRING)
+  declare composite: string
 
-class Semester extends Model {
-  [key: string]: any
+  @Column(DataType.INTEGER)
+  declare semestercode: number
+
+  @Column(DataType.JSONB)
+  declare name: Record<string, string>
+
+  @Column(DataType.DATE)
+  declare startdate: Date
+
+  @Column(DataType.DATE)
+  declare enddate: Date
+
+  @Column(DataType.INTEGER)
+  declare yearcode: number
+
+  @Column(DataType.STRING)
+  declare org: string
+
+  @Column(DataType.STRING)
+  declare yearname: string
+
+  @Column(DataType.INTEGER)
+  declare termIndex: number
+
+  @Column(DataType.INTEGER)
+  declare startYear: number
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
 }
-
-Semester.init(
-  {
-    composite: {
-      type: STRING,
-      primaryKey: true,
-    },
-    semestercode: {
-      type: INTEGER,
-    },
-    name: {
-      type: JSONB,
-    },
-    startdate: {
-      type: DATE,
-    },
-    enddate: {
-      type: DATE,
-    },
-    yearcode: {
-      type: INTEGER,
-    },
-    org: {
-      type: STRING,
-    },
-    yearname: {
-      type: STRING,
-    },
-    termIndex: {
-      type: INTEGER,
-    },
-    startYear: {
-      type: INTEGER,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    underscored: true,
-    sequelize: dbConnections.sequelize,
-    modelName: 'semester',
-    tableName: 'semesters',
-  }
-)
-
-export default Semester

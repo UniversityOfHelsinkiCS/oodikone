@@ -1,32 +1,22 @@
-import { Model, DATE, INTEGER, JSONB } from 'sequelize'
+import { Column, CreatedAt, DataType, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+@Table({
+  modelName: 'studyright_extent',
+  tableName: 'studyright_extents',
+})
+export class StudyrightExtent extends Model {
+  @PrimaryKey
+  @Column(DataType.INTEGER)
+  declare extentcode: number
 
-class StudyrightExtent extends Model {
-  [key: string]: any
+  @Column(DataType.JSONB)
+  declare name: Record<string, string>
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
 }
-
-StudyrightExtent.init(
-  {
-    extentcode: {
-      type: INTEGER,
-      primaryKey: true,
-    },
-    name: {
-      type: JSONB,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    sequelize: dbConnections.sequelize,
-    modelName: 'studyright_extent',
-    tableName: 'studyright_extents',
-  }
-)
-
-export default StudyrightExtent

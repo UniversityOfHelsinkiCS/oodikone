@@ -1,33 +1,29 @@
-import { Model, DATE, STRING } from 'sequelize'
+import { BelongsToMany, Column, CreatedAt, DataType, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+import { Credit } from './credit'
+import { CreditTeacher } from './creditTeacher'
 
-class Teacher extends Model {
-  [key: string]: any
+@Table({
+  underscored: true,
+  modelName: 'teacher',
+  tableName: 'teacher',
+})
+export class Teacher extends Model {
+  @PrimaryKey
+  @Column(DataType.STRING)
+  declare id: string
+
+  @Column(DataType.STRING)
+  declare name: string
+
+  @BelongsToMany(() => Credit, { through: () => CreditTeacher, foreignKey: 'teacher_id', otherKey: 'credit_id' })
+  declare credits: Credit[]
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
 }
-
-Teacher.init(
-  {
-    id: {
-      primaryKey: true,
-      type: STRING,
-    },
-    name: {
-      type: STRING,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    underscored: true,
-    sequelize: dbConnections.sequelize,
-    modelName: 'teacher',
-    tableName: 'teacher',
-  }
-)
-
-export default Teacher

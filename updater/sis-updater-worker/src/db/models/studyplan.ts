@@ -1,64 +1,64 @@
-import { Model, ARRAY, DATE, DOUBLE, STRING, TEXT } from 'sequelize'
+import {
+  BelongsTo,
+  Column,
+  CreatedAt,
+  DataType,
+  ForeignKey,
+  Model,
+  PrimaryKey,
+  Table,
+  UpdatedAt,
+} from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+import { SISStudyRight } from './SISStudyRight'
+import { Student } from './student'
 
-class Studyplan extends Model {
-  [key: string]: any
+@Table({
+  underscored: false,
+  modelName: 'studyplan',
+  tableName: 'studyplan',
+})
+export class Studyplan extends Model {
+  @PrimaryKey
+  @Column({ type: DataType.STRING, allowNull: false })
+  declare id: string
+
+  @ForeignKey(() => Student)
+  @Column({ type: DataType.STRING, allowNull: false })
+  declare studentnumber: string
+
+  @BelongsTo(() => Student, { foreignKey: 'studentnumber', targetKey: 'studentnumber' })
+  declare student: Student
+
+  @Column({ type: DataType.STRING, allowNull: false })
+  declare programme_code: string
+
+  @Column(DataType.ARRAY(DataType.STRING))
+  declare included_courses: string[]
+
+  @Column({ type: DataType.ARRAY(DataType.TEXT), field: 'included_modules' })
+  declare includedModules: string[]
+
+  @Column(DataType.STRING)
+  declare sisu_id: string
+
+  @Column(DataType.DOUBLE)
+  declare completed_credits: number
+
+  @Column(DataType.ARRAY(DataType.STRING))
+  declare curriculum_period_ids: string[]
+
+  @Column(DataType.STRING)
+  declare sis_study_right_id: string
+
+  @BelongsTo(() => SISStudyRight, { foreignKey: 'sis_study_right_id', targetKey: 'id' })
+  declare SISStudyRight: SISStudyRight
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
 }
-
-Studyplan.init(
-  {
-    id: {
-      primaryKey: true,
-      type: STRING,
-      allowNull: false,
-    },
-    studentnumber: {
-      type: STRING,
-      references: {
-        model: 'student',
-        key: 'studentnumber',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-      allowNull: false,
-    },
-    programme_code: {
-      type: STRING,
-      allowNull: false,
-    },
-    included_courses: {
-      type: ARRAY(STRING),
-    },
-    includedModules: {
-      type: ARRAY(TEXT),
-      field: 'included_modules',
-    },
-    sisu_id: {
-      type: STRING,
-    },
-    completed_credits: {
-      type: DOUBLE,
-    },
-    curriculum_period_ids: {
-      type: ARRAY(STRING),
-    },
-    sis_study_right_id: {
-      type: STRING,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    underscored: false,
-    sequelize: dbConnections.sequelize,
-    modelName: 'studyplan',
-    tableName: 'studyplan',
-  }
-)
-
-export default Studyplan

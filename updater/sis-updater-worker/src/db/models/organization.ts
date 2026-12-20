@@ -1,45 +1,57 @@
-import { Model, DATE, JSONB, STRING } from 'sequelize'
+import {
+  BelongsToMany,
+  Column,
+  CreatedAt,
+  DataType,
+  HasMany,
+  Model,
+  PrimaryKey,
+  Table,
+  UpdatedAt,
+} from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+import { Course } from './course'
+import { CourseProvider } from './courseProvider'
+import { ProgrammeModule } from './programmeModule'
 
-class Organization extends Model {
-  [key: string]: any
+@Table({
+  underscored: true,
+  modelName: 'organization',
+  tableName: 'organization',
+})
+export class Organization extends Model {
+  @PrimaryKey
+  @Column(DataType.STRING)
+  declare id: string
+
+  @Column(DataType.STRING)
+  declare code: string
+
+  @Column(DataType.JSONB)
+  declare name: Record<string, string>
+
+  @Column(DataType.STRING)
+  declare parent_id: string
+
+  @HasMany(() => Organization, { foreignKey: 'parent_id', as: 'children' })
+  declare children: Organization[]
+
+  @HasMany(() => ProgrammeModule, { foreignKey: 'organization_id' })
+  declare programme_modules: ProgrammeModule[]
+
+  @BelongsToMany(() => Course, {
+    through: () => CourseProvider,
+    foreignKey: 'organizationcode',
+    otherKey: 'coursecode',
+    targetKey: 'groupId',
+  })
+  declare courses: Course[]
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
 }
-
-Organization.init(
-  {
-    id: {
-      type: STRING,
-      primaryKey: true,
-    },
-    code: {
-      type: STRING,
-      references: {
-        // @ts-expect-error FIXME: These fields acually don't exist. They most likely should be "model" and "key"
-        // but that doesn't make any sense: Foreign key to itself with "code" as key.
-        table: 'organization',
-        field: 'code',
-      },
-    },
-    name: {
-      type: JSONB,
-    },
-    parent_id: {
-      type: STRING,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    underscored: true,
-    sequelize: dbConnections.sequelize,
-    modelName: 'organization',
-    tableName: 'organization',
-  }
-)
-
-export default Organization
