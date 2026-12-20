@@ -60,7 +60,7 @@ export const ProgressSection = ({
     { startDegree: 'doctor', numberOfCreditCategories: 5 }
   )
 
-  const hasNonZeroStats = stats => {
+  const hasNonZeroStats = (stats: ReturnType<typeof calculateStats>) => {
     const allValuesZero = values => values.every(value => parseFloat(value) === 0)
     return stats?.chartStats.some(row => !allValuesZero(row.data))
   }
