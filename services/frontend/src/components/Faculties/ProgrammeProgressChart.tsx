@@ -141,7 +141,7 @@ export const ProgrammeProgressChart = ({
       },
     },
     grid: {
-      top: 50,
+      top: 30,
       left: 10,
       right: 20,
       bottom: 50,
@@ -170,7 +170,7 @@ export const ProgrammeProgressChart = ({
       onEvents={onEvents}
       option={option}
       opts={{ renderer: 'svg' }}
-      style={{ height: 80 + 45 * labels.length, width: '100%' }}
+      style={{ height: 100 + 45 * labels.length, width: '100%' }}
     />
   )
 }
