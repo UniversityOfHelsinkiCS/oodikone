@@ -1,48 +1,32 @@
-import { Model, DATE, JSONB, STRING } from 'sequelize'
+import { Column, CreatedAt, DataType, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+@Table({
+  underscored: true,
+  modelName: 'curriculum_period',
+  tableName: 'curriculum_periods',
+})
+export class CurriculumPeriod extends Model {
+  @PrimaryKey
+  @Column(DataType.STRING)
+  declare id: string
 
-class CurriculumPeriod extends Model {
-  [key: string]: any
+  @Column({ type: DataType.JSONB, allowNull: false })
+  declare name: Record<string, string>
+
+  @Column({ type: DataType.STRING, allowNull: false })
+  declare universityOrgId: string
+
+  @Column({ type: DataType.DATE, allowNull: false })
+  declare startDate: Date
+
+  @Column({ type: DataType.DATE, allowNull: false })
+  declare endDate: Date
+
+  @CreatedAt
+  @Column({ type: DataType.DATE, allowNull: false })
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column({ type: DataType.DATE, allowNull: false })
+  declare updatedAt: Date
 }
-
-CurriculumPeriod.init(
-  {
-    id: {
-      primaryKey: true,
-      type: STRING,
-    },
-    name: {
-      type: JSONB,
-      allowNull: false,
-    },
-    universityOrgId: {
-      type: STRING,
-      allowNull: false,
-    },
-    startDate: {
-      type: DATE,
-      allowNull: false,
-    },
-    endDate: {
-      type: DATE,
-      allowNull: false,
-    },
-    createdAt: {
-      type: DATE,
-      allowNull: false,
-    },
-    updatedAt: {
-      type: DATE,
-      allowNull: false,
-    },
-  },
-  {
-    underscored: true,
-    sequelize: dbConnections.sequelize,
-    modelName: 'curriculum_period',
-    tableName: 'curriculum_periods',
-  }
-)
-
-export default CurriculumPeriod

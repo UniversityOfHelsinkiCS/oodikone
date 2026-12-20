@@ -1,76 +1,67 @@
-import { Model, BOOLEAN, DATE, INTEGER, STRING } from 'sequelize'
+import {
+  BelongsTo,
+  Column,
+  CreatedAt,
+  DataType,
+  ForeignKey,
+  Model,
+  PrimaryKey,
+  Table,
+  UpdatedAt,
+} from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+import { SISStudyRight } from './SISStudyRight'
+import { Student } from './student'
 
-class Enrollment extends Model {
-  [key: string]: any
+@Table({
+  underscored: false,
+  modelName: 'enrollment',
+  tableName: 'enrollment',
+})
+export class Enrollment extends Model {
+  @PrimaryKey
+  @Column(DataType.STRING)
+  declare id: string
+
+  @ForeignKey(() => Student)
+  @Column(DataType.STRING)
+  declare studentnumber: string
+
+  @BelongsTo(() => Student, { foreignKey: 'studentnumber', targetKey: 'studentnumber' })
+  declare student: Student
+
+  @Column(DataType.STRING)
+  declare course_code: string
+
+  @Column(DataType.STRING)
+  declare state: string
+
+  @Column(DataType.DATE)
+  declare enrollment_date_time: Date
+
+  @Column(DataType.STRING)
+  declare course_id: string
+
+  @Column(DataType.STRING)
+  declare semester_composite: string
+
+  @Column(DataType.INTEGER)
+  declare semestercode: number
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
+
+  @Column(DataType.BOOLEAN)
+  declare is_open: boolean
+
+  @Column({ type: DataType.STRING, allowNull: true })
+  declare studyright_id: string | null
+
+  @BelongsTo(() => SISStudyRight, { foreignKey: 'studyright_id', targetKey: 'id', constraints: false })
+  declare SISStudyRight: SISStudyRight
 }
-
-Enrollment.init(
-  {
-    id: {
-      primaryKey: true,
-      type: STRING,
-    },
-    studentnumber: {
-      type: STRING,
-      references: {
-        model: 'student',
-        key: 'studentnumber',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-    },
-    course_code: {
-      type: STRING,
-    },
-    state: {
-      type: STRING,
-    },
-    enrollment_date_time: {
-      type: DATE,
-    },
-    course_id: {
-      type: STRING,
-      references: {
-        model: 'course',
-        key: 'id',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-    },
-    semester_composite: {
-      type: STRING,
-      references: {
-        model: 'semesters',
-        key: 'composite',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-    },
-    semestercode: {
-      type: INTEGER,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-    is_open: {
-      type: BOOLEAN,
-    },
-    studyright_id: {
-      type: STRING,
-      allowNull: true,
-    },
-  },
-  {
-    underscored: false,
-    sequelize: dbConnections.sequelize,
-    modelName: 'enrollment',
-    tableName: 'enrollment',
-  }
-)
-
-export default Enrollment

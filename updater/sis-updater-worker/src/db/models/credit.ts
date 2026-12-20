@@ -1,108 +1,106 @@
-import { Model, BOOLEAN, DATE, DOUBLE, INTEGER, STRING } from 'sequelize'
+import {
+  BelongsTo,
+  BelongsToMany,
+  Column,
+  CreatedAt,
+  DataType,
+  ForeignKey,
+  Model,
+  PrimaryKey,
+  Table,
+  UpdatedAt,
+} from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+import { Course } from './course'
+import { CreditTeacher } from './creditTeacher'
+import { CreditType } from './creditType'
+import { Semester } from './semester'
+import { SISStudyRight } from './SISStudyRight'
+import { Student } from './student'
+import { Teacher } from './teacher'
 
-class Credit extends Model {
-  [key: string]: any
+@Table({
+  underscored: false,
+  modelName: 'credit',
+  tableName: 'credit',
+})
+export class Credit extends Model {
+  @PrimaryKey
+  @Column(DataType.STRING)
+  declare id: string
 
-  static notUnnecessary: (credit: Credit) => boolean
+  @Column(DataType.STRING)
+  declare grade: string
 
-  static passed: (credit: Credit) => boolean
+  @ForeignKey(() => Student)
+  @Column(DataType.STRING)
+  declare student_studentnumber: string
 
-  static failed: (credit: Credit) => boolean
+  @BelongsTo(() => Student, { foreignKey: 'student_studentnumber', targetKey: 'studentnumber' })
+  declare student: Student
 
-  static improved: (credit: Credit) => boolean
+  @Column(DataType.DOUBLE)
+  declare credits: number
+
+  @Column(DataType.DATE)
+  declare createdate: Date
+
+  @ForeignKey(() => CreditType)
+  @Column(DataType.INTEGER)
+  declare credittypecode: number
+
+  @BelongsTo(() => CreditType, { foreignKey: 'credittypecode', targetKey: 'credittypecode' })
+  declare credit_type: CreditType
+
+  @Column(DataType.DATE)
+  declare attainment_date: Date
+
+  @Column(DataType.STRING)
+  declare course_code: string
+
+  @ForeignKey(() => Course)
+  @Column(DataType.STRING)
+  declare course_id: string
+
+  @BelongsTo(() => Course, { foreignKey: 'course_id' })
+  declare course: Course
+
+  @ForeignKey(() => Semester)
+  @Column({ type: DataType.STRING, allowNull: false })
+  declare semester_composite: string
+
+  @BelongsTo(() => Semester, { foreignKey: { name: 'semester_composite', allowNull: false } })
+  declare semester: Semester
+
+  @Column(DataType.INTEGER)
+  declare semestercode: number
+
+  @Column(DataType.BOOLEAN)
+  declare isStudyModule: boolean
+
+  @Column(DataType.STRING)
+  declare org: string
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
+
+  @Column(DataType.STRING)
+  declare language: string
+
+  @Column(DataType.BOOLEAN)
+  declare is_open: boolean
+
+  @Column({ type: DataType.STRING, allowNull: true })
+  declare studyright_id: string | null
+
+  @BelongsTo(() => SISStudyRight, { foreignKey: 'studyright_id', targetKey: 'id', constraints: false })
+  declare SISStudyRight: SISStudyRight
+
+  @BelongsToMany(() => Teacher, { through: () => CreditTeacher, foreignKey: 'credit_id', otherKey: 'teacher_id' })
+  declare teachers: Teacher[]
 }
-
-Credit.init(
-  {
-    id: {
-      primaryKey: true,
-      type: STRING,
-    },
-    grade: {
-      type: STRING,
-    },
-    student_studentnumber: {
-      type: STRING,
-      references: {
-        model: 'student',
-        key: 'studentnumber',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-    },
-    credits: {
-      type: DOUBLE,
-    },
-    createdate: {
-      type: DATE,
-    },
-    credittypecode: {
-      type: INTEGER,
-      references: {
-        model: 'credit_types',
-        key: 'credittypecode',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-    },
-    attainment_date: {
-      type: DATE,
-    },
-    course_code: {
-      type: STRING,
-    },
-    course_id: {
-      type: STRING,
-      references: {
-        model: 'course',
-        key: 'id',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-    },
-    semester_composite: {
-      type: STRING,
-      references: {
-        model: 'semesters',
-        key: 'composite',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-    },
-    semestercode: {
-      type: INTEGER,
-    },
-    isStudyModule: {
-      type: BOOLEAN,
-    },
-    org: {
-      type: STRING,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-    language: {
-      type: STRING,
-    },
-    is_open: {
-      type: BOOLEAN,
-    },
-    studyright_id: {
-      type: STRING,
-      allowNull: true,
-    },
-  },
-  {
-    underscored: false,
-    sequelize: dbConnections.sequelize,
-    modelName: 'credit',
-    tableName: 'credit',
-  }
-)
-
-export default Credit

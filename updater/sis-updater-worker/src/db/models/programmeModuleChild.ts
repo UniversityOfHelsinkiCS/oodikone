@@ -1,40 +1,29 @@
-import { Model, DATE, STRING } from 'sequelize'
+import { Column, CreatedAt, DataType, ForeignKey, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+import { ProgrammeModule } from './programmeModule'
 
-class ProgrammeModuleChild extends Model {
-  [key: string]: any
+@Table({
+  underscored: true,
+  modelName: 'programme_module_child',
+  tableName: 'programme_module_children',
+})
+export class ProgrammeModuleChild extends Model {
+  @PrimaryKey
+  @Column(DataType.STRING)
+  declare composite: string
+
+  @ForeignKey(() => ProgrammeModule)
+  @Column(DataType.STRING)
+  declare parentId: string
+
+  @Column(DataType.STRING)
+  declare childId: string
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
 }
-
-ProgrammeModuleChild.init(
-  {
-    composite: {
-      type: STRING,
-      primaryKey: true,
-    },
-    parentId: {
-      type: STRING,
-      references: {
-        model: 'programme_modules',
-        key: 'id',
-      },
-    },
-    childId: {
-      type: STRING,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    underscored: true,
-    sequelize: dbConnections.sequelize,
-    modelName: 'programme_module_child',
-    tableName: 'programme_module_children',
-  }
-)
-
-export default ProgrammeModuleChild
