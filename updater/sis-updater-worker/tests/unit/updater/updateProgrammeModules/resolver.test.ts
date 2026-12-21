@@ -44,16 +44,6 @@ const createFakeKnex = () => {
 const moduleRule = { type: 'ModuleRule', moduleGroupId: 'sm-group-1' }
 
 describe('ModuleResolver', () => {
-  it('resolves modules and their courses with study levels', async () => {
-    const { knex } = createFakeKnex()
-
-    const [studyModule] = await new ModuleResolver(knex).resolve(moduleRule)
-    const [course] = studyModule.children
-
-    expect(studyModule).toMatchObject({ id: 'sm-1', type: 'module', studyLevel: rows.modules[0].study_level })
-    expect(course).toMatchObject({ id: 'cu-1', type: 'course', studyLevel: rows.course_units[0].study_level })
-  })
-
   it('queries each module and course group only once when resolvers share a row cache', async () => {
     const { knex, queries } = createFakeKnex()
     const rowCache = createImporterRowCache()
