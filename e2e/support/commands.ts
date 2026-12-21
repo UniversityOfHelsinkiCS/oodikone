@@ -1,7 +1,7 @@
 // ! IMPORTANT: here we need to set keys to be all lowercase, since
 // ! we're replacing headers after they've left browser / frontend.
 
-import { BrowserContext, expect, Page } from '@playwright/test'
+import { BrowserContext, expect, Page, test } from '@playwright/test'
 
 // All of these users are available in anon user-db
 const adminUserHeaders = {
@@ -107,3 +107,14 @@ export const checkTableStats = async (page: Page, correctStats: (string | number
   await expect(table).toBeVisible()
   await expect(table.locator('tr > td')).toHaveText(correctStats.flatMap(stats => stats.map(value => value.toString())))
 }
+
+const isBackendUsingCI = async () => {
+  const { baseURL } = test.info().project.use
+  const res = await fetch(`${baseURL}/api/time`, { headers: { 'x-test-now': '2026-03-06' } })
+  const body = await res.json()
+
+  expect(res.ok).toBeTruthy()
+  return body?.time === new Date('2026-03-06').toISOString()
+}
+
+export const isMissingCI = async () => process.env.CI !== 'true' || !(await isBackendUsingCI())

@@ -1,5 +1,6 @@
-import { test, expect, Page } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 import { checkTableStats, init, testMockTime } from './support/commands'
+import { test } from './support/fixtures'
 
 const getEmptyYears = (isAcademicYear = false) => {
   const today = new Date(testMockTime)
@@ -75,83 +76,95 @@ test.describe('Degree programme overview', () => {
       await checkTableStats(page, tableContents, 'credits-produced-by-the-study-programme')
     })
 
-    test('Basic information contains correct thesis writers and graduates', async ({ page }) => {
-      const years = getEmptyYears()
-      const tableContents = [
-        // [Year, Graduated, Wrote thesis]
-        ...years.map(year => [year, 0, 0]),
-        [2023, 26, 5],
-        [2022, 47, 13],
-        [2021, 48, 76],
-        [2020, 12, 23],
-        [2019, 1, 19],
-        [2018, 0, 0],
-        [2017, 0, 1],
-      ]
-      await checkTableStats(page, tableContents, 'graduated-and-graduations-of-the-programme')
-    })
+    test(
+      'Basic information contains correct thesis writers and graduates',
+      { tag: '@requires-ci' },
+      async ({ page }) => {
+        const years = getEmptyYears()
+        const tableContents = [
+          // [Year, Graduated, Wrote thesis]
+          ...years.map(year => [year, 0, 0]),
+          [2023, 26, 5],
+          [2022, 47, 13],
+          [2021, 48, 76],
+          [2020, 12, 23],
+          [2019, 1, 19],
+          [2018, 0, 0],
+          [2017, 0, 1],
+        ]
+        await checkTableStats(page, tableContents, 'graduated-and-graduations-of-the-programme')
+      }
+    )
 
-    test('Special study rights can be excluded and basic data changes accordingly', async ({ page }) => {
-      await page.getByTestId('study-right-toggle').click()
-      const years = getEmptyYears()
-      const studentTableContents = [
-        // [Year, Started studying, Accepted, Graduated, Cancelled]
-        ...years.map(year => [year, 0, 0, 0, 0]),
-        [2023, 8, 8, 24, 2],
-        [2022, 25, 26, 43, 0],
-        [2021, 29, 32, 47, 1],
-        [2020, 26, 27, 11, 0],
-        [2019, 28, 34, 1, 0],
-        [2018, 40, 45, 0, 0],
-        [2017, 41, 47, 0, 0],
-      ]
-      await checkTableStats(page, studentTableContents, 'students-of-the-study-programme')
-      const graduatedTableContents = [
-        // [Year, Graduated, Wrote thesis]
-        ...years.map(year => [year, 0, 0]),
-        [2023, 24, 5],
-        [2022, 43, 12],
-        [2021, 47, 69],
-        [2020, 11, 22],
-        [2019, 1, 18],
-        [2018, 0, 0],
-        [2017, 0, 1],
-      ]
-      await checkTableStats(page, graduatedTableContents, 'graduated-and-graduations-of-the-programme')
-    })
+    test(
+      'Special study rights can be excluded and basic data changes accordingly',
+      { tag: '@requires-ci' },
+      async ({ page }) => {
+        await page.getByTestId('study-right-toggle').click()
+        const years = getEmptyYears()
+        const studentTableContents = [
+          // [Year, Started studying, Accepted, Graduated, Cancelled]
+          ...years.map(year => [year, 0, 0, 0, 0]),
+          [2023, 8, 8, 24, 2],
+          [2022, 25, 26, 43, 0],
+          [2021, 29, 32, 47, 1],
+          [2020, 26, 27, 11, 0],
+          [2019, 28, 34, 1, 0],
+          [2018, 40, 45, 0, 0],
+          [2017, 41, 47, 0, 0],
+        ]
+        await checkTableStats(page, studentTableContents, 'students-of-the-study-programme')
+        const graduatedTableContents = [
+          // [Year, Graduated, Wrote thesis]
+          ...years.map(year => [year, 0, 0]),
+          [2023, 24, 5],
+          [2022, 43, 12],
+          [2021, 47, 69],
+          [2020, 11, 22],
+          [2019, 1, 18],
+          [2018, 0, 0],
+          [2017, 0, 1],
+        ]
+        await checkTableStats(page, graduatedTableContents, 'graduated-and-graduations-of-the-programme')
+      }
+    )
 
-    test('Year can be changed to academic year, and data changes accordingly', async ({ page }) => {
-      await page.getByTestId('year-toggle').click()
-      const isAcademicYear = true
-      const years = getEmptyYears(isAcademicYear)
-      const studentTableContents = [
-        // [Year, Started studying, Accepted, Graduated, Cancelled, Transferred away, Transferred to]
-        ...years.map(year => [year, 0, 0, 0, 0, 0, 0]),
-        ['2023 - 2024', 8, 8, 4, 1, 0, 0],
-        ['2022 - 2023', 25, 26, 35, 1, 0, 0],
-        ['2021 - 2022', 29, 32, 58, 1, 1, 5],
-        ['2020 - 2021', 26, 27, 30, 0, 0, 3],
-        ['2019 - 2020', 28, 34, 7, 0, 1, 1],
-        ['2018 - 2019', 40, 45, 0, 0, 0, 1],
-        ['2017 - 2018', 41, 47, 0, 0, 0, 0],
-      ]
-      await checkTableStats(page, studentTableContents, 'students-of-the-study-programme')
+    test(
+      'Year can be changed to academic year, and data changes accordingly',
+      { tag: '@requires-ci' },
+      async ({ page }) => {
+        await page.getByTestId('year-toggle').click()
+        const isAcademicYear = true
+        const years = getEmptyYears(isAcademicYear)
+        const studentTableContents = [
+          // [Year, Started studying, Accepted, Graduated, Cancelled, Transferred away, Transferred to]
+          ...years.map(year => [year, 0, 0, 0, 0, 0, 0]),
+          ['2023 - 2024', 8, 8, 4, 1, 0, 0],
+          ['2022 - 2023', 25, 26, 35, 1, 0, 0],
+          ['2021 - 2022', 29, 32, 58, 1, 1, 5],
+          ['2020 - 2021', 26, 27, 30, 0, 0, 3],
+          ['2019 - 2020', 28, 34, 7, 0, 1, 1],
+          ['2018 - 2019', 40, 45, 0, 0, 0, 1],
+          ['2017 - 2018', 41, 47, 0, 0, 0, 0],
+        ]
+        await checkTableStats(page, studentTableContents, 'students-of-the-study-programme')
 
-      const creditTableContents = [
-        ...years.map(year => [year, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-        ['2023 - 2024', 160, 160, 0, 0, 0, 0, 0, 67, 0],
-        ['2022 - 2023', 2725, 2720, 0, 0, 5, 0, 0, 337, 0],
-        ['2021 - 2022', 4092, 4042, 0, 0, 50, 0, 0, 198, 0],
-        ['2020 - 2021', 5420, 5415, 0, 0, 5, 0, 0, 321, 25],
-        ['2019 - 2020', 6043, 6043, 0, 0, 0, 0, 0, 101, 10],
-        ['2018 - 2019', 4856, 4851, 0, 0, 5, 0, 0, 107, 0],
-        ['2017 - 2018', 2350, 2345, 0, 0, 5, 0, 0, 26, 0],
-      ]
-      await checkTableStats(page, creditTableContents, 'credits-produced-by-the-study-programme')
-      // await page.getByTestId('year-toggle').click()
-    })
+        const creditTableContents = [
+          ...years.map(year => [year, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+          ['2023 - 2024', 160, 160, 0, 0, 0, 0, 0, 67, 0],
+          ['2022 - 2023', 2725, 2720, 0, 0, 5, 0, 0, 337, 0],
+          ['2021 - 2022', 4092, 4042, 0, 0, 50, 0, 0, 198, 0],
+          ['2020 - 2021', 5420, 5415, 0, 0, 5, 0, 0, 321, 25],
+          ['2019 - 2020', 6043, 6043, 0, 0, 0, 0, 0, 101, 10],
+          ['2018 - 2019', 4856, 4851, 0, 0, 5, 0, 0, 107, 0],
+          ['2017 - 2018', 2350, 2345, 0, 0, 5, 0, 0, 26, 0],
+        ]
+        await checkTableStats(page, creditTableContents, 'credits-produced-by-the-study-programme')
+        // await page.getByTestId('year-toggle').click()
+      }
+    )
 
-    test('Basic information graphs render', async ({ page }) => {
+    test('Basic information graphs render', { tag: '@requires-ci' }, async ({ page }) => {
       const graph = page.getByTestId('students-of-the-study-programme-line-graph-section')
       await expect(graph.getByText('Started studying')).toBeVisible()
       await expect(graph.getByText('Accepted')).toBeVisible()
@@ -273,7 +286,7 @@ test.describe('Degree programme overview', () => {
       await expect(page.getByTestId('average-graduation-times-section')).toBeVisible()
     })
 
-    test('Students of the degree programme are shown correctly', async ({ page }) => {
+    test('Students of the degree programme are shown correctly', { tag: '@requires-ci' }, async ({ page }) => {
       const isAcademicYear = true
       const years = getEmptyYears(isAcademicYear)
       const tableContents = [
@@ -333,7 +346,7 @@ test.describe('Degree programme overview', () => {
         await expect(page.getByText('Class of 2023 - 2024, 8 students')).toBeVisible()
       })
 
-      test('total', async ({ page }) => {
+      test('total', { tag: '@requires-ci' }, async ({ page }) => {
         await page.getByTestId('total-population-link-button').click()
         await expect(page.getByText('Matemaattisten tieteiden kandiohjelma')).toBeVisible()
         await expect(page.getByText('Class of 2017 - 2026, 227 students')).toBeVisible()
@@ -353,7 +366,7 @@ test.describe('Degree programme overview', () => {
       })
     })
 
-    test('Student progress data is shown correctly', async ({ page }) => {
+    test('Student progress data is shown correctly', { tag: '@requires-ci' }, async ({ page }) => {
       const years = getEmptyYears(true)
       const tableContents = [
         // [Year, All, < 30 credits, 30–60 credits, 60–90 credits, 90–120 credits, 120–150 credits, 150–180 credits, ≥ 180 credits, Graduated]
@@ -382,7 +395,7 @@ test.describe('Degree programme overview', () => {
     })
 
     test.describe('Average graduation times section', () => {
-      test('Shows correct data for all years and one year', async ({ page }) => {
+      test('Shows correct data for all years and one year', { tag: '@requires-ci' }, async ({ page }) => {
         // NOTE: This test could be flaky. Many nth and first/last used
         await expect(page.getByTestId('unset-graduation-times-section').getByText('2019 - 2020')).toBeVisible()
         await page.getByTestId('unset-graduation-times-section').getByText('21', { exact: true }).hover()
@@ -409,7 +422,7 @@ test.describe('Degree programme overview', () => {
         await expect(page.getByText('On time: 9')).toBeVisible()
       })
 
-      test('Shows correct average', async ({ page }) => {
+      test('Shows correct average', { tag: '@requires-ci' }, async ({ page }) => {
         await page.getByTestId('select-average').click()
         const section = page.getByTestId('average-graduation-times-section')
 
