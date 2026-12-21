@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 import type { Locator, Page } from 'playwright/test'
 
 import { CloseToGraduation } from '@/pages/CloseToGraduation'
@@ -16,8 +16,8 @@ import {
 
 const allBachelorStudentNumbers = Object.values(bachelorStudents).map(student => student.student.studentNumber)
 
-const table = (page: Page) => page.locator('[data-cy="close-to-graduation-table"]')
-const summary = (page: Page) => page.locator('[data-cy="close-to-graduation-filter-summary"]')
+const table = (page: Page) => page.getByTestId('close-to-graduation-table')
+const summary = (page: Page) => page.getByTestId('close-to-graduation-filter-summary')
 const bachelorTab = (page: Page) => page.getByRole('tab', { name: "Bachelor's programmes" })
 const masterTab = (page: Page) => page.getByRole('tab', { name: "Master's and licentiate's programmes" })
 
@@ -31,12 +31,12 @@ const expectStudentsShown = async (page: Page, shown: string[], total: number) =
 }
 
 const selectOption = async (page: Page, filterKey: string, optionText: string) => {
-  await page.locator(`[data-cy="${filterKey}-selector"] input`).click()
-  await page.locator(`[data-cy="${filterKey}-popper"]`).getByRole('option', { name: optionText }).click()
+  await page.getByTestId(`${filterKey}-selector`).locator(`input`).click()
+  await page.getByTestId(`${filterKey}-popper`).getByRole('option', { name: optionText }).click()
 }
 
 const toggle = (page: Page, filterKey: string, choice: 'All' | 'Yes' | 'No'): Locator =>
-  page.locator(`[data-cy="${filterKey}-toggle"]`).getByRole('button', { name: choice, exact: true })
+  page.getByTestId(`${filterKey}-toggle`).getByRole('button', { name: choice, exact: true })
 
 const mountPage = async (page: Page, mount: (component: React.JSX.Element) => Promise<Locator>, search = '') => {
   if (search) await page.evaluate(query => window.history.replaceState(null, '', `/?${query}`), search)
@@ -46,12 +46,13 @@ const mountPage = async (page: Page, mount: (component: React.JSX.Element) => Pr
 }
 
 test.describe('Close to graduation', () => {
+  test.use({ user: { roles: ['fullSisuAccess'] } })
+
   let response: CloseToGraduationResBody
 
   test.beforeEach(async ({ page, router }) => {
     response = closeToGraduationResponse
     await page.clock.setSystemTime('2026-03-06')
-    await router.route('**/api/login', route => route.fulfill({ json: { user: { roles: ['fullSisuAccess'] } } }))
     await router.route('**/api/semesters/codes', route => route.fulfill({ json: semestersResponse }))
     await router.route('**/api/close-to-graduation', route => route.fulfill({ json: response }))
   })
@@ -113,8 +114,8 @@ test.describe('Close to graduation', () => {
     )
     await expect(summary(page)).toContainText(facultyNames.science)
 
-    await page.locator('[data-cy="programme-selector"] input').click()
-    const programmeOptions = page.locator('[data-cy="programme-popper"]').getByRole('option')
+    await page.getByTestId('programme-selector').locator('input').click()
+    const programmeOptions = page.getByTestId('programme-popper').getByRole('option')
     await expect(programmeOptions).toHaveCount(2)
     await expect(programmeOptions.filter({ hasText: 'Oikeusnotaarin' })).toHaveCount(0)
   })
@@ -176,7 +177,7 @@ test.describe('Close to graduation', () => {
     await toggle(page, 'thesisCompleted', 'Yes').click()
     await expectStudentsShown(page, [bachelorStudents.computerScienceWithTrack.student.studentNumber], 3)
 
-    await page.locator('[data-cy="clear-filters"]').click()
+    await page.getByTestId('clear-filters').click()
     await expectStudentsShown(page, allBachelorStudentNumbers, 3)
     await expect(toggle(page, 'thesisCompleted', 'All')).toHaveAttribute('aria-pressed', 'true')
     await expect(summary(page)).toContainText('all faculties')

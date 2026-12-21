@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import type { Page } from 'playwright/test'
+import { test, expect } from '../../fixtures'
 
 import { PopulationSearchForm } from '@/components/PopulationSearch/PopulationSearchForm'
 import { ReduxWrapper } from '../../ReduxWrapper'
@@ -37,11 +38,12 @@ const nonDegreeEducations = {
   },
 }
 
-const programmeSelector = '[data-cy="population-programme-selector"] input'
+const programmeSelector = (page: Page) => page.getByTestId('population-programme-selector').locator('input')
 
 test.describe('PopulationSearchForm programme tabs', () => {
+  test.use({ user: { roles: ['admin'] } })
+
   test.beforeEach(async ({ router }) => {
-    await router.route('**/api/login', route => route.fulfill({ json: { user: { roles: ['admin'] } } }))
     await router.route('**/api/banners', route => route.fulfill({ json: {} }))
     await router.route('**/api/study-programme-pins', route => route.fulfill({ json: {} }))
     await router.route('**/api/populationstatistics/studyprogrammes', route =>
@@ -56,7 +58,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
     await mount(<ReduxWrapper component={<PopulationSearchForm />} />)
 
     await page.getByLabel('Hide pre-2017 programmes').uncheck()
-    await page.locator(programmeSelector).click()
+    await programmeSelector(page).click()
 
     const options = page.getByRole('option')
     await expect(options.filter({ hasText: 'Tietojenkäsittelytieteen kandiohjelma' })).toBeVisible()
@@ -69,7 +71,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
     await mount(<ReduxWrapper component={<PopulationSearchForm />} />)
 
     await page.getByLabel('Hide pre-2017 programmes').check()
-    await page.locator(programmeSelector).click()
+    await programmeSelector(page).click()
 
     const options = page.getByRole('option')
     await expect(options.filter({ hasText: 'Tietojenkäsittelytieteen kandiohjelma' })).toBeVisible()
@@ -86,7 +88,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
     await page.getByRole('tab', { name: 'Non-degree educations' }).click()
     await expect(page.getByLabel('Hide pre-2017 programmes')).toHaveCount(0)
 
-    await page.locator(programmeSelector).click()
+    await programmeSelector(page).click()
     const options = page.getByRole('option')
     await expect(options).toHaveCount(2)
     await expect(options.filter({ hasText: 'Erikoislääkärikoulutus' })).toBeVisible()
@@ -97,13 +99,13 @@ test.describe('PopulationSearchForm programme tabs', () => {
     await mount(<ReduxWrapper component={<PopulationSearchForm />} />)
 
     await page.getByRole('tab', { name: 'Non-degree educations' }).click()
-    await page.locator(programmeSelector).click()
+    await programmeSelector(page).click()
     await page.getByRole('option', { name: /Erikoistumiskoulutus/ }).click()
-    await expect(page.locator(programmeSelector)).toHaveValue('Erikoistumiskoulutus - 447000')
+    await expect(programmeSelector(page)).toHaveValue('Erikoistumiskoulutus - 447000')
     await expect(page.getByRole('button', { name: 'See class' })).toBeEnabled()
 
     await page.getByRole('tab', { name: 'Degree programmes' }).click()
-    await expect(page.locator(programmeSelector)).toHaveValue('')
+    await expect(programmeSelector(page)).toHaveValue('')
     await expect(page.getByRole('button', { name: 'See class' })).toBeDisabled()
   })
 
@@ -119,7 +121,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
     await mount(<ReduxWrapper component={<PopulationSearchForm />} />)
 
     await page.getByRole('tab', { name: 'Non-degree educations' }).click()
-    await page.locator(programmeSelector).click()
+    await programmeSelector(page).click()
     await page.getByRole('option', { name: /Erikoistumiskoulutus/ }).click()
     await page.getByRole('button', { name: 'See class' }).click()
 
@@ -131,7 +133,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
   test('includes no extra student groups for degree programmes', async ({ mount, page }) => {
     await mount(<ReduxWrapper component={<PopulationSearchForm />} />)
 
-    await page.locator(programmeSelector).click()
+    await programmeSelector(page).click()
     await page.getByRole('option', { name: /Tietojenkäsittelytieteen kandiohjelma/ }).click()
     await page.getByRole('button', { name: 'See class' }).click()
 
@@ -141,8 +143,9 @@ test.describe('PopulationSearchForm programme tabs', () => {
 })
 
 test.describe('PopulationSearchForm without full access', () => {
+  test.use({ user: { roles: [], programmeRights: [] } })
+
   const mountWithRights = async ({ router, mount }, filteredProgrammes: Record<string, unknown>) => {
-    await router.route('**/api/login', route => route.fulfill({ json: { user: { roles: [], programmeRights: [] } } }))
     await router.route('**/api/banners', route => route.fulfill({ json: {} }))
     await router.route('**/api/study-programme-pins', route => route.fulfill({ json: {} }))
     await router.route('**/api/populationstatistics/studyprogrammes', route =>
@@ -155,7 +158,7 @@ test.describe('PopulationSearchForm without full access', () => {
   test('hides the tabs when the user has no non-degree educations', async ({ router, mount, page }) => {
     await mountWithRights({ router, mount }, { KH50_005: degreeProgrammes.KH50_005 })
 
-    await page.locator(programmeSelector).click()
+    await programmeSelector(page).click()
     await expect(page.getByRole('option')).toHaveCount(1)
     await expect(page.getByRole('tab')).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Degree programme' })).toBeVisible()
@@ -171,13 +174,13 @@ test.describe('PopulationSearchForm without full access', () => {
       { KH50_005: degreeProgrammes.KH50_005, 320001: degreeProgrammes['320001'] }
     )
 
-    await page.locator(programmeSelector).click()
+    await programmeSelector(page).click()
     await expect(page.getByRole('option')).toHaveCount(1)
     await expect(page.getByRole('option', { name: /Erikoislääkärikoulutus/ })).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Degree programme' })).toHaveCount(0)
 
     await page.getByRole('tab', { name: 'Non-degree educations' }).click()
-    await page.locator(programmeSelector).click()
+    await programmeSelector(page).click()
     await expect(page.getByRole('option')).toHaveCount(1)
     await expect(page.getByRole('option', { name: /Erikoislääkärikoulutus/ })).toBeVisible()
   })

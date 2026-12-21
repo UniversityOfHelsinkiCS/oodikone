@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 import type { Page } from 'playwright/test'
 
 import type { FormattedStudent } from '@oodikone/shared/types'
@@ -22,12 +22,11 @@ const students = [
   student('006', '0', '1985-01-01', true),
 ]
 
-const card = (page: Page, key: string) => page.locator(`[data-cy="${key}-filter-card"]`)
-const shownStudents = (page: Page) => page.locator('[data-cy="filtered-student-numbers"] li')
-const resetAll = (page: Page) => page.locator('[data-cy="reset-all-filters"]')
+const card = (page: Page, key: string) => page.getByTestId(`${key}-filter-card`)
+const shownStudents = (page: Page) => page.getByTestId('filtered-student-numbers').locator('li')
+const resetAll = (page: Page) => page.getByTestId('reset-all-filters')
 
-const openCard = (page: Page, key: string) =>
-  page.locator(`[data-cy="${key}-header"]`).getByRole('button').first().click()
+const openCard = (page: Page, key: string) => page.getByTestId(`${key}-header`).getByRole('button').first().click()
 
 const selectGender = async (page: Page, option: string) => {
   await openCard(page, 'genderFilter')
@@ -42,9 +41,8 @@ const selectHetu = async (page: Page, option: string) => {
 }
 
 test.describe('FilterView', () => {
-  test.beforeEach(async ({ page, router }) => {
+  test.beforeEach(async ({ page }) => {
     await page.clock.setSystemTime('2026-06-15')
-    await router.route('**/api/login', route => route.fulfill({ json: { user: { roles: [] } } }))
   })
 
   test('shows every student when no filter is active', async ({ mount, page }) => {
@@ -61,7 +59,7 @@ test.describe('FilterView', () => {
   test('lists the filters alphabetically by title', async ({ mount, page }) => {
     await mount(<FilterViewWrapper students={students} />)
 
-    await expect(page.locator('[data-cy$="-header"]')).toHaveText(['Age', 'Gender', 'Personal identity code'])
+    await expect(page.getByTestId(/-header$/)).toHaveText(['Age', 'Gender', 'Personal identity code'])
   })
 
   test('counts the students of each option and filters by the selected one', async ({ mount, page }) => {
@@ -83,8 +81,8 @@ test.describe('FilterView', () => {
     await mount(<FilterViewWrapper students={students} />)
 
     await openCard(page, 'ageFilter')
-    await card(page, 'ageFilter').locator('[data-cy="FilterRangeStart"] input').fill('25')
-    await card(page, 'ageFilter').locator('[data-cy="FilterRangeEnd"] input').fill('32')
+    await card(page, 'ageFilter').getByTestId('FilterRangeStart').locator('input').fill('25')
+    await card(page, 'ageFilter').getByTestId('FilterRangeEnd').locator('input').fill('32')
 
     await expect(shownStudents(page)).toHaveText(['001', '002', '003'])
     await expect(card(page, 'ageFilter')).toHaveAttribute('data-active', 'true')
@@ -105,7 +103,7 @@ test.describe('FilterView', () => {
 
     await selectGender(page, 'Female (2)')
     await selectHetu(page, 'Has hetu')
-    await page.locator('[data-cy="genderFilter-clear"]').click()
+    await page.getByTestId('genderFilter-clear').click()
 
     await expect(card(page, 'genderFilter')).toHaveAttribute('data-active', 'false')
     await expect(shownStudents(page)).toHaveText(['001', '003', '004', '006'])
@@ -139,7 +137,7 @@ test.describe('FilterView', () => {
     await mount(<FilterViewWrapper students={students} />)
 
     await selectHetu(page, 'Does not have hetu')
-    await page.locator('[data-cy="hetuFilter-clear"]').click()
+    await page.getByTestId('hetuFilter-clear').click()
 
     await expect(card(page, 'hetuFilter').getByRole('radio', { name: 'All' })).toBeChecked()
     await expect(shownStudents(page)).toHaveCount(6)

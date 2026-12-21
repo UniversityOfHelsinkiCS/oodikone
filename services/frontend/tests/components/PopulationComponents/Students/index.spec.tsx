@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../../fixtures'
 
 import { PopulationStudentsWrapper } from './PopulationStudentsWrapper'
 
@@ -7,7 +7,6 @@ test.describe('PopulationStudents', () => {
     await router.route('**/api/populationstatistics/studyprogrammes', route =>
       route.fulfill({ json: { filteredProgrammes: {}, allProgrammes: {} } })
     )
-    await router.route('**/api/login', route => route.fulfill({ json: { user: { roles: [] } } }))
     await router.route('**/api/banners', route => route.fulfill({ json: [] }))
   })
 

@@ -1,18 +1,15 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 
 import { CourseStatistics } from '@/pages/CourseStatistics'
 import { SearchForm } from '@/pages/CourseStatistics/SearchForm'
 import { ReduxWrapper } from '../../ReduxWrapper'
 
 test.describe('Course statistics search', () => {
+  test.use({ user: { roles: ['admin'] } })
+
   test.beforeEach(async ({ page, router }) => {
     // Set time to spring 2026 so that curriculums work
     await page.clock.setSystemTime('2026-03-06')
-
-    void (await router.route('**/api/login', async route => {
-      const json = { user: { roles: ['admin'] } }
-      await route.fulfill({ json })
-    }))
 
     void (await router.route('**/api/courseyearlystats*', async route => {
       const json = {}
@@ -87,7 +84,7 @@ test.describe('Course statistics search', () => {
     await component.getByLabel('Code').fill('TKT')
     await expect(component).toContainText('Ohjelmoinnin jatkokurssi')
 
-    const toggle = component.locator('[data-cy="select-multiple-courses-toggle"]')
+    const toggle = component.getByTestId('select-multiple-courses-toggle')
     await expect(toggle).not.toBeChecked()
     await expect(component.getByRole('button', { name: 'Select all search results' })).toHaveCount(0)
 
@@ -116,12 +113,9 @@ test.describe('Course statistics search', () => {
 })
 
 test.describe('Course statistics', () => {
-  test.beforeEach(async ({ router }) => {
-    void (await router.route('**/api/login', async route => {
-      const json = { user: { roles: ['admin'] } }
-      await route.fulfill({ json })
-    }))
+  test.use({ user: { roles: ['admin'] } })
 
+  test.beforeEach(async ({ router }) => {
     void (await router.route('**/api/courseyearlystats*', async route => {
       const json = {}
       void (await route.fulfill({ json }))

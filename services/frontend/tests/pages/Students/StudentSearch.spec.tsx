@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 import type { Page } from 'playwright/test'
 
 import { StudentSearchWrapper } from './Wrappers'
@@ -32,7 +32,6 @@ test.describe('StudentSearch', () => {
 
   test.beforeEach(async ({ router }) => {
     searchTerms = []
-    await router.route('**/api/login', route => route.fulfill({ json: { user: { roles: [] } } }))
     await router.route('**/api/students/?searchTerm=*', route => {
       const searchTerm = new URL(route.request().url()).searchParams.get('searchTerm') ?? ''
       searchTerms.push(searchTerm)
@@ -40,7 +39,7 @@ test.describe('StudentSearch', () => {
     })
   })
 
-  const search = (page: Page, value: string) => page.locator('[data-cy="student-search"] input').fill(value)
+  const search = (page: Page, value: string) => page.getByTestId('student-search').locator('input').fill(value)
 
   test('asks for a more accurate name under four characters', async ({ mount, page }) => {
     await mount(<StudentSearchWrapper />)
@@ -83,7 +82,7 @@ test.describe('StudentSearch', () => {
     await mount(<StudentSearchWrapper />)
 
     await search(page, 'Testinen')
-    await page.locator('[data-cy="toggleStudentNames"]').click()
+    await page.getByTestId('toggleStudentNames').click()
     await expect(page.locator('thead th')).toHaveText([
       'Last name',
       'First names',

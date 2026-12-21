@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 
 import { DegreeCoursesTabWrapper } from './DegreeCoursesTabWrapper'
 
@@ -16,7 +16,6 @@ const emptyYears = { yearOne: [], yearTwo: [], yearThree: [], yearFour: [], year
 
 test.describe('DegreeCoursesTab', () => {
   test.beforeEach(async ({ router }) => {
-    await router.route('**/api/login', route => route.fulfill({ json: { user: { roles: [] } } }))
     await router.route('**/api/banners', route => route.fulfill({ json: [] }))
     await router.route('**/api/populationstatistics/studyprogrammes', route =>
       route.fulfill({
@@ -55,29 +54,29 @@ test.describe('DegreeCoursesTab', () => {
     const component = await mount(<DegreeCoursesTabWrapper programme="KH50_001" />)
 
     await expect(component.getByRole('alert')).toContainText(/non-personal|eivät ole henkilökohtaisia/)
-    await expect(component.locator('[data-cy="criteria-panel"] [data-cy="curriculum-section"]')).toBeVisible()
+    await expect(component.getByTestId('criteria-panel').getByTestId('curriculum-section')).toBeVisible()
     await expect(component.getByRole('tab')).toHaveText(['Progress tab criteria', 'Course & module visibility'])
     await expect(component.getByRole('tab', { name: 'Progress tab criteria' })).toHaveAttribute('aria-selected', 'true')
-    await expect(component.locator('[data-cy="credit-criteria-section"]')).toBeVisible()
-    await expect(component.locator('[data-cy="visibility-panel"]')).toBeHidden()
+    await expect(component.getByTestId('credit-criteria-section')).toBeVisible()
+    await expect(component.getByTestId('visibility-panel')).toBeHidden()
   })
 
   test('opens the given tab and still allows switching to the other one', async ({ mount }) => {
     const component = await mount(<DegreeCoursesTabWrapper initialTab="visibility" programme="KH50_001" />)
 
-    await expect(component.locator('[data-cy="visibility-panel"]')).toBeVisible()
-    await expect(component.locator('[data-cy="criteria-panel"]')).toBeHidden()
-    await expect(component.locator('[data-cy="visibility-panel"] [data-cy="curriculum-section"]')).toBeVisible()
+    await expect(component.getByTestId('visibility-panel')).toBeVisible()
+    await expect(component.getByTestId('criteria-panel')).toBeHidden()
+    await expect(component.getByTestId('visibility-panel').getByTestId('curriculum-section')).toBeVisible()
 
     await component.getByRole('tab', { name: 'Progress tab criteria' }).click()
 
-    await expect(component.locator('[data-cy="criteria-panel"]')).toBeVisible()
-    await expect(component.locator('[data-cy="visibility-panel"]')).toBeHidden()
+    await expect(component.getByTestId('criteria-panel')).toBeVisible()
+    await expect(component.getByTestId('visibility-panel')).toBeHidden()
   })
 
   test('keeps visibility changes when switching tabs', async ({ mount }) => {
     const component = await mount(<DegreeCoursesTabWrapper initialTab="visibility" programme="KH50_001" />)
-    const visibilityPanel = component.locator('[data-cy="visibility-panel"]')
+    const visibilityPanel = component.getByTestId('visibility-panel')
 
     await visibilityPanel.getByText('Basic studies').click()
     await visibilityPanel.getByRole('checkbox', { name: 'Show Calculus I' }).uncheck()
@@ -90,9 +89,9 @@ test.describe('DegreeCoursesTab', () => {
   test('has no tabs for a programme without progress criteria', async ({ mount }) => {
     const component = await mount(<DegreeCoursesTabWrapper programme="MH50_001" />)
 
-    await expect(component.locator('[data-cy="visibility-panel"]')).toBeVisible()
+    await expect(component.getByTestId('visibility-panel')).toBeVisible()
     await expect(component.getByRole('tab')).toHaveCount(0)
-    await expect(component.locator('[data-cy="credit-criteria-section"]')).toHaveCount(0)
+    await expect(component.getByTestId('credit-criteria-section')).toHaveCount(0)
   })
 
   test('combined programme shows both curriculums in one table', async ({ mount, router }) => {
@@ -116,14 +115,14 @@ test.describe('DegreeCoursesTab', () => {
       })
     )
     const component = await mount(<DegreeCoursesTabWrapper programme="KH90_001" />)
-    const criteriaPanel = component.locator('[data-cy="criteria-panel"]')
+    const criteriaPanel = component.getByTestId('criteria-panel')
 
-    await expect(criteriaPanel.locator('[data-cy="degree-course-table"]')).toHaveCount(1)
-    await expect(criteriaPanel.locator('[data-cy="programme-row-KH90_001"]')).toContainText(
+    await expect(criteriaPanel.getByTestId('degree-course-table')).toHaveCount(1)
+    await expect(criteriaPanel.getByTestId('programme-row-KH90_001')).toContainText(
       /Lääketieteen kandiohjelma|Medicine \(bachelor\)/
     )
     // Programme without a known name falls back to its code
-    await expect(criteriaPanel.locator('[data-cy="programme-row-MH90_001"]')).toHaveText('MH90_001 (MH90_001)')
+    await expect(criteriaPanel.getByTestId('programme-row-MH90_001')).toHaveText('MH90_001 (MH90_001)')
     await expect(criteriaPanel.getByText('Basic studies')).toBeVisible()
     await expect(criteriaPanel.getByText('Clinical studies')).toBeVisible()
     await expect(criteriaPanel.getByRole('columnheader', { name: 'Year 6' })).toBeVisible()
@@ -147,13 +146,13 @@ test.describe('DegreeCoursesTab', () => {
     })
     const component = await mount(<DegreeCoursesTabWrapper programme="KH50_001" />)
 
-    await expect(component.locator('[data-cy="degree-settings-loading"]')).toBeVisible()
+    await expect(component.getByTestId('degree-settings-loading')).toBeVisible()
     await expect(component.getByRole('tab')).toHaveCount(0)
 
     releaseCurriculum()
 
     await expect(component.getByRole('tab', { name: 'Progress tab criteria' })).toBeVisible()
-    await expect(component.locator('[data-cy="degree-settings-loading"]')).toHaveCount(0)
+    await expect(component.getByTestId('degree-settings-loading')).toHaveCount(0)
   })
 
   test('tells when the programme has no curriculum', async ({ mount, router }) => {
@@ -161,7 +160,7 @@ test.describe('DegreeCoursesTab', () => {
     const component = await mount(<DegreeCoursesTabWrapper programme="KH50_001" />)
 
     await expect(component.getByText('No curriculum found for this programme')).toBeVisible()
-    await expect(component.locator('[data-cy="degree-settings-loading"]')).toHaveCount(0)
+    await expect(component.getByTestId('degree-settings-loading')).toHaveCount(0)
   })
 
   test('shows an error when loading fails', async ({ mount, router }) => {
@@ -169,6 +168,6 @@ test.describe('DegreeCoursesTab', () => {
     const component = await mount(<DegreeCoursesTabWrapper programme="KH50_001" />)
 
     await expect(component.getByText('Something went wrong, please try refreshing the page')).toBeVisible()
-    await expect(component.locator('[data-cy="degree-settings-loading"]')).toHaveCount(0)
+    await expect(component.getByTestId('degree-settings-loading')).toHaveCount(0)
   })
 })

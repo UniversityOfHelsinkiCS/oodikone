@@ -1,9 +1,7 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 
 import { basicStats, creditStats, faculty, thesisStats } from './fixtures'
 import { BasicInformationTabWrapper } from './Wrappers'
-
-const byDataCy = (cypress: string) => `[data-cy="${cypress}"]`
 
 const isAcademicYear = (url: string) => new URL(url).searchParams.get('year_type') === 'ACADEMIC_YEAR'
 
@@ -17,7 +15,6 @@ const sections = [
 test.describe('Faculty basic information tab', () => {
   test.beforeEach(async ({ mount, page, router }) => {
     await page.clock.setSystemTime('2024-10-01')
-    await router.route('**/api/login', route => route.fulfill({ json: { user: { roles: [] } } }))
     await router.route('**/api/populationstatistics/studyprogrammes', route => route.fulfill({ json: {} }))
     await router.route('**/api/faculties/*/basicstats*', route =>
       route.fulfill({ json: basicStats(isAcademicYear(route.request().url())) })
@@ -38,8 +35,8 @@ test.describe('Faculty basic information tab', () => {
     ]
 
     for (const [cypress, text] of infoBoxes) {
-      await page.locator(byDataCy(`${cypress}-info-box-button`)).click()
-      await expect(page.locator(byDataCy(`${cypress}-info-box-content`))).toContainText(text)
+      await page.getByTestId(`${cypress}-info-box-button`).click()
+      await expect(page.getByTestId(`${cypress}-info-box-content`)).toContainText(text)
       await page.getByLabel('close-infobox').click()
     }
   })
@@ -47,16 +44,16 @@ test.describe('Faculty basic information tab', () => {
   test('shows all graphs and tables', async ({ page }) => {
     for (const section of sections) {
       const graph = section.startsWith('credits') ? 'stacked-bar-chart' : 'line-graph'
-      await expect(page.locator(byDataCy(`${section}-${graph}-section`))).toBeVisible()
-      await expect(page.locator(byDataCy(`${section}-interactive-data-table`))).toBeVisible()
+      await expect(page.getByTestId(`${section}-${graph}-section`)).toBeVisible()
+      await expect(page.getByTestId(`${section}-interactive-data-table`)).toBeVisible()
     }
   })
 
   test('year toggle switches between academic and calendar years', async ({ page }) => {
-    const tables = sections.map(section => page.locator(byDataCy(`${section}-interactive-data-table`)))
+    const tables = sections.map(section => page.getByTestId(`${section}-interactive-data-table`))
     for (const table of tables) await expect(table).toContainText('2022 - 2023')
 
-    await page.locator(byDataCy('year-toggle')).click()
+    await page.getByTestId('year-toggle').click()
     for (const table of tables) {
       await expect(table).toContainText('2022')
       await expect(table).not.toContainText('2022 - 2023')
@@ -64,16 +61,16 @@ test.describe('Faculty basic information tab', () => {
   })
 
   test('programme toggle shows the programmes info', async ({ page }) => {
-    const programmesInfo = page.locator(byDataCy('faculty-programmes-shown-info'))
+    const programmesInfo = page.getByTestId('faculty-programmes-shown-info')
     await expect(programmesInfo).toBeHidden()
-    await page.locator(byDataCy('programme-toggle')).click()
+    await page.getByTestId('programme-toggle').click()
     await expect(programmesInfo).toBeVisible()
   })
 
   test('study rights toggle shows the special study rights info', async ({ page }) => {
-    const specialsInfo = page.locator(byDataCy('faculty-exclude-specials-info'))
+    const specialsInfo = page.getByTestId('faculty-exclude-specials-info')
     await expect(specialsInfo).toBeHidden()
-    await page.locator(byDataCy('study-right-toggle')).click()
+    await page.getByTestId('study-right-toggle').click()
     await expect(specialsInfo).toBeVisible()
   })
 })

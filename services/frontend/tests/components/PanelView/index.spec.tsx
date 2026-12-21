@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 
 import { PanelViewWrapper } from './PanelViewWrapper'
 
@@ -28,7 +28,7 @@ test('copy link button copies a panel link without toggling the panel', async ({
   await mount(<PanelViewWrapper />)
   await page.evaluate(mockClipboard)
 
-  await page.locator('[data-cy="students-copy-link-button"]').click()
+  await page.getByTestId('students-copy-link-button').click()
 
   await expect(page.getByText('Copied link to panel')).toBeVisible()
   const copied = await page.evaluate(() => (window as WindowWithCopiedText).copiedText ?? '')
@@ -60,8 +60,8 @@ test('clicking the empty space at the right of the header toggles the panel', as
   if (!box) throw new Error('Panel header is not visible')
 
   // The link button sits right after the title, not at the far edge of the header
-  const titleBox = await page.locator('[data-cy="Students (12)"]').boundingBox()
-  const linkBox = await page.locator('[data-cy="students-copy-link-button"]').boundingBox()
+  const titleBox = await page.getByTestId('Students (12)').boundingBox()
+  const linkBox = await page.getByTestId('students-copy-link-button').boundingBox()
   if (!titleBox || !linkBox) throw new Error('Title or link button is not visible')
   expect(linkBox.x - (titleBox.x + titleBox.width)).toBeLessThan(40)
 
@@ -76,8 +76,8 @@ test('the copy link button is outside the panel heading', async ({ mount, page }
   await mount(<PanelViewWrapper />)
 
   await expect(page.locator('#students h3')).toHaveText('Students (12)')
-  await expect(page.locator('#students h3 [data-cy="students-copy-link-button"]')).toHaveCount(0)
-  await expect(page.locator('#students [data-cy="students-copy-link-button"]')).toBeVisible()
+  await expect(page.locator('#students h3').getByTestId('students-copy-link-button')).toHaveCount(0)
+  await expect(page.locator('#students').getByTestId('students-copy-link-button')).toBeVisible()
 })
 
 test('view link opens the linked panel on the linked tab', async ({ mount, page }) => {
@@ -99,10 +99,10 @@ test('panel links include only the current tab of that panel', async ({ mount, p
   await expect.poll(() => new URL(page.url()).searchParams.has('view')).toBe(false)
   expect(new URL(page.url()).searchParams.get('years')).toBe('2020')
 
-  await page.locator('[data-cy="credit-statistics-copy-link-button"]').click()
+  await page.getByTestId('credit-statistics-copy-link-button').click()
   expect((await copiedLink()).searchParams.get('view')).toBe('credit-statistics.second')
 
-  await page.locator('[data-cy="students-copy-link-button"]').click()
+  await page.getByTestId('students-copy-link-button').click()
   const otherLink = await copiedLink()
   expect(otherLink.searchParams.get('view')).toBe('students')
   expect(otherLink.searchParams.get('years')).toBe('2020')
@@ -132,7 +132,7 @@ test('copy link shows an error when the clipboard is not available', async ({ mo
     })
   )
 
-  await page.locator('[data-cy="students-copy-link-button"]').click()
+  await page.getByTestId('students-copy-link-button').click()
   await expect(page.getByText('Could not copy the link to the panel')).toBeVisible()
 })
 

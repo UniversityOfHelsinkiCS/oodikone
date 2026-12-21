@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 
 import { SectionWrapper } from './SectionWrapper'
 
@@ -17,7 +17,7 @@ test('titled section gets an id and a copy link button', async ({ mount, page })
     })
   })
 
-  await expect(page.locator('[data-cy="test-section"]')).toHaveAttribute('id', 'master-students')
+  await expect(page.getByTestId('test-section')).toHaveAttribute('id', 'master-students')
   await page.getByRole('button', { name: 'Copy link to this section' }).click()
 
   await expect(page.getByText('Copied link to section')).toBeVisible()

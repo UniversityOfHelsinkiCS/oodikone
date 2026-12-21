@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 
 import { StudyProgrammeSelector } from '@/pages/StudyProgramme/StudyProgrammeSelector'
 import { ReduxWrapper } from '../../ReduxWrapper'
@@ -123,6 +123,8 @@ const testProgrammes = {
 }
 
 test.describe('StudyProgrammeSelector', () => {
+  test.use({ user: { roles: ['admin'] } })
+
   test.beforeEach(async ({ page, router }) => {
     // Set time to spring 2026 so that curriculums work
     await page.clock.setSystemTime('2026-03-06')
@@ -156,11 +158,6 @@ test.describe('StudyProgrammeSelector', () => {
 
     void (await router.route('**/api/banners', async route => {
       const json = {}
-      await route.fulfill({ json })
-    }))
-
-    void (await router.route('**/api/login', async route => {
-      const json = { user: { roles: ['admin'] } }
       await route.fulfill({ json })
     }))
   })

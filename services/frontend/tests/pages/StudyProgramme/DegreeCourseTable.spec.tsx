@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 
 import { DegreeCourseTableWrapper } from './DegreeCourseTableWrapper'
 
@@ -9,7 +9,6 @@ test.describe('DegreeCourseTable', () => {
   test.beforeEach(async ({ router }) => {
     criteriaRequests = []
     exclusionRequests = []
-    await router.route('**/api/login', route => route.fulfill({ json: { user: { roles: [] } } }))
     await router.route('**/api/banners', route => route.fulfill({ json: [] }))
     await router.route('**/api/programme-criteria/courses', route => {
       criteriaRequests.push(route.request().postDataJSON())
@@ -34,13 +33,13 @@ test.describe('DegreeCourseTable', () => {
       'Year 3',
     ])
     await expect(component.getByText('1 / 2')).toBeVisible()
-    await expect(component.locator('[data-cy^="programme-row-"]')).toHaveCount(0)
+    await expect(component.getByTestId(/^programme-row-/)).toHaveCount(0)
   })
 
   test('combined programme shows both curriculums in one table, first programme first', async ({ mount, page }) => {
     const component = await mount(<DegreeCourseTableWrapper combined studyProgramme="KH90_001" />)
 
-    await expect(page.locator('[data-cy="degree-course-table"]')).toHaveCount(1)
+    await expect(page.getByTestId('degree-course-table')).toHaveCount(1)
     await expect(component.getByRole('columnheader', { name: 'Year 6' })).toBeVisible()
     await expect(component.locator('tbody tr')).toHaveText([
       'First programme (KH90_001)',

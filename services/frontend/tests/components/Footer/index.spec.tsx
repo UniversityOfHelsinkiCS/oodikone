@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/experimental-ct-react'
+import { test, expect } from '../../fixtures'
 import { Footer } from '@/components/Footer/index'
 
 test('should work', async ({ mount }) => {
