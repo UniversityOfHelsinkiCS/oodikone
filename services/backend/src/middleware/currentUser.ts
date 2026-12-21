@@ -36,7 +36,7 @@ export default async (req: Request, _: Response, next: NextFunction) => {
     uid: username,
   } = req.headers as Headers
 
-  if (req.path === `${baseUrl}/health`) {
+  if (req.path === `${baseUrl}/health` || req.path === `${baseUrl}/time`) {
     next()
     return
   }

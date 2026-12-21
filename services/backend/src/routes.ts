@@ -38,6 +38,7 @@ import teachers from './routes/teachers'
 import university from './routes/university'
 import updater from './routes/updater'
 import users from './routes/users'
+import time from './routes/time'
 
 const routes = (app: Express, url: string) => {
   app.use(cors({ credentials: true, origin: frontUrl }))
@@ -76,6 +77,7 @@ const routes = (app: Express, url: string) => {
   app.use(`${url}/curriculum-periods`, curriculumPeriods)
   app.use(`${url}/newsletter`, auth.roles(['admin']), newsletter)
   app.use(`${url}/health`, health)
+  app.use(`${url}/time`, time)
   app.get('', (_, res) => {
     res.status(404).json({ error: 'unknown endpoint' })
   })
