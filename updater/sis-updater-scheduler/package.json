@@ -4,7 +4,9 @@
   "scripts": {
     "build": "tsc",
     "start": "node ./dist/src/index.js",
-    "dev": "nodemon --exec \"node --import tsx ./src/index.ts\" --ext ts,js,json --watch src"
+    "dev": "nodemon --exec \"node --import tsx ./src/index.ts\" --ext ts,js,json --watch src",
+    "test": "vitest run",
+    "test:services": "vitest run ./tests/services"
   },
   "dependencies": {
     "bullmq": "6.7.12",
@@ -26,6 +28,7 @@
     "@types/pg": "^8.18.0",
     "nodemon": "3.1.14",
     "tsx": "^4.19.4",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "5.1.2"
   }
 }
