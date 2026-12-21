@@ -5,7 +5,7 @@ import { GraphStat } from '@oodikone/shared/types/studyProgramme'
 type Info = {
   graphStats: GraphStat[]
   programmeTableStats: Record<string, number[][]>
-  tableStats: number[][]
+  tableStats: (number | string)[][]
   titles: string[]
 }
 
@@ -42,7 +42,7 @@ export type GetFacultyThesisStatsResponse = {
   id: string
   programmeNames: Record<string, NameWithCode>
   programmeTableStats: Record<string, number[][]>
-  tableStats: number[][]
+  tableStats: (number | string)[][]
   titles: string[]
   years: number[]
 }
