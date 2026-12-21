@@ -145,21 +145,6 @@ test.describe('StudyProgrammeSelector', () => {
 
       void (await route.fulfill({ json }))
     }))
-
-    void (await router.route('**/api/study-programme-pins', async route => {
-      const json = {}
-      void (await route.fulfill({ json }))
-    }))
-
-    void (await router.route('**/api/study-programme-pins', async route => {
-      const json = {}
-      await route.fulfill({ json })
-    }))
-
-    void (await router.route('**/api/banners', async route => {
-      const json = {}
-      await route.fulfill({ json })
-    }))
   })
 
   test('should mount correctly', async ({ mount }) => {

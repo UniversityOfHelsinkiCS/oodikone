@@ -16,7 +16,6 @@ const emptyYears = { yearOne: [], yearTwo: [], yearThree: [], yearFour: [], year
 
 test.describe('DegreeCoursesTab', () => {
   test.beforeEach(async ({ router }) => {
-    await router.route('**/api/banners', route => route.fulfill({ json: [] }))
     await router.route('**/api/populationstatistics/studyprogrammes', route =>
       route.fulfill({
         json: {

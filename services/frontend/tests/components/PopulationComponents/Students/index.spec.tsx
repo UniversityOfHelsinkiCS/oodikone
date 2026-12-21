@@ -7,7 +7,6 @@ test.describe('PopulationStudents', () => {
     await router.route('**/api/populationstatistics/studyprogrammes', route =>
       route.fulfill({ json: { filteredProgrammes: {}, allProgrammes: {} } })
     )
-    await router.route('**/api/banners', route => route.fulfill({ json: [] }))
   })
 
   test('shows the Progress tab for a single year of a bachelor programme', async ({ mount, page }) => {

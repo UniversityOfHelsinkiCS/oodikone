@@ -44,8 +44,6 @@ test.describe('PopulationSearchForm programme tabs', () => {
   test.use({ user: { roles: ['admin'] } })
 
   test.beforeEach(async ({ router }) => {
-    await router.route('**/api/banners', route => route.fulfill({ json: {} }))
-    await router.route('**/api/study-programme-pins', route => route.fulfill({ json: {} }))
     await router.route('**/api/populationstatistics/studyprogrammes', route =>
       route.fulfill({ json: { allProgrammes: degreeProgrammes, filteredProgrammes: degreeProgrammes } })
     )
@@ -146,8 +144,6 @@ test.describe('PopulationSearchForm without full access', () => {
   test.use({ user: { roles: [], programmeRights: [] } })
 
   const mountWithRights = async ({ router, mount }, filteredProgrammes: Record<string, unknown>) => {
-    await router.route('**/api/banners', route => route.fulfill({ json: {} }))
-    await router.route('**/api/study-programme-pins', route => route.fulfill({ json: {} }))
     await router.route('**/api/populationstatistics/studyprogrammes', route =>
       route.fulfill({ json: { allProgrammes: degreeProgrammes, filteredProgrammes } })
     )

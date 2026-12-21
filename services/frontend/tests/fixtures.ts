@@ -9,6 +9,8 @@ type MockUser = {
 type Fixtures = {
   user: MockUser
   mockLogin: void
+  mockBanners: void
+  mockStudyProgrammePins: void
 }
 
 export const test = base.extend<Fixtures>({
@@ -16,6 +18,20 @@ export const test = base.extend<Fixtures>({
   mockLogin: [
     async ({ router, user }, use) => {
       await router.route('**/api/login', route => route.fulfill({ json: { user } }))
+      await use()
+    },
+    { auto: true },
+  ],
+  mockBanners: [
+    async ({ router }, use) => {
+      await router.route('**/api/banners', route => route.fulfill({ json: [] }))
+      await use()
+    },
+    { auto: true },
+  ],
+  mockStudyProgrammePins: [
+    async ({ router }, use) => {
+      await router.route('**/api/study-programme-pins', route => route.fulfill({ json: { studyProgrammes: [] } }))
       await use()
     },
     { auto: true },

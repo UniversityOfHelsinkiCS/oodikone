@@ -9,7 +9,6 @@ test.describe('DegreeCourseTable', () => {
   test.beforeEach(async ({ router }) => {
     criteriaRequests = []
     exclusionRequests = []
-    await router.route('**/api/banners', route => route.fulfill({ json: [] }))
     await router.route('**/api/programme-criteria/courses', route => {
       criteriaRequests.push(route.request().postDataJSON())
       return route.fulfill({ json: {} })
