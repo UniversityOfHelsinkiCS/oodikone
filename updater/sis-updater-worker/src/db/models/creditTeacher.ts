@@ -1,44 +1,27 @@
-import { Model, DATE, STRING } from 'sequelize'
+import { Column, CreatedAt, DataType, ForeignKey, Model, Table, UpdatedAt } from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+import { Credit } from './credit'
+import { Teacher } from './teacher'
 
-class CreditTeacher extends Model {
-  [key: string]: any
+@Table({
+  underscored: false,
+  modelName: 'credit_teacher',
+  tableName: 'credit_teachers',
+})
+export class CreditTeacher extends Model {
+  @ForeignKey(() => Credit)
+  @Column(DataType.STRING)
+  declare credit_id: string
+
+  @ForeignKey(() => Teacher)
+  @Column(DataType.STRING)
+  declare teacher_id: string
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
 }
-
-CreditTeacher.init(
-  {
-    credit_id: {
-      type: STRING,
-      references: {
-        model: 'credit',
-        key: 'id',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-    },
-    teacher_id: {
-      type: STRING,
-      references: {
-        model: 'teacher',
-        key: 'id',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    underscored: false,
-    sequelize: dbConnections.sequelize,
-    modelName: 'credit_teacher',
-    tableName: 'credit_teachers',
-  }
-)
-
-export default CreditTeacher

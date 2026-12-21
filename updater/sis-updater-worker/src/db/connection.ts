@@ -1,6 +1,7 @@
 import { EventEmitter } from 'events'
 import knex, { type Knex } from 'knex'
 import { Sequelize } from 'sequelize'
+import { Sequelize as SequelizeTypescript } from 'sequelize-typescript'
 import { Umzug, SequelizeStorage } from 'umzug'
 
 import {
@@ -17,6 +18,7 @@ import {
 } from '../config'
 import logger from '../utils/logger'
 import { lock } from '../utils/redis'
+import { models } from './models/index'
 
 class DbConnections extends EventEmitter {
   RETRY_ATTEMPTS = 15
@@ -24,12 +26,11 @@ class DbConnections extends EventEmitter {
   seqConnection = false
   /** @type {import('knex').Knex | undefined} */
   knex!: Knex
-  /** @type {import('sequelize').Sequelize | undefined} */
-  sequelize: Sequelize
+  sequelize: SequelizeTypescript
 
   constructor() {
     super()
-    this.sequelize = new Sequelize(DB_URL!, {
+    this.sequelize = new SequelizeTypescript(DB_URL!, {
       dialect: 'postgres',
       pool: {
         max: 25,
@@ -39,6 +40,7 @@ class DbConnections extends EventEmitter {
       },
       logging: false,
       password: SIS_PASSWORD,
+      models,
     })
   }
 

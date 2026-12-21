@@ -1,5 +1,5 @@
 import { dbConnections } from '@/db/connection'
-import Student from '@/db/models/student'
+import { Student } from '@/db/models/index'
 import logger from '@/utils/logger'
 import { redisClient } from '@/utils/redis'
 

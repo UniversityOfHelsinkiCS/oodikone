@@ -1,33 +1,23 @@
-import { Model, DATE, INTEGER, JSONB } from 'sequelize'
+import { Column, CreatedAt, DataType, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+@Table({
+  underscored: true,
+  modelName: 'credit_type',
+  tableName: 'credit_types',
+})
+export class CreditType extends Model {
+  @PrimaryKey
+  @Column(DataType.INTEGER)
+  declare credittypecode: number
 
-class CreditType extends Model {
-  [key: string]: any
+  @Column(DataType.JSONB)
+  declare name: Record<string, string>
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
 }
-
-CreditType.init(
-  {
-    credittypecode: {
-      primaryKey: true,
-      type: INTEGER,
-    },
-    name: {
-      type: JSONB,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    underscored: true,
-    sequelize: dbConnections.sequelize,
-    modelName: 'credit_type',
-    tableName: 'credit_types',
-  }
-)
-
-export default CreditType

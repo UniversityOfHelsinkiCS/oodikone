@@ -1,35 +1,17 @@
-import { Model, STRING } from 'sequelize'
+import { Column, DataType, Model, PrimaryKey, Table } from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+@Table({
+  underscored: false,
+  timestamps: false,
+  modelName: 'studyplan_course',
+  tableName: 'studyplan_course',
+})
+export class StudyplanCourse extends Model {
+  @PrimaryKey
+  @Column({ type: DataType.STRING, allowNull: false })
+  declare studyplan_id: string
 
-class StudyplanCourse extends Model {}
-
-StudyplanCourse.init(
-  {
-    studyplan_id: {
-      primaryKey: true,
-      type: STRING,
-      references: {
-        model: 'studyplan',
-        key: 'id',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-      allowNull: false,
-    },
-    course_id: {
-      primaryKey: true,
-      type: STRING,
-      allowNull: false,
-    },
-  },
-  {
-    underscored: false,
-    timestamps: false,
-    sequelize: dbConnections.sequelize,
-    modelName: 'studyplan_course',
-    tableName: 'studyplan_course',
-  }
-)
-
-export default StudyplanCourse
+  @PrimaryKey
+  @Column({ type: DataType.STRING, allowNull: false })
+  declare course_id: string
+}

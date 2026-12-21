@@ -1,70 +1,90 @@
-import { Model, ARRAY, DATE, INTEGER, JSONB, STRING, TEXT } from 'sequelize'
+import {
+  BelongsTo,
+  BelongsToMany,
+  Column,
+  CreatedAt,
+  DataType,
+  ForeignKey,
+  Model,
+  PrimaryKey,
+  Table,
+  UpdatedAt,
+} from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+import { Organization } from './organization'
+import { ProgrammeModuleChild } from './programmeModuleChild'
 
-class ProgrammeModule extends Model {
-  [key: string]: any
+@Table({
+  underscored: true,
+  modelName: 'programme_module',
+  tableName: 'programme_modules',
+})
+export class ProgrammeModule extends Model {
+  @PrimaryKey
+  @Column(DataType.STRING)
+  declare id: string
+
+  @BelongsToMany(() => ProgrammeModule, {
+    as: 'parents',
+    through: () => ProgrammeModuleChild,
+    foreignKey: 'parentId',
+    otherKey: 'childId',
+  })
+  declare parents: ProgrammeModule[]
+
+  @BelongsToMany(() => ProgrammeModule, {
+    as: 'children',
+    through: () => ProgrammeModuleChild,
+    foreignKey: 'childId',
+    otherKey: 'parentId',
+  })
+  declare children: ProgrammeModule[]
+
+  @Column(DataType.STRING)
+  declare group_id: string
+
+  @Column(DataType.STRING)
+  declare code: string
+
+  @Column(DataType.JSONB)
+  declare name: Record<string, string>
+
+  @Column(DataType.STRING)
+  declare type: string
+
+  @Column(DataType.INTEGER)
+  declare order: number
+
+  @Column(DataType.STRING)
+  declare studyLevel: string
+
+  @ForeignKey(() => Organization)
+  @Column(DataType.STRING)
+  declare organization_id: string
+
+  @BelongsTo(() => Organization, { foreignKey: 'organization_id' })
+  declare organization: Organization
+
+  @Column(DataType.DATE)
+  declare valid_from: Date
+
+  @Column(DataType.DATE)
+  declare valid_to: Date
+
+  @Column(DataType.ARRAY(DataType.TEXT))
+  declare curriculum_period_ids: string[]
+
+  @Column(DataType.STRING)
+  declare degreeProgrammeType: string
+
+  @Column(DataType.INTEGER)
+  declare minimumCredits: number
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date
 }
-
-ProgrammeModule.init(
-  {
-    id: {
-      primaryKey: true,
-      type: STRING,
-    },
-    group_id: {
-      type: STRING,
-    },
-    code: {
-      type: STRING,
-    },
-    name: {
-      type: JSONB,
-    },
-    type: {
-      type: STRING,
-    },
-    order: {
-      type: INTEGER,
-    },
-    studyLevel: {
-      type: STRING,
-    },
-    organization_id: {
-      type: STRING,
-      references: {
-        model: 'organization',
-        key: 'id',
-      },
-    },
-    valid_from: {
-      type: DATE,
-    },
-    valid_to: {
-      type: DATE,
-    },
-    curriculum_period_ids: {
-      type: ARRAY(TEXT),
-    },
-    degreeProgrammeType: {
-      type: STRING,
-    },
-    minimumCredits: {
-      type: INTEGER,
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    underscored: true,
-    sequelize: dbConnections.sequelize,
-    modelName: 'programme_module',
-    tableName: 'programme_modules',
-  }
-)
-
-export default ProgrammeModule
