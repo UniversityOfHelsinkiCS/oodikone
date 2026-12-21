@@ -221,7 +221,7 @@ export const scheduleProgrammes = async () => {
   `
 
   const entityIds = await knex('modules')
-    .where({ document_state: 'ACTIVE' })
+    .where(documentState => documentState.where({ document_state: 'ACTIVE' }).orWhere({ document_state: null }))
     .andWhere(rootModules =>
       rootModules
         .where({ type: 'DegreeProgramme' })
