@@ -477,17 +477,17 @@ jobs:
             spec: e2e/Course_statistics/
           - name: 'Degree programme overview'
             spec: e2e/Degree_programme_overview/
-          - name: 'faculty statistics'
+          - name: 'Faculty statistics'
             spec: e2e/Faculty_statistics/
           - name: 'Teachers'
             spec: e2e/Teachers/
           - name: 'Users'
             spec: e2e/Users/
           - name: 'Access rights'
-            spec: e2e/Routes/
+            spec: e2e/Access_rights/
           - name: 'University'
             spec: e2e/University/
-          - name: 'Language center view'
+          - name: 'Language center'
             spec: e2e/Language_center/
           - name: 'Study guidance groups'
             spec: e2e/Study_guidance_groups/
