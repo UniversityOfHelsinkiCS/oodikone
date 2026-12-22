@@ -3,7 +3,7 @@ import { test, expect } from '../../fixtures'
 test.describe('StudentGraphs grade graph', () => {
   test.beforeEach(async ({ page, mount }) => {
     await page.route('**/api/semesters/codes', route => route.fulfill({ json: { semesters: {}, years: {} } }))
-    await mount('Students/StudentGraphs/TwoCourses')
+    await mount('pages/Students/StudentGraphs/TwoCourses')
     await page.getByRole('tab', { name: 'Grade graph' }).click()
   })
 

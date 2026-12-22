@@ -6,7 +6,7 @@ test.describe('Faculty graduation times tab', () => {
   })
 
   test('info box contains the correct information', async ({ mount, page }) => {
-    await mount('Faculties/GraduationTimesTab/Default')
+    await mount('pages/Faculties/GraduationTimesTab/Default')
 
     const content = page.getByTestId('average-graduation-times-info-box-content')
     await page.getByTestId('average-graduation-times-info-box-button').click()

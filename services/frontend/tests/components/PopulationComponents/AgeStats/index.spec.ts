@@ -14,7 +14,7 @@ test.describe('AgeStats for a user with full rights', () => {
   test.use({ user: { roles: ['admin'] } })
 
   test('shows the current average age and the average age at studies start', async ({ mount, page }) => {
-    await mount('AgeStats/AgeStats/Default')
+    await mount('components/PopulationComponents/AgeStats/AgeStats/Default')
 
     await expect(page.getByText('Current average age: 23.9')).toBeVisible()
     await expect(page.getByText('Average age at studies start: 19.5')).toBeVisible()
@@ -22,13 +22,13 @@ test.describe('AgeStats for a user with full rights', () => {
   })
 
   test('groups ages into five-year groups', async ({ mount, page }) => {
-    await mount('AgeStats/AgeStats/Default')
+    await mount('components/PopulationComponents/AgeStats/AgeStats/Default')
 
     await expect(rows(page)).toHaveText(groupedRows)
   })
 
   test('expands a group into single ages', async ({ mount, page }) => {
-    await mount('AgeStats/AgeStats/Default')
+    await mount('components/PopulationComponents/AgeStats/AgeStats/Default')
 
     await rows(page).filter({ hasText: '20–24' }).click()
     await expect(rows(page)).toHaveText([
@@ -45,7 +45,7 @@ test.describe('AgeStats for a user with full rights', () => {
   })
 
   test('shows single ages when grouping is turned off', async ({ mount, page }) => {
-    await mount('AgeStats/AgeStats/Default')
+    await mount('components/PopulationComponents/AgeStats/AgeStats/Default')
 
     await page.getByLabel('Group ages').click()
     await expect(rows(page)).toHaveText(['31120.0%', '24120.0%', '22120.0%', '21120.0%', '19120.0%'])
@@ -56,7 +56,7 @@ test.describe('AgeStats for a user with limited programme rights only', () => {
   test.use({ user: { roles: [], programmeRights: [{ code: programme, limited: true }] } })
 
   test('cannot ungroup or expand ages', async ({ mount, page }) => {
-    await mount('AgeStats/AgeStats/Default')
+    await mount('components/PopulationComponents/AgeStats/AgeStats/Default')
 
     await expect(rows(page)).toHaveText(groupedRows)
     await expect(page.getByLabel('Group ages')).toHaveCount(0)
@@ -70,7 +70,7 @@ test.describe('AgeStats for a user with full programme rights', () => {
   test.use({ user: { roles: [], programmeRights: [{ code: programme, limited: false }] } })
 
   test('can ungroup ages', async ({ mount, page }) => {
-    await mount('AgeStats/AgeStats/Default')
+    await mount('components/PopulationComponents/AgeStats/AgeStats/Default')
 
     await expect(page.getByLabel('Group ages')).toBeVisible()
   })

@@ -7,14 +7,14 @@ const toOptions = /^ToYearSelectorOption/
 
 test.describe('YearFilter', () => {
   test('shows the selected range', async ({ mount, page }) => {
-    await mount('CourseStatistics/YearFilter/From2016To2020')
+    await mount('pages/CourseStatistics/YearFilter/From2016To2020')
 
     await expect(page.getByTestId(from).getByRole('combobox')).toHaveText('2016-2017')
     await expect(page.getByTestId(to).getByRole('combobox')).toHaveText('2020-2021')
   })
 
   test('offers only start years up to the end year', async ({ mount, page }) => {
-    await mount('CourseStatistics/YearFilter/From2016To2018')
+    await mount('pages/CourseStatistics/YearFilter/From2016To2018')
 
     await page.getByTestId(from).click()
     await expect(page.getByTestId(fromOptions)).toHaveText(['2016-2017', '2017-2018', '2018-2019'])
@@ -22,14 +22,14 @@ test.describe('YearFilter', () => {
   })
 
   test('offers only end years from the start year on', async ({ mount, page }) => {
-    await mount('CourseStatistics/YearFilter/From2018To2020')
+    await mount('pages/CourseStatistics/YearFilter/From2018To2020')
 
     await page.getByTestId(to).click()
     await expect(page.getByTestId(toOptions)).toHaveText(['2018-2019', '2019-2020', '2020-2021'])
   })
 
   test('narrows the other list when the range changes', async ({ mount, page }) => {
-    await mount('CourseStatistics/YearFilter/From2016To2020')
+    await mount('pages/CourseStatistics/YearFilter/From2016To2020')
 
     await page.getByTestId(to).click()
     await page.getByTestId('ToYearSelectorOption2018-2019').click()
@@ -45,7 +45,7 @@ test.describe('YearFilter', () => {
   })
 
   test('leaves a year outside the list unselected', async ({ mount, page }) => {
-    await mount('CourseStatistics/YearFilter/OutsideAvailableYears')
+    await mount('pages/CourseStatistics/YearFilter/OutsideAvailableYears')
 
     await expect(page.getByTestId(from).getByRole('combobox')).not.toContainText('20')
     await expect(page.getByTestId(to).getByRole('combobox')).not.toContainText('20')

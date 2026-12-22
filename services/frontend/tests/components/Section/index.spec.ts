@@ -3,7 +3,7 @@ import { test, expect } from '../../fixtures'
 type WindowWithCopiedText = Window & { copiedText?: string }
 
 test('titled section gets an id and a copy link button', async ({ mount, page }) => {
-  await mount('Section/Section/Titled')
+  await mount('components/Section/Section/Titled')
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: {
@@ -24,7 +24,7 @@ test('titled section gets an id and a copy link button', async ({ mount, page })
 })
 
 test('untitled section has no copy link button', async ({ mount, page }) => {
-  await mount('Section/Section/Untitled')
+  await mount('components/Section/Section/Untitled')
 
   await expect(page.getByText('Content')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy link to this section' })).toHaveCount(0)

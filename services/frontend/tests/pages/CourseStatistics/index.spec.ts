@@ -55,12 +55,12 @@ test.describe('Course statistics search', () => {
   })
 
   test('should mount correctly', async ({ mount }) => {
-    const component = await mount('CourseStatistics/CourseStatistics/Default')
+    const component = await mount('pages/CourseStatistics/CourseStatistics/Default')
     await expect(component).toContainText('Course statistics')
   })
 
   test('should return courses with matching name', async ({ mount }) => {
-    const component = await mount('CourseStatistics/CourseStatistics/Default')
+    const component = await mount('pages/CourseStatistics/CourseStatistics/Default')
     await expect(component).toContainText('Search for courses')
     await component.getByLabel('Name').fill('Ohjelmoinnin')
     await expect(component).toContainText('Ohjelmoinnin perusteet')
@@ -68,7 +68,7 @@ test.describe('Course statistics search', () => {
   })
 
   test('should return courses with matching code', async ({ mount }) => {
-    const component = await mount('CourseStatistics/CourseStatistics/Default')
+    const component = await mount('pages/CourseStatistics/CourseStatistics/Default')
     await expect(component).toContainText('Search for courses')
     await component.getByLabel('Code').fill('TKT')
     await expect(component).toContainText('Ohjelmoinnin perusteet')
@@ -76,7 +76,7 @@ test.describe('Course statistics search', () => {
   })
 
   test('offers selecting all search results only when multiple courses can be selected', async ({ mount }) => {
-    const component = await mount('CourseStatistics/SearchForm/Default')
+    const component = await mount('pages/CourseStatistics/SearchForm/Default')
     await component.getByLabel('Code').fill('TKT')
     await expect(component).toContainText('Ohjelmoinnin jatkokurssi')
 
@@ -96,7 +96,7 @@ test.describe('Course statistics search', () => {
       void (await route.fulfill({ json: { courses: [] } }))
     }))
 
-    const component = await mount('CourseStatistics/CourseStatistics/Default')
+    const component = await mount('pages/CourseStatistics/CourseStatistics/Default')
     const includeCustomToggle = component.getByLabel('Include custom courses')
     await expect(includeCustomToggle).not.toBeChecked()
 
@@ -171,7 +171,7 @@ test.describe('Course statistics', () => {
 
   // TODO: Finish this
   test.skip('should open a course when clicked', async ({ mount }) => {
-    const component = await mount('CourseStatistics/CourseStatistics/Default')
+    const component = await mount('pages/CourseStatistics/CourseStatistics/Default')
     await expect(component).toContainText('Search for courses')
 
     await component.getByLabel('Combine substitutions').click()

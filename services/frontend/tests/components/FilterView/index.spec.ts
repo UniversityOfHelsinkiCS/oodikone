@@ -25,7 +25,7 @@ test.describe('FilterView', () => {
   })
 
   test('shows every student when no filter is active', async ({ mount, page }) => {
-    await mount('FilterView/FilterView/AllFilters')
+    await mount('components/FilterView/FilterView/AllFilters')
 
     await expect(page.getByText('Showing 6 out of 6 students')).toBeVisible()
     await expect(shownStudents(page)).toHaveCount(6)
@@ -36,13 +36,13 @@ test.describe('FilterView', () => {
   })
 
   test('lists the filters alphabetically by title', async ({ mount, page }) => {
-    await mount('FilterView/FilterView/AllFilters')
+    await mount('components/FilterView/FilterView/AllFilters')
 
     await expect(page.getByTestId(/-header$/)).toHaveText(['Age', 'Gender', 'Personal identity code'])
   })
 
   test('counts the students of each option and filters by the selected one', async ({ mount, page }) => {
-    await mount('FilterView/FilterView/AllFilters')
+    await mount('components/FilterView/FilterView/AllFilters')
 
     await openCard(page, 'genderFilter')
     await card(page, 'genderFilter').getByRole('combobox').click()
@@ -57,7 +57,7 @@ test.describe('FilterView', () => {
   })
 
   test('filters by an age range', async ({ mount, page }) => {
-    await mount('FilterView/FilterView/AllFilters')
+    await mount('components/FilterView/FilterView/AllFilters')
 
     await openCard(page, 'ageFilter')
     await card(page, 'ageFilter').getByTestId('FilterRangeStart').locator('input').fill('25')
@@ -68,7 +68,7 @@ test.describe('FilterView', () => {
   })
 
   test('combines active filters', async ({ mount, page }) => {
-    await mount('FilterView/FilterView/AllFilters')
+    await mount('components/FilterView/FilterView/AllFilters')
 
     await selectGender(page, 'Female (2)')
     await selectHetu(page, 'Has hetu')
@@ -78,7 +78,7 @@ test.describe('FilterView', () => {
   })
 
   test('clears a single filter and keeps the others', async ({ mount, page }) => {
-    await mount('FilterView/FilterView/AllFilters')
+    await mount('components/FilterView/FilterView/AllFilters')
 
     await selectGender(page, 'Female (2)')
     await selectHetu(page, 'Has hetu')
@@ -89,7 +89,7 @@ test.describe('FilterView', () => {
   })
 
   test('resets every filter', async ({ mount, page }) => {
-    await mount('FilterView/FilterView/AllFilters')
+    await mount('components/FilterView/FilterView/AllFilters')
 
     await selectGender(page, 'Female (2)')
     await selectHetu(page, 'Has hetu')
@@ -102,7 +102,7 @@ test.describe('FilterView', () => {
   })
 
   test('shows the default radio option again after a reset', async ({ mount, page }) => {
-    await mount('FilterView/FilterView/AllFilters')
+    await mount('components/FilterView/FilterView/AllFilters')
 
     await selectHetu(page, 'Has hetu')
     await resetAll(page).click()
@@ -113,7 +113,7 @@ test.describe('FilterView', () => {
   })
 
   test('shows the default radio option again after clearing the filter', async ({ mount, page }) => {
-    await mount('FilterView/FilterView/AllFilters')
+    await mount('components/FilterView/FilterView/AllFilters')
 
     await selectHetu(page, 'Does not have hetu')
     await page.getByTestId('hetuFilter-clear').click()

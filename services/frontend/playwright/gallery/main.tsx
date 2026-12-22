@@ -13,11 +13,11 @@ const storyPath = (file: string) => file.replace(/^\.\.\/\.\.\/tests\//, '').rep
 
 const resolveStory = async (storyId: string) => {
   const separator = storyId.lastIndexOf('/')
+  if (separator === -1) throw new Error(`Story id must be <path>/<export>: ${storyId}`)
   const [path, name] = [storyId.slice(0, separator), storyId.slice(separator + 1)]
-  const files = Object.keys(stories).filter(file => storyPath(file) === path || storyPath(file).endsWith(`/${path}`))
-  if (files.length > 1) throw new Error(`Ambiguous story: ${storyId} matches ${files.join(', ')}`)
-  if (files.length === 0) return undefined
-  const storyModule = await stories[files[0]]()
+  const file = Object.keys(stories).find(storyFile => storyPath(storyFile) === path)
+  if (!file) return undefined
+  const storyModule = await stories[file]()
   return storyModule[name]
 }
 

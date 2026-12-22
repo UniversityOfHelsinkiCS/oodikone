@@ -8,19 +8,19 @@ test.describe('PopulationStudents', () => {
   })
 
   test('shows the Progress tab for a single year of a bachelor programme', async ({ mount }) => {
-    const component = await mount('PopulationComponents/Students/PopulationStudents/BachelorSingleYear')
+    const component = await mount('components/PopulationComponents/Students/PopulationStudents/BachelorSingleYear')
 
     await expect(component.getByRole('tab')).toHaveText(['General', 'Courses', 'Modules', 'Tags', 'Progress'])
   })
 
   test('hides the Progress tab when multiple years are selected', async ({ mount }) => {
-    const component = await mount('PopulationComponents/Students/PopulationStudents/BachelorMultipleYears')
+    const component = await mount('components/PopulationComponents/Students/PopulationStudents/BachelorMultipleYears')
 
     await expect(component.getByRole('tab')).toHaveText(['General', 'Courses', 'Modules', 'Tags'])
   })
 
   test('hides the Progress tab for a non-bachelor programme', async ({ mount }) => {
-    const component = await mount('PopulationComponents/Students/PopulationStudents/MasterSingleYear')
+    const component = await mount('components/PopulationComponents/Students/PopulationStudents/MasterSingleYear')
 
     await expect(component.getByRole('tab')).toHaveText(['General', 'Courses', 'Modules', 'Tags'])
   })

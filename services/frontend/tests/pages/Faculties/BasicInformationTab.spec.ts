@@ -22,7 +22,7 @@ test.describe('Faculty basic information tab', () => {
       route.fulfill({ json: thesisStats(isAcademicYear(route.request().url())) })
     )
     await page.route('**/api/faculties/*/creditstats*', route => route.fulfill({ json: creditStats }))
-    await mount('Faculties/BasicInformationTab/Default')
+    await mount('pages/Faculties/BasicInformationTab/Default')
   })
 
   test('info boxes contain the correct information', async ({ page }) => {

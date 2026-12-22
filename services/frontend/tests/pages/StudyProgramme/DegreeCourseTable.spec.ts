@@ -18,7 +18,7 @@ test.describe('DegreeCourseTable', () => {
   })
 
   test('shows year columns and required course counts instead of criterion labels', async ({ mount }) => {
-    const component = await mount('StudyProgramme/DegreeCourseTable/Default')
+    const component = await mount('pages/StudyProgramme/DegreeCourseTable/Default')
 
     await expect(component.getByRole('columnheader')).toHaveText([
       'Name',
@@ -34,7 +34,7 @@ test.describe('DegreeCourseTable', () => {
   })
 
   test('combined programme shows both curriculums in one table, first programme first', async ({ mount, page }) => {
-    const component = await mount('StudyProgramme/DegreeCourseTable/KH90Combined')
+    const component = await mount('pages/StudyProgramme/DegreeCourseTable/KH90Combined')
 
     await expect(page.getByTestId('degree-course-table')).toHaveCount(1)
     await expect(component.getByRole('columnheader', { name: 'Year 6' })).toBeVisible()
@@ -47,7 +47,7 @@ test.describe('DegreeCourseTable', () => {
   })
 
   test('hiding a course of the second programme only hides it there', async ({ mount }) => {
-    const component = await mount('StudyProgramme/DegreeCourseTable/KH90CombinedWithoutCriteria')
+    const component = await mount('pages/StudyProgramme/DegreeCourseTable/KH90CombinedWithoutCriteria')
 
     await component.getByText('Clinical studies').click()
     await component.getByRole('checkbox', { name: 'Show Calculus I' }).uncheck()
@@ -67,13 +67,13 @@ test.describe('DegreeCourseTable', () => {
   })
 
   test('shows six years for medicine', async ({ mount }) => {
-    const component = await mount('StudyProgramme/DegreeCourseTable/KH90')
+    const component = await mount('pages/StudyProgramme/DegreeCourseTable/KH90')
 
     await expect(component.getByRole('columnheader', { name: 'Year 6' })).toBeVisible()
   })
 
   test('checking a year saves the criteria once', async ({ mount }) => {
-    const component = await mount('StudyProgramme/DegreeCourseTable/Default')
+    const component = await mount('pages/StudyProgramme/DegreeCourseTable/Default')
     await component.getByText('Basic studies').click()
 
     const checkbox = component.getByRole('checkbox', { name: 'Linear algebra required for year 1' })
@@ -85,7 +85,7 @@ test.describe('DegreeCourseTable', () => {
   })
 
   test('unchecking a year saves the criteria once', async ({ mount }) => {
-    const component = await mount('StudyProgramme/DegreeCourseTable/Default')
+    const component = await mount('pages/StudyProgramme/DegreeCourseTable/Default')
     await component.getByText('Basic studies').click()
 
     await component.getByRole('checkbox', { name: 'Calculus I required for year 1' }).uncheck()
@@ -94,7 +94,7 @@ test.describe('DegreeCourseTable', () => {
   })
 
   test('visibility-only table hides criteria columns and toggles course visibility', async ({ mount }) => {
-    const component = await mount('StudyProgramme/DegreeCourseTable/WithoutCriteria')
+    const component = await mount('pages/StudyProgramme/DegreeCourseTable/WithoutCriteria')
 
     await expect(component.getByRole('columnheader')).toHaveText(['Name', 'Code', 'Visibility'])
 
@@ -113,7 +113,7 @@ test.describe('DegreeCourseTable', () => {
   })
 
   test('hiding a partly hidden module asks for confirmation', async ({ mount, page }) => {
-    const component = await mount('StudyProgramme/DegreeCourseTable/PartlyHidden')
+    const component = await mount('pages/StudyProgramme/DegreeCourseTable/PartlyHidden')
 
     // The switch stays on until the user confirms
     await component.getByRole('checkbox', { name: 'Show all courses of Basic studies' }).click()

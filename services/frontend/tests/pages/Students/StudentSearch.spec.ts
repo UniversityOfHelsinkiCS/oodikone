@@ -40,7 +40,7 @@ test.describe('StudentSearch', () => {
   const search = (page: Page, value: string) => page.getByTestId('student-search').locator('input').fill(value)
 
   test('asks for a more accurate name under four characters', async ({ mount, page }) => {
-    await mount('Students/StudentSearch/Default')
+    await mount('pages/Students/StudentSearch/Default')
 
     for (const value of ['T', 'Te', 'Tes']) {
       await search(page, value)
@@ -51,7 +51,7 @@ test.describe('StudentSearch', () => {
   })
 
   test('searches by student number only from six digits', async ({ mount, page }) => {
-    await mount('Students/StudentSearch/Default')
+    await mount('pages/Students/StudentSearch/Default')
 
     await search(page, '01000')
     await page.waitForTimeout(1500)
@@ -63,7 +63,7 @@ test.describe('StudentSearch', () => {
   })
 
   test('shows the results without names by default', async ({ mount, page }) => {
-    await mount('Students/StudentSearch/Default')
+    await mount('pages/Students/StudentSearch/Default')
 
     await search(page, 'Testinen')
     await expect(page.locator('thead th')).toHaveText(['Student number', 'Started', 'Credits', 'Active study rights'])
@@ -77,7 +77,7 @@ test.describe('StudentSearch', () => {
   })
 
   test('shows the names when they are toggled on', async ({ mount, page }) => {
-    await mount('Students/StudentSearch/Default')
+    await mount('pages/Students/StudentSearch/Default')
 
     await search(page, 'Testinen')
     await page.getByTestId('toggleStudentNames').click()
@@ -93,7 +93,7 @@ test.describe('StudentSearch', () => {
   })
 
   test('says when no students are found', async ({ mount, page }) => {
-    await mount('Students/StudentSearch/Default')
+    await mount('pages/Students/StudentSearch/Default')
 
     await search(page, 'Nobody')
     await expect(page.getByText('No students found')).toBeVisible()
@@ -101,7 +101,7 @@ test.describe('StudentSearch', () => {
   })
 
   test('opens the student page when a result is clicked', async ({ mount, page }) => {
-    await mount('Students/StudentSearch/Default')
+    await mount('pages/Students/StudentSearch/Default')
 
     await search(page, 'Testinen')
     await page.getByRole('cell', { name: '010000001' }).click()

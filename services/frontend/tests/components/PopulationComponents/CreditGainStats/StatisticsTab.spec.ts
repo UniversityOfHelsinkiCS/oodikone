@@ -13,13 +13,13 @@ const expectTable = async (page: Page, type: string, size: number, values: strin
 
 test.describe('StatisticsTab', () => {
   test('calculates credit statistics for the whole population', async ({ mount, page }) => {
-    await mount('CreditGainStats/StatisticsTab/WholePopulation')
+    await mount('components/PopulationComponents/CreditGainStats/StatisticsTab/WholePopulation')
 
     await expectTable(page, 'All students of the population', 5, ['810.00', '162.00', '150.00', '83.52', '60', '300'])
   })
 
   test('groups the statistics by admission type', async ({ mount, page }) => {
-    await mount('CreditGainStats/StatisticsTab/WholePopulation')
+    await mount('components/PopulationComponents/CreditGainStats/StatisticsTab/WholePopulation')
 
     await expect(page.getByText('By admission type')).toBeVisible()
     await expectTable(page, 'Todistusvalinta', 2, ['210.00', '105.00', '105.00', '45.00', '60', '150'])
@@ -30,7 +30,7 @@ test.describe('StatisticsTab', () => {
   })
 
   test('does not group when no student has an admission type', async ({ mount, page }) => {
-    await mount('CreditGainStats/StatisticsTab/WithoutAdmissionTypes')
+    await mount('components/PopulationComponents/CreditGainStats/StatisticsTab/WithoutAdmissionTypes')
 
     await expectTable(page, 'All students of the population', 2, ['30.00', '15.00', '15.00', '5.00', '10', '20'])
     await expect(page.getByText('By admission type')).toHaveCount(0)
@@ -38,7 +38,7 @@ test.describe('StatisticsTab', () => {
   })
 
   test('renders nothing for an empty population', async ({ mount, page }) => {
-    await mount('CreditGainStats/StatisticsTab/EmptyPopulation')
+    await mount('components/PopulationComponents/CreditGainStats/StatisticsTab/EmptyPopulation')
 
     await expect(page.getByTestId(/^statistics-table-/)).toHaveCount(0)
   })

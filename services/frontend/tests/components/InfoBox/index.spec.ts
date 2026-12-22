@@ -5,7 +5,7 @@ const content = (cypress: string) => `${cypress}-info-box-content`
 
 test.describe('ExpandingInfoBox', () => {
   test('is closed until the info button is clicked', async ({ mount, page }) => {
-    await mount('InfoBox/InfoBox/HiddenText')
+    await mount('components/InfoBox/InfoBox/HiddenText')
 
     await expect(page.getByTestId(content('test'))).toBeHidden()
     await page.getByTestId(openButton('test')).click()
@@ -13,7 +13,7 @@ test.describe('ExpandingInfoBox', () => {
   })
 
   test('closes from the close button', async ({ mount, page }) => {
-    await mount('InfoBox/InfoBox/SomeText')
+    await mount('components/InfoBox/InfoBox/SomeText')
 
     await page.getByTestId(openButton('test')).click()
     await page.getByLabel('close-infobox').click()
@@ -21,7 +21,7 @@ test.describe('ExpandingInfoBox', () => {
   })
 
   test('closes with Escape', async ({ mount, page }) => {
-    await mount('InfoBox/InfoBox/SomeText')
+    await mount('components/InfoBox/InfoBox/SomeText')
 
     await page.getByTestId(openButton('test')).click()
     await page.keyboard.press('Escape')
@@ -29,7 +29,7 @@ test.describe('ExpandingInfoBox', () => {
   })
 
   test('renders markdown and raw html', async ({ mount, page }) => {
-    await mount('InfoBox/InfoBox/MarkdownAndHtml')
+    await mount('components/InfoBox/InfoBox/MarkdownAndHtml')
 
     await page.getByTestId(openButton('test')).click()
     const dialog = page.getByTestId(content('test'))
@@ -39,7 +39,7 @@ test.describe('ExpandingInfoBox', () => {
   })
 
   test('resolves content given as a function of the theme', async ({ mount, page }) => {
-    await mount('InfoBox/InfoBox/Themed')
+    await mount('components/InfoBox/InfoBox/Themed')
 
     await page.getByTestId(openButton('themed')).click()
     await expect(page.getByTestId(content('themed'))).toContainText(/Primary colour is #|rgb/)
@@ -59,7 +59,7 @@ const infoBoxes = [
 test.describe('Info box contents', () => {
   for (const [story, cypress, expected] of infoBoxes) {
     test(`${cypress} shows its explanation`, async ({ mount, page }) => {
-      await mount(`InfoBox/InfoBox/${story}`)
+      await mount(`components/InfoBox/InfoBox/${story}`)
 
       await page.getByTestId(openButton(cypress)).click()
       await expect(page.getByTestId(content(cypress))).toContainText(expected)

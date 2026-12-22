@@ -36,7 +36,7 @@ const toggle = (page: Page, filterKey: string, choice: 'All' | 'Yes' | 'No'): Lo
   page.getByTestId(`${filterKey}-toggle`).getByRole('button', { name: choice, exact: true })
 
 const mountPage = async (page: Page, mount: PlaywrightTestArgs['mount'], story = 'Default') => {
-  const component = await mount(`CloseToGraduation/CloseToGraduation/${story}`)
+  const component = await mount(`pages/CloseToGraduation/CloseToGraduation/${story}`)
   await expect(page.getByText('Filter students close to graduation')).toBeVisible()
   return component
 }

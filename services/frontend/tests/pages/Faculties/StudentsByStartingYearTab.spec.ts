@@ -12,7 +12,7 @@ test.describe('Faculty students by starting year tab', () => {
       return route.fulfill({ json: studentStats })
     })
     await page.route('**/api/faculties/*/progressstats*', route => route.fulfill({ status: 404 }))
-    await mount('Faculties/StudentsByStartingYearTab/Default')
+    await mount('pages/Faculties/StudentsByStartingYearTab/Default')
   })
 
   test('info box contains the correct information', async ({ page }) => {

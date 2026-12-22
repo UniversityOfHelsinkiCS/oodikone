@@ -8,7 +8,7 @@ test.describe('StudentInfoCard for a basic user', () => {
   test.use({ user: { roles: [], isAdmin: false } })
 
   test('shows credits and links to the student in Sisu', async ({ mount, page }) => {
-    await mount('Students/StudentInfoCard/Default')
+    await mount('pages/Students/StudentInfoCard/Default')
 
     const card = page.getByTestId('student-info-card')
     await expect(card).toContainText('010000001')
@@ -20,7 +20,7 @@ test.describe('StudentInfoCard for a basic user', () => {
   })
 
   test('shows name and email only when student names are toggled on', async ({ mount, page }) => {
-    await mount('Students/StudentInfoCard/Default')
+    await mount('pages/Students/StudentInfoCard/Default')
 
     const card = page.getByTestId('student-info-card')
     await expect(card).not.toContainText('Testinen Teppo')
@@ -35,13 +35,13 @@ test.describe('StudentInfoCard for a basic user', () => {
   })
 
   test('shows zero credits for a student without any', async ({ mount, page }) => {
-    await mount('Students/StudentInfoCard/WithoutCredits')
+    await mount('pages/Students/StudentInfoCard/WithoutCredits')
 
     await expect(page.getByTestId('student-info-card')).toContainText('Credits: 0')
   })
 
   test('hides the update button', async ({ mount, page }) => {
-    await mount('Students/StudentInfoCard/Default')
+    await mount('pages/Students/StudentInfoCard/Default')
 
     await expect(page.getByTestId('student-info-card')).toContainText('Updated at')
     await expect(page.getByRole('button', { name: 'Update student' })).toHaveCount(0)
@@ -52,7 +52,7 @@ test.describe('StudentInfoCard for an admin', () => {
   test.use({ user: { roles: [], isAdmin: true } })
 
   test('shows the update button', async ({ mount, page }) => {
-    await mount('Students/StudentInfoCard/Default')
+    await mount('pages/Students/StudentInfoCard/Default')
 
     await expect(page.getByRole('button', { name: 'Update student' })).toBeVisible()
   })

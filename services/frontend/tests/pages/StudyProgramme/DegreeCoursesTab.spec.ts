@@ -48,7 +48,7 @@ test.describe('DegreeCoursesTab', () => {
   })
 
   test('shows the global settings warning and opens the criteria tab by default', async ({ mount }) => {
-    const component = await mount('StudyProgramme/DegreeCoursesTab/KH50')
+    const component = await mount('pages/StudyProgramme/DegreeCoursesTab/KH50')
 
     await expect(component.getByRole('alert')).toContainText(/non-personal|eivät ole henkilökohtaisia/)
     await expect(component.getByTestId('criteria-panel').getByTestId('curriculum-section')).toBeVisible()
@@ -59,7 +59,7 @@ test.describe('DegreeCoursesTab', () => {
   })
 
   test('opens the given tab and still allows switching to the other one', async ({ mount }) => {
-    const component = await mount('StudyProgramme/DegreeCoursesTab/KH50Visibility')
+    const component = await mount('pages/StudyProgramme/DegreeCoursesTab/KH50Visibility')
 
     await expect(component.getByTestId('visibility-panel')).toBeVisible()
     await expect(component.getByTestId('criteria-panel')).toBeHidden()
@@ -72,7 +72,7 @@ test.describe('DegreeCoursesTab', () => {
   })
 
   test('keeps visibility changes when switching tabs', async ({ mount }) => {
-    const component = await mount('StudyProgramme/DegreeCoursesTab/KH50Visibility')
+    const component = await mount('pages/StudyProgramme/DegreeCoursesTab/KH50Visibility')
     const visibilityPanel = component.getByTestId('visibility-panel')
 
     await visibilityPanel.getByText('Basic studies').click()
@@ -84,7 +84,7 @@ test.describe('DegreeCoursesTab', () => {
   })
 
   test('has no tabs for a programme without progress criteria', async ({ mount }) => {
-    const component = await mount('StudyProgramme/DegreeCoursesTab/MH50')
+    const component = await mount('pages/StudyProgramme/DegreeCoursesTab/MH50')
 
     await expect(component.getByTestId('visibility-panel')).toBeVisible()
     await expect(component.getByRole('tab')).toHaveCount(0)
@@ -111,7 +111,7 @@ test.describe('DegreeCoursesTab', () => {
         },
       })
     )
-    const component = await mount('StudyProgramme/DegreeCoursesTab/KH90')
+    const component = await mount('pages/StudyProgramme/DegreeCoursesTab/KH90')
     const criteriaPanel = component.getByTestId('criteria-panel')
 
     await expect(criteriaPanel.getByTestId('degree-course-table')).toHaveCount(1)
@@ -141,7 +141,7 @@ test.describe('DegreeCoursesTab', () => {
         },
       })
     })
-    const component = await mount('StudyProgramme/DegreeCoursesTab/KH50')
+    const component = await mount('pages/StudyProgramme/DegreeCoursesTab/KH50')
 
     await expect(component.getByTestId('degree-settings-loading')).toBeVisible()
     await expect(component.getByRole('tab')).toHaveCount(0)
@@ -154,7 +154,7 @@ test.describe('DegreeCoursesTab', () => {
 
   test('tells when the programme has no curriculum', async ({ mount, page }) => {
     await page.route('**/api/curriculum-options/*', route => route.fulfill({ json: [] }))
-    const component = await mount('StudyProgramme/DegreeCoursesTab/KH50')
+    const component = await mount('pages/StudyProgramme/DegreeCoursesTab/KH50')
 
     await expect(component.getByText('No curriculum found for this programme')).toBeVisible()
     await expect(component.getByTestId('degree-settings-loading')).toHaveCount(0)
@@ -162,7 +162,7 @@ test.describe('DegreeCoursesTab', () => {
 
   test('shows an error when loading fails', async ({ mount, page }) => {
     await page.route('**/api/programme-criteria?*', route => route.fulfill({ status: 500, json: {} }))
-    const component = await mount('StudyProgramme/DegreeCoursesTab/KH50')
+    const component = await mount('pages/StudyProgramme/DegreeCoursesTab/KH50')
 
     await expect(component.getByText('Something went wrong, please try refreshing the page')).toBeVisible()
     await expect(component.getByTestId('degree-settings-loading')).toHaveCount(0)

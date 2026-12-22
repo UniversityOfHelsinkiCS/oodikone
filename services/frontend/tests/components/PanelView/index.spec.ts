@@ -14,7 +14,7 @@ const mockClipboard = () => {
 }
 
 test('panels get ids from their title or anchorId and start collapsed', async ({ mount, page }) => {
-  await mount('PanelView/PanelView/Default')
+  await mount('components/PanelView/PanelView/Default')
 
   await expect(page.locator('#credit-statistics')).toBeVisible()
   await expect(page.locator('#students')).toBeVisible()
@@ -23,7 +23,7 @@ test('panels get ids from their title or anchorId and start collapsed', async ({
 })
 
 test('copy link button copies a panel link without toggling the panel', async ({ mount, page }) => {
-  await mount('PanelView/PanelView/Default')
+  await mount('components/PanelView/PanelView/Default')
   await page.evaluate(mockClipboard)
 
   await page.getByTestId('students-copy-link-button').click()
@@ -35,21 +35,21 @@ test('copy link button copies a panel link without toggling the panel', async ({
 })
 
 test('panel linked with the view query param starts expanded', async ({ mount, page }) => {
-  await mount('PanelView/PanelView/LinkedToStudents')
+  await mount('components/PanelView/PanelView/LinkedToStudents')
 
   await expect(page.getByText('Students content')).toBeVisible()
   await expect(page.getByText(/Credit statistics content/)).toHaveCount(0)
 })
 
 test('the page scrolls to the linked panel', async ({ mount, page }) => {
-  await mount('PanelView/PanelView/TallLinkedToStudents')
+  await mount('components/PanelView/PanelView/TallLinkedToStudents')
 
   await expect(page.getByText('Students content')).toBeVisible()
   await expect.poll(async () => (await page.locator('#students').boundingBox())?.y ?? Infinity).toBeLessThan(5)
 })
 
 test('clicking the empty space at the right of the header toggles the panel', async ({ mount, page }) => {
-  await mount('PanelView/PanelView/Default')
+  await mount('components/PanelView/PanelView/Default')
 
   const header = page.locator('#students .MuiAccordion-heading')
   const box = await header.boundingBox()
@@ -69,7 +69,7 @@ test('clicking the empty space at the right of the header toggles the panel', as
 })
 
 test('the copy link button is outside the panel heading', async ({ mount, page }) => {
-  await mount('PanelView/PanelView/Default')
+  await mount('components/PanelView/PanelView/Default')
 
   await expect(page.locator('#students h3')).toHaveText('Students (12)')
   await expect(page.locator('#students h3').getByTestId('students-copy-link-button')).toHaveCount(0)
@@ -77,14 +77,14 @@ test('the copy link button is outside the panel heading', async ({ mount, page }
 })
 
 test('view link opens the linked panel on the linked tab', async ({ mount, page }) => {
-  await mount('PanelView/PanelView/LinkedToSecondTab')
+  await mount('components/PanelView/PanelView/LinkedToSecondTab')
 
   await expect(page.getByText('Credit statistics content, tab 1')).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Second tab' })).toHaveAttribute('aria-selected', 'true')
 })
 
 test('panel links include only the current tab of that panel', async ({ mount, page }) => {
-  await mount('PanelView/PanelView/LinkedWithYears')
+  await mount('components/PanelView/PanelView/LinkedWithYears')
   await page.evaluate(mockClipboard)
   const copiedLink = async () => new URL(await page.evaluate(() => (window as WindowWithCopiedText).copiedText ?? ''))
 
@@ -106,7 +106,7 @@ test('the view link is dropped after toggling a panel, so reopening it does not 
   mount,
   page,
 }) => {
-  await mount('PanelView/PanelView/LinkedToSecondTab')
+  await mount('components/PanelView/PanelView/LinkedToSecondTab')
   await expect(page.getByRole('tab', { name: 'Second tab' })).toHaveAttribute('aria-selected', 'true')
 
   await page.getByText('Credit statistics', { exact: true }).click()
@@ -118,7 +118,7 @@ test('the view link is dropped after toggling a panel, so reopening it does not 
 })
 
 test('copy link shows an error when the clipboard is not available', async ({ mount, page }) => {
-  await mount('PanelView/PanelView/Default')
+  await mount('components/PanelView/PanelView/Default')
   await page.evaluate(() =>
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: () => Promise.reject(new Error('Denied')) },
@@ -130,7 +130,7 @@ test('copy link shows an error when the clipboard is not available', async ({ mo
 })
 
 test('panels without links have no copy link buttons and ignore the view param', async ({ mount, page }) => {
-  await mount('PanelView/PanelView/NotLinkable')
+  await mount('components/PanelView/PanelView/NotLinkable')
 
   await expect(page.locator('#students')).toBeVisible()
   await expect(page.getByRole('button', { name: /Copy link/ })).toHaveCount(0)

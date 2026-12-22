@@ -145,7 +145,7 @@ test.describe('StudyProgrammeSelector', () => {
   })
 
   test('should mount correctly', async ({ mount }) => {
-    const component = await mount('StudyProgramme/StudyProgrammeSelector/Default')
+    const component = await mount('pages/StudyProgramme/StudyProgrammeSelector/Default')
     await expect(component).toContainText('Degree programmes')
     await expect(component.getByText('Degree programmes')).toBeVisible()
   })
@@ -156,7 +156,7 @@ test.describe('StudyProgrammeSelector', () => {
       await route.fulfill({ json })
     }))
 
-    const component = await mount('StudyProgramme/StudyProgrammeSelector/Default')
+    const component = await mount('pages/StudyProgramme/StudyProgrammeSelector/Default')
     await expect(component).toContainText('Bachelor programmes')
     await expect(component).toContainText('Master programmes')
     await expect(component).toContainText('Combined programmes')
@@ -169,7 +169,7 @@ test.describe('StudyProgrammeSelector', () => {
       await route.fulfill({ json })
     }))
 
-    const component = await mount('StudyProgramme/StudyProgrammeSelector/Default')
+    const component = await mount('pages/StudyProgramme/StudyProgrammeSelector/Default')
 
     await component.getByLabel('Filter degree programmes').fill('Tietojenkäsittelytieteen')
     await expect(component).toContainText('Bachelor programmes')
@@ -192,7 +192,7 @@ test.describe('StudyProgrammeSelector', () => {
       await route.fulfill({ json })
     }))
 
-    const component = await mount('StudyProgramme/StudyProgrammeSelector/Default')
+    const component = await mount('pages/StudyProgramme/StudyProgrammeSelector/Default')
 
     await expect(component).not.toContainText('Biotekniikka (ylempi)')
     await component.getByLabel('Hide pre-2017 programmes').click()

@@ -7,7 +7,7 @@ const open = 'ProviderOrganizationSelectOptionOpen'
 
 test.describe('ProviderOrganizationSelect', () => {
   test('offers every provider when all statistics are available', async ({ mount, page }) => {
-    await mount('CourseStatistics/ProviderOrganizationSelect/AllAvailable')
+    await mount('pages/CourseStatistics/ProviderOrganizationSelect/AllAvailable')
 
     await page.getByTestId(select).click()
     await expect(page.getByTestId(both)).toHaveText('University + Open university')
@@ -20,7 +20,7 @@ test.describe('ProviderOrganizationSelect', () => {
   })
 
   test('disables open university when it has no statistics', async ({ mount, page }) => {
-    await mount('CourseStatistics/ProviderOrganizationSelect/OpenUniversityUnavailable')
+    await mount('pages/CourseStatistics/ProviderOrganizationSelect/OpenUniversityUnavailable')
 
     await page.getByTestId(select).click()
     await expect(page.getByTestId(open)).toHaveText('Open university (not available)')
@@ -29,7 +29,7 @@ test.describe('ProviderOrganizationSelect', () => {
   })
 
   test('disables university when it has no statistics', async ({ mount, page }) => {
-    await mount('CourseStatistics/ProviderOrganizationSelect/UniversityUnavailable')
+    await mount('pages/CourseStatistics/ProviderOrganizationSelect/UniversityUnavailable')
 
     await page.getByTestId(select).click()
     await expect(page.getByTestId(regular)).toHaveText('University (not available)')
@@ -38,7 +38,7 @@ test.describe('ProviderOrganizationSelect', () => {
   })
 
   test('changes the selected provider', async ({ mount, page }) => {
-    await mount('CourseStatistics/ProviderOrganizationSelect/AllAvailable')
+    await mount('pages/CourseStatistics/ProviderOrganizationSelect/AllAvailable')
 
     await page.getByTestId(select).click()
     await page.getByTestId(open).click()

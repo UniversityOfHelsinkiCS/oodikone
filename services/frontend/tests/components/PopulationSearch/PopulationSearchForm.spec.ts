@@ -50,7 +50,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
   })
 
   test('lists degree programmes without non-degree educations on the first tab', async ({ mount, page }) => {
-    await mount('PopulationSearch/PopulationSearchForm/Default')
+    await mount('components/PopulationSearch/PopulationSearchForm/Default')
 
     await page.getByLabel('Hide pre-2017 programmes').uncheck()
     await programmeSelector(page).click()
@@ -63,7 +63,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
   })
 
   test('filters out pre-2017 programmes with the toggle', async ({ mount, page }) => {
-    await mount('PopulationSearch/PopulationSearchForm/Default')
+    await mount('components/PopulationSearch/PopulationSearchForm/Default')
 
     await page.getByLabel('Hide pre-2017 programmes').check()
     await programmeSelector(page).click()
@@ -77,7 +77,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
     mount,
     page,
   }) => {
-    await mount('PopulationSearch/PopulationSearchForm/Default')
+    await mount('components/PopulationSearch/PopulationSearchForm/Default')
 
     await page.getByLabel('Hide pre-2017 programmes').check()
     await page.getByRole('tab', { name: 'Non-degree educations' }).click()
@@ -91,7 +91,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
   })
 
   test('clears the selected programme when switching tabs', async ({ mount, page }) => {
-    await mount('PopulationSearch/PopulationSearchForm/Default')
+    await mount('components/PopulationSearch/PopulationSearchForm/Default')
 
     await page.getByRole('tab', { name: 'Non-degree educations' }).click()
     await programmeSelector(page).click()
@@ -105,7 +105,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
   })
 
   test('shows the study track selector only on the degree programmes tab', async ({ mount, page }) => {
-    await mount('PopulationSearch/PopulationSearchForm/Default')
+    await mount('components/PopulationSearch/PopulationSearchForm/Default')
 
     await expect(page.getByText('Study track (optional)')).toBeVisible()
     await page.getByRole('tab', { name: 'Non-degree educations' }).click()
@@ -113,7 +113,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
   })
 
   test('includes exchange and non-degree students for non-degree educations', async ({ mount, page }) => {
-    await mount('PopulationSearch/PopulationSearchForm/Default')
+    await mount('components/PopulationSearch/PopulationSearchForm/Default')
 
     await page.getByRole('tab', { name: 'Non-degree educations' }).click()
     await programmeSelector(page).click()
@@ -126,7 +126,7 @@ test.describe('PopulationSearchForm programme tabs', () => {
   })
 
   test('includes no extra student groups for degree programmes', async ({ mount, page }) => {
-    await mount('PopulationSearch/PopulationSearchForm/Default')
+    await mount('components/PopulationSearch/PopulationSearchForm/Default')
 
     await programmeSelector(page).click()
     await page.getByRole('option', { name: /Tietojenkäsittelytieteen kandiohjelma/ }).click()
@@ -145,7 +145,7 @@ test.describe('PopulationSearchForm without full access', () => {
       route.fulfill({ json: { allProgrammes: degreeProgrammes, filteredProgrammes } })
     )
     await page.route('**/api/populationstatistics/nondegreeeducations', route => route.fulfill({ json: {} }))
-    await mount('PopulationSearch/PopulationSearchForm/Default')
+    await mount('components/PopulationSearch/PopulationSearchForm/Default')
   }
 
   test('hides the tabs when the user has no non-degree educations', async ({ page, mount }) => {

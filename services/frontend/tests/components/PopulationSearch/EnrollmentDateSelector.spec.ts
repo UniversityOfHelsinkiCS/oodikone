@@ -8,7 +8,7 @@ const increment = 'population-year-increment'
 
 test.describe('EnrollmentDateSelector', () => {
   test('selects a year from the list', async ({ mount, page }) => {
-    await mount('PopulationSearch/EnrollmentDateSelector/Year2020')
+    await mount('components/PopulationSearch/EnrollmentDateSelector/Year2020')
 
     await expect(page.getByTestId(selector)).toHaveText('2020 - 2021')
     await page.getByTestId(selector).click()
@@ -17,7 +17,7 @@ test.describe('EnrollmentDateSelector', () => {
   })
 
   test('lists academic years from the current year down to 2017', async ({ mount, page }) => {
-    await mount('PopulationSearch/EnrollmentDateSelector/Year2020')
+    await mount('components/PopulationSearch/EnrollmentDateSelector/Year2020')
 
     await page.getByTestId(selector).click()
     const options = page.getByRole('option')
@@ -27,7 +27,7 @@ test.describe('EnrollmentDateSelector', () => {
   })
 
   test('steps the year with the arrow buttons', async ({ mount, page }) => {
-    await mount('PopulationSearch/EnrollmentDateSelector/Year2018')
+    await mount('components/PopulationSearch/EnrollmentDateSelector/Year2018')
 
     await page.getByTestId(decrement).click()
     await expect(page.getByTestId(selector)).toHaveText('2017 - 2018')
@@ -37,14 +37,14 @@ test.describe('EnrollmentDateSelector', () => {
   })
 
   test('cannot go below 2017', async ({ mount, page }) => {
-    await mount('PopulationSearch/EnrollmentDateSelector/Year2017')
+    await mount('components/PopulationSearch/EnrollmentDateSelector/Year2017')
 
     await expect(page.getByTestId(decrement)).toBeDisabled()
     await expect(page.getByTestId(increment)).toBeEnabled()
   })
 
   test('cannot go past the current year', async ({ mount, page }) => {
-    await mount('PopulationSearch/EnrollmentDateSelector/CurrentYear')
+    await mount('components/PopulationSearch/EnrollmentDateSelector/CurrentYear')
 
     await expect(page.getByTestId(increment)).toBeDisabled()
     await expect(page.getByTestId(decrement)).toBeEnabled()
