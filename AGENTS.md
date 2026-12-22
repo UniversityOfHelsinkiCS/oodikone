@@ -29,6 +29,16 @@ update dependencies locally, then run `npm run ci:docker`; do not install in con
 - For frontend behavior, prefer component tests over E2E tests. Still add E2E tests for key user flows and
   integration between the frontend and backend.
 
+## E2E And Component Tests
+
+- Organise tests by the user stories in `e2e/STORIES.md`. Tag each test with its story IDs, e.g.
+  `test('…', { tag: ['@CS-02'] }, …)`, and add new stories to the catalogue.
+- E2E tests check what needs the real backend and data: numbers from the database, access rights per role, URL state,
+  navigation between pages and downloads. Open the page from a URL instead of clicking through search, and keep each
+  test short and independent.
+- Component tests check UI behaviour: info boxes, selectors, toggles, disabled states and rendering of edge cases.
+- `npm run test:stories` lists the test counts per story and fails if a story has no tests or a tag is unknown.
+
 ## Local Commands
 
 ```text
@@ -64,9 +74,9 @@ The app runs at `http://localhost:3000` and Adminer at `http://localhost:5050`. 
   - E2E: `npm run playwright -- e2e/<spec>.spec.ts`.
     - If running `docker-compose.ci.yml` add env variable `CI=true` before the e2e npm command.
       Otherwise some tests fail.
-- API, service, component, and E2E tests require Docker; start the relevant environment with `npm run oodikone:test`
+- API, service, component, and E2E tests require Docker; start the relevant environment with `npm run oodikone:ci`
   or its documented profile. Report any checks that could not run and why.
-- Always start the anonymized containers (e.g. `npm run oodikone` or `npm run oodikone:test`) before running tests,
+- Always start the anonymized containers (e.g. `npm run oodikone:test` or `npm run oodikone:ci`) before running tests,
   even if containers already seem to be running. They may be running with real production data, and tests must never
   run against it.
 

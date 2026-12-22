@@ -382,6 +382,12 @@
       }
     },
     {
+      "files": ["scripts/**/*.mjs"],
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
       "files": ["updater/sis-updater-worker/tests/**/*.ts"],
       "rules": {
         "typescript/unbound-method": "off"

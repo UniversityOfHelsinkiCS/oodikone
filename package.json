@@ -8,6 +8,7 @@
     "playwright": "playwright test -c playwright.config.ts",
     "playwright:ui": "playwright test --ui -c playwright.config.ts",
     "playwright:headed": "playwright test --headed -c playwright.config.ts",
+    "test:stories": "node scripts/story-coverage.mjs",
     "lint": "oxlint",
     "lint:services": "oxlint ./services",
     "lint:updater": "oxlint ./updater",
