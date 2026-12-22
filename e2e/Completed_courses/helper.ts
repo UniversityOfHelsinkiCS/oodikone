@@ -23,7 +23,7 @@ export const openCompletedCoursesModal = async (page: Page) => {
   await page.getByRole('button', { name: 'Search completed courses of students' }).click()
 }
 
-export const selectSavedCourselist = async (page: Page, name: string) => {
+export const selectSavedSearch = async (page: Page, name: string) => {
   const searchInput = page.getByTestId('history-search').getByRole('combobox')
   await searchInput.fill(name)
   await page.getByRole('option', { name }).click()
@@ -45,13 +45,13 @@ export const deleteAllPreviousSearches = async (page: Page) => {
   await expect(page.getByText('You have no previous searches.')).toBeVisible()
 }
 
-export const createCourseList = async (page: Page, courseCodes: string[], courseListName: string) => {
+export const createSavedSearch = async (page: Page, courseCodes: string[], searchName: string) => {
   await openSearch(page)
   await openCompletedCoursesModal(page)
   await page.getByTestId('course-list-input').getByRole('textbox').fill(courseCodes.join('\n'))
-  await page.getByTestId('search-name').getByRole('textbox').fill(courseListName)
+  await page.getByTestId('search-name').getByRole('textbox').fill(searchName)
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page).toHaveURL(savedSearchUrl)
 }
 
-export const generateCourseListName = () => `TEST-course-list-${Date.now()}`
+export const generateSearchName = () => `TEST-search-${Date.now()}`
