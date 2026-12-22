@@ -496,7 +496,7 @@ jobs:
           - name: 'Filters'
             spec: e2e/Filters/
           - name: 'Students'
-            spec: e2e/Students.spec.ts
+            spec: e2e/Students/
           - name: 'Completed courses'
             spec: e2e/Completed_courses.spec.ts
           - name: 'Numbers match'
