@@ -17,7 +17,7 @@ test.describe('IAM user', () => {
     // - The slider is not visible if the user does not have correct programme rights
   })
 
-  test('can access programme and correct tabs are visible', async ({ page }) => {
+  test('sees basic information and study tracks tabs', async ({ page }) => {
     await expect(page.getByText('Basic information')).toBeVisible()
     await expect(page.getByText('Study tracks and class statistics')).toBeVisible()
     await expect(page.getByText('Update statistics')).not.toBeVisible()

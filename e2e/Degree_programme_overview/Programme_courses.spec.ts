@@ -45,7 +45,7 @@ test.describe('Programme courses tab', () => {
       )
     })
 
-    test('year toggle works', async ({ page }) => {
+    test('toggling the year type updates the data', async ({ page }) => {
       await page.getByTestId('year-toggle').click()
 
       await expect(
@@ -73,7 +73,7 @@ test.describe('Programme courses tab', () => {
       )
     })
 
-    test('time range selection works', async ({ page }) => {
+    test('selecting a time range updates the data', async ({ page }) => {
       await page.getByTestId('from-year-select').click()
       await page.getByTestId('from-year-select-option-2020').click()
       await page.getByTestId('to-year-select').click()
@@ -97,7 +97,7 @@ test.describe('Programme courses tab', () => {
       ).toHaveText(['Course', 'MAT11003', 'Raja-arvot', 80, 73, 7, 69, 0, 2, 0, 0, 0, 1, 1].map(n => n.toString()))
     })
 
-    test("'Show credits/Show students' toggle works", async ({ page }) => {
+    test('toggling between students and credits changes the columns', async ({ page }) => {
       const headers = page.getByRole('columnheader')
       await expect(headers).toHaveCount(17)
       await expect(headers).toHaveText([
@@ -146,7 +146,7 @@ test.describe('Programme courses tab', () => {
     })
 
     // TODO: Implement proper tests
-    test('can be opened', async ({ page }) => {
+    test('opens', async ({ page }) => {
       await expect(page.getByText('Programme courses by semester')).toBeVisible()
       await expect(page.getByText('From')).toBeVisible()
       await expect(page.getByText('Until')).toBeVisible()

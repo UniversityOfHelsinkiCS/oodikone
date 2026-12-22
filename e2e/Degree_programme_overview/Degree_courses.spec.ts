@@ -25,7 +25,7 @@ test.describe('Degree courses tab', () => {
   })
 
   test.describe('Credit criteria section', () => {
-    test('info box', async ({ page }) => {
+    test('info box opens', async ({ page }) => {
       await expect(page.getByTestId('credit-criteria-section')).toBeVisible()
       await page.getByTestId('credit-criteria-info-box-button').click()
       await expect(page.getByTestId('credit-criteria-info-box-content').getByText('Tässä asetetut')).toBeVisible()
@@ -38,7 +38,7 @@ test.describe('Degree courses tab', () => {
     })
   })
 
-  test('Degree course table', async ({ page }) => {
+  test('degree course table is shown in both settings tabs', async ({ page }) => {
     await expect(page.getByTestId('criteria-panel').getByTestId('degree-course-table')).toBeVisible()
     await page.getByTestId('visibility-tab').click()
     await expect(page.getByTestId('visibility-panel').getByTestId('degree-course-table')).toBeVisible()

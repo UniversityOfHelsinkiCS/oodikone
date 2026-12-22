@@ -10,8 +10,8 @@ test.describe('Study tracks and class statistics tab', () => {
     await page.getByTestId('StudyTracksAndClassStatisticsTab').click()
   })
 
-  test.describe('Info boxes', () => {
-    test('Study track overview section', async ({ page }) => {
+  test.describe('Info box opens for', () => {
+    test('study track overview', async ({ page }) => {
       await page.getByTestId('study-track-overview-info-box-button').click()
       await expect(
         page.getByTestId('study-track-overview-info-box-content').getByText('Opiskelijat, joiden')
@@ -19,7 +19,7 @@ test.describe('Study tracks and class statistics tab', () => {
       await page.getByLabel('close-infobox').click()
     })
 
-    test('Progress of students section', async ({ page }) => {
+    test('progress of students', async ({ page }) => {
       await page.getByTestId('progress-of-students-info-box-button').click()
       await expect(
         page.getByTestId('progress-of-students-info-box-content').getByText('Kuvaa koulutusohjelmassa')
@@ -27,7 +27,7 @@ test.describe('Study tracks and class statistics tab', () => {
       await page.getByLabel('close-infobox').click()
     })
 
-    test('Average graduation times section', async ({ page }) => {
+    test('average graduation times', async ({ page }) => {
       await page.getByTestId('average-graduation-times-info-box-button').click()
       await expect(
         page.getByTestId('average-graduation-times-info-box-content').getByText('Yksittäinen palkki')
@@ -36,14 +36,14 @@ test.describe('Study tracks and class statistics tab', () => {
     })
   })
 
-  test('All sections are visible', async ({ page }) => {
+  test('loads all sections', async ({ page }) => {
     await expect(page.getByTestId('study-track-selector-section')).toBeVisible()
     await expect(page.getByTestId('study-track-overview-section')).toBeVisible()
     await expect(page.getByTestId('progress-of-students-section')).toBeVisible()
     await expect(page.getByTestId('average-graduation-times-section')).toBeVisible()
   })
 
-  test('Students of the degree programme are shown correctly', { tag: '@requires-ci' }, async ({ page }) => {
+  test('shows correct students', { tag: '@requires-ci' }, async ({ page }) => {
     const isAcademicYear = true
     const years = getEmptyYears(isAcademicYear)
     const tableContents = [
@@ -61,7 +61,7 @@ test.describe('Study tracks and class statistics tab', () => {
     await checkTableStats(page, tableContents, 'study-tracks-and-class-statistics')
   })
 
-  test('Years in the students table can be expanded and study track data will be shown', async ({ page }) => {
+  test('expanding a year shows its study tracks', async ({ page }) => {
     const totalStats: [string, ...Array<number>] = ['2020 - 2021', 30, 26, 0, 0, 11, 19, 0, 0, 0, 15, 15, 0, 29, 3]
     const table = page.getByTestId('study-tracks-and-class-statistics-data-table').locator('tbody')
     const row = table.locator('tr').filter({ hasText: '2020 - 2021' })
@@ -109,7 +109,7 @@ test.describe('Study tracks and class statistics tab', () => {
       await expect(page.getByText('Class of 2017 - 2026, 227 students')).toBeVisible()
     })
 
-    test('Links to class statistics page with study track info included work', async ({ page }) => {
+    test('a study track of a year', async ({ page }) => {
       const table = page.getByTestId('study-tracks-and-class-statistics-data-table').locator('tbody')
       const row = table.locator('tr').filter({ hasText: '2022 - 2023' })
 
@@ -123,7 +123,7 @@ test.describe('Study tracks and class statistics tab', () => {
     })
   })
 
-  test('Student progress data is shown correctly', { tag: '@requires-ci' }, async ({ page }) => {
+  test('shows correct student progress', { tag: '@requires-ci' }, async ({ page }) => {
     const years = getEmptyYears(true)
     const tableContents = [
       // [Year, All, < 30 credits, 30–60 credits, 60–90 credits, 90–120 credits, 120–150 credits, 150–180 credits, ≥ 180 credits, Graduated]
@@ -140,7 +140,7 @@ test.describe('Study tracks and class statistics tab', () => {
     await checkTableStats(page, tableContents, 'study-programme-progress')
   })
 
-  test('Progress section', async ({ page }) => {
+  test('progress graph renders', async ({ page }) => {
     const barChart = page.getByTestId('programme-progress-bar-chart-section')
     await expect(barChart.getByText('Less than 30 credits')).toBeVisible()
     await expect(barChart.getByText('30–60 credits')).toBeVisible()
@@ -151,8 +151,8 @@ test.describe('Study tracks and class statistics tab', () => {
     await expect(page.getByText('Graduated (bachelor): 134')).toBeVisible()
   })
 
-  test.describe('Average graduation times section', () => {
-    test('Shows correct data for all years and one year', { tag: '@requires-ci' }, async ({ page }) => {
+  test.describe('Average graduation times', () => {
+    test('shows correct data for all years and one year', { tag: '@requires-ci' }, async ({ page }) => {
       // NOTE: This test could be flaky. Many nth and first/last used
       await expect(page.getByTestId('unset-graduation-times-section').getByText('2019 - 2020')).toBeVisible()
       await page.getByTestId('unset-graduation-times-section').getByText('21', { exact: true }).hover()
@@ -179,7 +179,7 @@ test.describe('Study tracks and class statistics tab', () => {
       await expect(page.getByText('On time: 9')).toBeVisible()
     })
 
-    test('Shows correct average', { tag: '@requires-ci' }, async ({ page }) => {
+    test('shows correct average', { tag: '@requires-ci' }, async ({ page }) => {
       await page.getByTestId('select-average').click()
       const section = page.getByTestId('average-graduation-times-section')
 
@@ -194,7 +194,7 @@ test.describe('Study tracks and class statistics tab', () => {
     })
   })
 
-  test.describe('Study track can be changed', () => {
+  test.describe('With a study track selected', () => {
     test.beforeEach(async ({ page }) => {
       // page.waitForTimeout('@stQuery')
       await expect(page.getByText('All students of the programme')).toBeVisible()
@@ -205,7 +205,7 @@ test.describe('Study tracks and class statistics tab', () => {
       await page.getByText('Matematiikka').click()
     })
 
-    test('Students of the study track are shown correctly', async ({ page }) => {
+    test('shows correct students', async ({ page }) => {
       await expect(
         page
           .getByTestId('study-track-overview-section')
@@ -224,7 +224,7 @@ test.describe('Study tracks and class statistics tab', () => {
       await checkTableStats(page, tableContents, 'study-tracks-and-class-statistics')
     })
 
-    test('Links to class statistics page with study track info included work', async ({ page }) => {
+    test('population link includes the study track', async ({ page }) => {
       await page.getByTestId('2020-population-link-button').click()
       await expect(page.getByText('Matemaattisten tieteiden kandiohjelma')).toBeVisible()
       await expect(page.getByText('Studytrack MAT-MAT')).toBeVisible()
@@ -233,7 +233,7 @@ test.describe('Study tracks and class statistics tab', () => {
     })
 
     // FIXME: This feature was implemented. The data is no-good, so maybe reimplement this when it's clean.
-    test.fixme('Info message about missing progress stats is displayed', async ({ page }) => {
+    test.fixme('shows info about missing progress stats', async ({ page }) => {
       await expect(page.getByText('Progress of students of the study track MAT-MAT by starting year')).toBeVisible()
       await expect(
         page.getByText('Progress data is currently only available for all students of the degree programme.')

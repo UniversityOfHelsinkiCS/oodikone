@@ -36,12 +36,12 @@ test.describe('Tags tab', () => {
     }
   })
 
-  test('info box', async ({ page }) => {
+  test('info box opens', async ({ page }) => {
     await page.getByTestId('create-new-tag-info-box-button').click()
     await expect(page.getByTestId('create-new-tag-info-box-content').getByText('Create')).toBeVisible()
   })
 
-  test.describe('Adding tags to populations and removing them works', () => {
+  test.describe('Population tags', () => {
     test.beforeEach(async ({ page }) => {
       await expect(page.getByText('This degree programme does not have any tags yet')).toBeVisible()
       await page.getByTestId('tag-name-text-field').getByRole('textbox').fill(tagName)
@@ -83,7 +83,7 @@ test.describe('Tags tab', () => {
     })
   })
 
-  test.describe('Adding tags to students and removing them works', () => {
+  test.describe('Student tags', () => {
     const studentInput = '477806,478275;   478953  479239\n   480080'
     const studentNumbers = studentInput.match(/[^\s,;]+/g)!
 
