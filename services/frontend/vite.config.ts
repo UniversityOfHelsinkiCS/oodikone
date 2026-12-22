@@ -9,6 +9,13 @@ const inStaging = process.env.REACT_APP_STAGING === 'true'
 const runningTests = process.env.REACT_RUNNING_TESTS === 'true'
 const viteCacheDir = process.env.VITE_CACHE_DIR ?? 'node_modules/.vite'
 
+const galleryBuild = {
+  outDir: 'playwright/.gallery',
+  emptyOutDir: true,
+  sourcemap: true,
+  rollupOptions: { input: path.resolve(import.meta.dirname, 'playwright/gallery/index.html') },
+}
+
 // https://vitejs.dev/config/
 // eslint-disable-next-line import-x/no-unused-modules, import-x/no-default-export
 export default defineConfig({
@@ -66,10 +73,7 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
-  build: {
-    outDir: 'build',
-    sourcemap: 'hidden',
-  },
+  build: runningTests ? galleryBuild : { outDir: 'build', sourcemap: 'hidden' },
   define: {
     'process.env': process.env,
   },

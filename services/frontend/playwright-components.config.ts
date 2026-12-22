@@ -28,7 +28,7 @@ export default defineConfig({
 
     testIdAttribute: 'data-cy',
 
-    /* `mount` navigates to the story gallery served by the Vite dev server */
+    /* `mount` navigates to the story gallery, served as a prebuilt bundle by `vite preview` */
     baseURL: galleryUrl,
     serviceWorkers: 'block',
     reuseContext: true,
@@ -38,7 +38,7 @@ export default defineConfig({
   testIgnore: '*.test.ts',
 
   webServer: {
-    command: 'vite --port 3100 --strictPort',
+    command: 'vite build && vite preview --port 3100 --strictPort',
     url: galleryUrl,
     reuseExistingServer: !process.env.CI,
     env: { REACT_RUNNING_TESTS: 'true' },
