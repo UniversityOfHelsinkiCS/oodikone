@@ -13,8 +13,8 @@ const pathToMathMSc2020 = '/populations?years=2020&programme=MH50_001&semesters=
 const pathToMathBSc2017 = '/populations?years=2017&programme=KH50_001&semesters=FALL&semesters=SPRING'
 const defaultMScStudents = 26
 
-test.describe('Population Statistics with a bachelor', () => {
-  test('Study right type filter is not visible', async ({ page }) => {
+test.describe("Bachelor's programme", () => {
+  test('study right type filter is hidden', async ({ page }) => {
     await init(page, '/populations?years=2020&programme=KH50_001&semesters=FALL&semesters=SPRING')
     await expect(page.getByTestId('filtered-students')).toBeVisible()
     await expect(page.getByTestId('graduatedFromProgrammeFilter-filter-card')).toBeVisible()
@@ -22,19 +22,19 @@ test.describe('Population Statistics with a bachelor', () => {
   })
 })
 
-test.describe("Population statistics with a master's programme", () => {
+test.describe("Master's programme", () => {
   test.beforeEach(async ({ page }) => {
     await init(page, pathToMathMSc2020)
   })
 
-  test('Study track filter works', async ({ page }) => {
+  test('filters by study track', async ({ page }) => {
     await selectDropdownOption(page, 'studyTrackFilter', 'Matematiikka ja soveltava matematiikka (MAST-MSM)')
     await checkFilteredStudentCount(page, 15)
     await page.getByTestId('studyTrackFilter-clear').click()
     await checkFilteredStudentCount(page, defaultMScStudents)
   })
 
-  test('Filter selections are reset when moving to another population', async ({ page }) => {
+  test('filters reset when moving to another population', async ({ page }) => {
     await selectDropdownOption(page, 'studyTrackFilter', 'Matematiikka ja soveltava matematiikka (MAST-MSM)')
     await checkFilteredStudentCount(page, 15)
     await expect(page.getByTestId('studyTrackFilter-filter-card')).toHaveAttribute('data-active', 'true')
@@ -45,7 +45,7 @@ test.describe("Population statistics with a master's programme", () => {
     await expect(page.getByTestId('studyTrackFilter-filter-card')).toHaveAttribute('data-active', 'false')
   })
 
-  test('Study right type filter works', async ({ page }) => {
+  test('filters by study right type', async ({ page }) => {
     const filter = page.getByTestId('studyRightTypeFilter-header')
     await filter.click()
     for (const [value, count] of [
@@ -65,7 +65,7 @@ test.describe("Population statistics with a master's programme", () => {
   })
 })
 
-test.describe('Population Statistics with Bachelor + Master', () => {
+test.describe('Bachelor + master', () => {
   test.beforeEach(async ({ page }) => {
     await init(
       page,
@@ -73,7 +73,7 @@ test.describe('Population Statistics with Bachelor + Master', () => {
     )
   })
 
-  test('Graduation filter works', async ({ page }) => {
+  test('filters by graduation', async ({ page }) => {
     await page.getByTestId('graduatedFromProgrammeFilter-header').click()
 
     for (const [value, count] of [
@@ -92,7 +92,7 @@ test.describe('Population Statistics with Bachelor + Master', () => {
     }
   })
 
-  test('Study right status filter works', async ({ page }) => {
+  test('filters by study right status', async ({ page }) => {
     await page.getByTestId('studyRightStatusFilter-header').click()
     for (const [value, count] of [
       ['Active Bachelor study right', 0],

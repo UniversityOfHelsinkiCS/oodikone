@@ -20,7 +20,7 @@ const selectProgrammeFilterMode = async (page: Page, mode: string) => {
   await expect(page.getByRole('listbox')).toBeHidden()
 }
 
-test.describe('Custom Population Statistics', () => {
+test.describe('Custom population', () => {
   test.beforeEach(async ({ page }) => {
     await init(page, '/custompopulation')
     const students = ['433237', '457144', '458090', '465136', '474270', '479440', '470391', '474789']
@@ -29,12 +29,12 @@ test.describe('Custom Population Statistics', () => {
     await expect(page.getByText('Credit accumulation')).toBeVisible()
   })
 
-  test('Age filter works', async ({ page }) => {
+  test('filters by age', async ({ page }) => {
     await page.getByTestId('ageFilter-header').click()
     await setRange(page, 'ageFilter', 24, 28, 4)
   })
 
-  test('Programme filter works and defaults to "Active Study Right"', async ({ page }) => {
+  test('filters by programme with active study right as default', async ({ page }) => {
     await page.getByTestId('programmeFilter-header').click()
 
     await expect(page.getByTestId('programmeFilter-mode-selector').getByRole('combobox')).toHaveText(
@@ -44,7 +44,7 @@ test.describe('Custom Population Statistics', () => {
     await checkFilteredStudentCount(page, 5)
   })
 
-  test('Gender filter works', async ({ page }) => {
+  test('filters by gender', async ({ page }) => {
     for (const [value, count] of [
       ['Female (5)', 5],
       ['Male (3)', 3],
@@ -57,12 +57,12 @@ test.describe('Custom Population Statistics', () => {
     }
   })
 
-  test('Starting year filter works', async ({ page }) => {
+  test('filters by starting year', async ({ page }) => {
     await selectDropdownOption(page, 'startYearAtUniFilter', 0)
     await checkFilteredStudentCount(page, 2)
   })
 
-  test('Courses filter requires every selected course', async ({ page }) => {
+  test('course filter requires every selected course', async ({ page }) => {
     await page.getByTestId('courseFilter-header').click()
 
     await addCourseFilter(page, 'MAT11005 - Integraalilaskenta')
@@ -78,7 +78,7 @@ test.describe('Custom Population Statistics', () => {
     await checkFilteredStudentCount(page, 0)
   })
 
-  test('Programme filter follows the selected mode', async ({ page }) => {
+  test('programme filter follows the selected mode', async ({ page }) => {
     await page.getByTestId('programmeFilter-header').click()
     await page.getByTestId('programmeFilter-selector').click()
     await expect(page.getByRole('option', { name: 'Geotieteiden kandiohjelma' })).toBeHidden()
@@ -92,7 +92,7 @@ test.describe('Custom Population Statistics', () => {
     await checkFilteredStudentCount(page, 0)
   })
 
-  test('Courses filter works', async ({ page }) => {
+  test('filters by courses', async ({ page }) => {
     const filter = page.getByTestId('courseFilter-header')
     await filter.click()
     await page.getByRole('combobox').fill('MAT11005 - Integraalilaskenta')
