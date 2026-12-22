@@ -51,6 +51,48 @@ jobs:
           push: true
           registry_password: ${{ secrets.VERSION_PUSH_SECRET }}
 
+  release_updater_worker:
+    name: 'Build and release updater worker'
+    runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Extract release version
+        id: extract_version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: 'Build updater worker'
+        id: build-image
+        uses: ./.github/actions/build/worker
+        with:
+          environment: 'production'
+          release_version: ${{ steps.extract_version.outputs.VERSION }}
+          push: true
+          registry_password: ${{ secrets.VERSION_PUSH_SECRET }}
+
+  release_updater_scheduler:
+    name: 'Build and release updater scheduler'
+    runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Extract release version
+        id: extract_version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: 'Build updater scheduler'
+        id: build-image
+        uses: ./.github/actions/build/scheduler
+        with:
+          environment: 'production'
+          release_version: ${{ steps.extract_version.outputs.VERSION }}
+          push: true
+          registry_password: ${{ secrets.VERSION_PUSH_SECRET }}
+
   sentry_release_frontend:
     name: 'Create Sentry release for frontend'
     runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
@@ -146,6 +188,8 @@ jobs:
     needs:
       - release_frontend
       - release_backend
+      - release_updater_worker
+      - release_updater_scheduler
       # Return these when sentry releases are made again
       # - sentry_release_frontend
       # - sentry_release_backend
@@ -169,6 +213,8 @@ jobs:
     needs:
       - release_frontend
       - release_backend
+      - release_updater_worker
+      - release_updater_scheduler
       # Return these when sentry releases are made again
       # - sentry_release_frontend
       # - sentry_release_backend
