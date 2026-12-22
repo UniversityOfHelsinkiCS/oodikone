@@ -7,7 +7,7 @@ test.describe('Student page', () => {
     await openStudentSearch(page)
   })
 
-  test('Can jump to course', async ({ page }) => {
+  test('course link opens course statistics', async ({ page }) => {
     await openStudent(page, student.studentNumber)
     const courseRow = page.locator('tr').filter({ hasText: 'Tilastollinen päättely I (MAT12004)' })
     await courseRow.locator('a').click()
@@ -17,7 +17,7 @@ test.describe('Student page', () => {
     await expect(page.getByText('57046', { exact: true })).toBeVisible()
   })
 
-  test('Semester enrollments can be toggled', async ({ page }) => {
+  test('shows semester enrollments by programme', async ({ page }) => {
     await openStudent(page, student.studentNumber)
     const programmes = [
       'Oikeustieteen tohtoriohjelma',
@@ -30,7 +30,7 @@ test.describe('Student page', () => {
     await expect(card.locator('table tbody tr td:first-child')).toHaveText(programmes)
   })
 
-  test('Can jump to population page', async ({ page }) => {
+  test('study right link opens class statistics', async ({ page }) => {
     await openStudent(page, student.studentNumber)
     await page
       .getByTestId('study-rights-section')
@@ -46,17 +46,17 @@ test.describe('Admin user', () => {
     await init(page, '/students', 'admin')
   })
 
-  test('Does not crash if student has no study rights or courses', async ({ page }) => {
+  test('loads student without study rights or courses', async ({ page }) => {
     await openStudent(page, '450730')
     await expect(page.getByText('Credits: 0')).toBeVisible()
   })
 
-  test('Bachelor Honours section is not shown outside Faculty of Science', async ({ page }) => {
+  test('hides Bachelor Honours outside Faculty of Science', async ({ page }) => {
     await page.goto('/students/453146')
     await expect(page.getByRole('heading', { name: 'Bachelor Honours' })).toHaveCount(0)
   })
 
-  test('Study plan courses are highlighted with a blue background', async ({ page }) => {
+  test('highlights study plan courses', async ({ page }) => {
     await page.goto('/students/550789')
     const studyPlan = page.getByTestId('KH40_005-0')
     await expect(studyPlan).toContainText('Kulttuurien tutkimuksen kandiohjelma')
@@ -67,14 +67,14 @@ test.describe('Admin user', () => {
     )
   })
 
-  test('Completed credits are displayed for a matching study plan', async ({ page }) => {
+  test('shows completed credits for a matching study plan', async ({ page }) => {
     await page.goto('/students/550789')
     const studyPlan = page.getByTestId('KH40_005-0')
     await expect(studyPlan).toContainText('Kulttuurien tutkimuksen kandiohjelma')
     await expect(studyPlan).toContainText('185 cr')
   })
 
-  test('Completion percentage is displayed for an unfinished matching study plan', async ({ page }) => {
+  test('shows completion percentage for an unfinished study plan', async ({ page }) => {
     await page.goto('/students/458723')
     const studyPlan = page.getByTestId('KH20_001-0')
     await expect(studyPlan).toContainText('Oikeusnotaarin koulutusohjelma')
