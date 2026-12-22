@@ -478,7 +478,7 @@ jobs:
           - name: 'Degree programme overview'
             spec: e2e/Degree_programme_overview/
           - name: 'faculty statistics'
-            spec: e2e/Faculty_statistics.spec.ts
+            spec: e2e/Faculty_statistics/
           - name: 'Teachers'
             spec: e2e/Teachers.spec.ts
           - name: 'Users'
