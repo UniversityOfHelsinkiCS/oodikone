@@ -1,0 +1,33 @@
+name: 'Merge component test reports'
+description: 'Merges blob reports from component test shards into a single HTML report'
+
+runs:
+  using: composite
+  steps:
+    - name: Install node-24
+      uses: actions/setup-node@v6
+      with:
+        node-version: 24
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci --prefix ./services/shared && npm ci --prefix ./services/frontend
+
+    - name: Download blob reports from GitHub Actions Artifacts
+      uses: actions/download-artifact@v8
+      with:
+        path: services/frontend/all-blob-reports
+        pattern: blob-report-*
+        merge-multiple: true
+
+    - name: Merge into HTML+list report
+      shell: bash
+      run: npm exec -- playwright merge-reports --reporter html,list ./all-blob-reports
+      working-directory: ./services/frontend
+
+    - name: Upload HTML report
+      uses: actions/upload-artifact@v7
+      with:
+        name: html-report--attempt-${{ github.run_attempt }}
+        path: services/frontend/playwright-report
+        retention-days: 14

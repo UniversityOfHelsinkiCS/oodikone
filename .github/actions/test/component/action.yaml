@@ -1,5 +1,15 @@
-name: 'Run component tests'
-description: 'Runs frontend component tests'
+name: 'Run component test shard'
+description: 'Runs a shard of frontend component test'
+
+inputs:
+  shard_index:
+    required: false
+    description: Which shard is this
+    default: 1
+  shard_count:
+    required: false
+    description: of how many shards
+    default: 1
 
 runs:
   using: composite
@@ -20,12 +30,12 @@ runs:
 
     - name: Run Playwright tests
       shell: bash
-      run: npm run test:component --prefix ./services/frontend
+      run: CI=true npm run test:component --prefix ./services/frontend -- --shard=${{ inputs.shard_index }}/${{ inputs.shard_count }}
 
-    - uses: actions/upload-artifact@v4
-      if: |
-        !cancelled()
+    - name: Upload blob report to GitHub Actions Artifacts
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
       with:
-        name: playwright-report
-        path: playwright-report/
-        retention-days: 7
+        name: blob-report-${{ inputs.shard_index }}
+        path: services/frontend/blob-report
+        retention-days: 1

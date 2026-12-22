@@ -429,11 +429,33 @@ jobs:
       - run_updater_updates
       - build_and_push_anon_user_db
       - build_and_push_anon_kone_db
+    strategy:
+      fail-fast: false
+      matrix:
+        shardIndex: [1, 2, 3, 4]
+        shardTotal: [4]
 
     steps:
       - uses: actions/checkout@v7
       - name: Run frontend component tests
         uses: ./.github/actions/test/component
+        with:
+          shard_index: ${{ matrix.shardIndex }}
+          shard_count: ${{ matrix.shardTotal }}
+
+  merge_component_reports:
+    name: 'Merge frontend component test reports'
+    runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    if: |
+      !cancelled() && needs.test_components.result != 'skipped'
+    needs:
+      - test_components
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Merge component test reports
+        uses: ./.github/actions/test/component-reporter
 
   # === End-to-end tests ===
   test_end_to_end_playwright:
