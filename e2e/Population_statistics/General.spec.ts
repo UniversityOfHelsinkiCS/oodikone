@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
   await init(page, '/populations')
 })
 
-test('Population statistics is usable on general level', async ({ page }) => {
+test('shows class with default filters', async ({ page }) => {
   await page.goto(pathToMathBSc2020)
   await expect(page.getByTestId('filtered-students')).toBeVisible()
   await expect(page.getByText('Matemaattisten tieteiden kandiohjelma')).toBeVisible()
@@ -19,7 +19,7 @@ test('Population statistics is usable on general level', async ({ page }) => {
   await expect(page.getByTestId('filtered-students')).toBeVisible()
 })
 
-test('Advanced settings work', async ({ page }) => {
+test('advanced settings filter by starting semester', async ({ page }) => {
   await page.goto(pathToMathMSc2020)
 
   await expect(page.getByText('Credit accumulation (for 26 students)')).toBeVisible()

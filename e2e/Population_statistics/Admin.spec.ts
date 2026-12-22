@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test'
 import { init } from '../support/commands'
 import { pathToMathBSc2020 } from './helper'
 
-test.describe('When using admin', () => {
-  test('Student list checking works as intended', async ({ page }) => {
+test.describe('Admin user', () => {
+  test('can check student numbers', async ({ page }) => {
     await init(page, pathToMathBSc2020, 'admin')
     const existing = '433237'
     const nonExisting = '550004'

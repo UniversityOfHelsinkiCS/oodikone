@@ -7,9 +7,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Courses of class', () => {
-  test('Is displayed and link to individual course stats page works and has substitutions enabled', async ({
-    page,
-  }) => {
+  test('course link opens course statistics with substitutions', async ({ page }) => {
     await page.goto(pathToMathBSc2020)
     await page.getByText('Courses of class').click()
     await page.getByTestId('toggle-group-module-MAT110').click()
@@ -22,7 +20,7 @@ test.describe('Courses of class', () => {
     await expect(page.getByText('A57033')).toBeVisible()
   })
 
-  test('Curriculum selection works', async ({ page }) => {
+  test('curriculum can be changed', async ({ page }) => {
     await page.goto(pathToMathBSc2020)
     await page.getByText('Courses of class').click()
 
@@ -34,7 +32,7 @@ test.describe('Courses of class', () => {
     await expect(page.getByTestId('toggle-group-module-MAT-tyo')).not.toBeVisible()
   })
 
-  test('Courses data is changed when curriculum is changed', async ({ page }) => {
+  test('changing curriculum updates the courses', async ({ page }) => {
     await page.goto(pathToMathBSc2020)
     await page.getByText('Courses of class').click()
 
@@ -56,7 +54,7 @@ test.describe('Courses of class', () => {
     await expect(page.getByText('DIGI-100')).not.toBeVisible()
   })
 
-  test('Courses data is changed when filtered students change', async ({ page }) => {
+  test('filtering students updates the courses', async ({ page }) => {
     await page.goto(pathToMathBSc2020)
     const filterCard = page.getByTestId('graduatedFromProgrammeFilter-filter-card')
     await filterCard.getByTestId('graduatedFromProgrammeFilter-header').click()

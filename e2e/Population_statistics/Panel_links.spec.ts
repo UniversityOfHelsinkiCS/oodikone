@@ -6,8 +6,8 @@ test.beforeEach(async ({ page }) => {
   await init(page, '/populations')
 })
 
-test.describe('Panel links', () => {
-  test('Panel link opens the linked panel and its selected tab', async ({ page }) => {
+test.describe('Panel link opens', () => {
+  test('credit statistics panel on the linked tab', async ({ page }) => {
     const reactWarnings: string[] = []
     page.on('console', message => {
       if (/validateDOMNesting|cannot be given refs/.test(message.text())) reactWarnings.push(message.text())
@@ -21,7 +21,7 @@ test.describe('Panel links', () => {
     expect(reactWarnings).toEqual([])
   })
 
-  test('Panel link opens the students panel on the linked tab', async ({ page }) => {
+  test('students panel on the linked tab', async ({ page }) => {
     await page.goto(`${pathToMathBSc2020}&view=students.modules`)
 
     await expect(page.getByTestId('student-table-tabs').getByRole('tab', { name: 'Modules' })).toHaveAttribute(
@@ -31,7 +31,7 @@ test.describe('Panel links', () => {
     await expect(page.getByTestId('ooditable-modules').getByText('MAT110')).toBeVisible()
   })
 
-  test('Panel link opens the courses of class panel on the linked tab', async ({ page }) => {
+  test('courses of class panel on the linked tab', async ({ page }) => {
     await page.goto(`${pathToMathBSc2020}&view=courses-of-class.grades`)
 
     await expect(page.getByTestId('Courses of class-data').getByRole('tab', { name: 'Grades' })).toHaveAttribute(

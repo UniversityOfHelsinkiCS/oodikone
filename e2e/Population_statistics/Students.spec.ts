@@ -14,7 +14,7 @@ test.describe('Students', () => {
     if (!parentHasActive) await page.getByText('Students (27)').click()
   })
 
-  test("'General tab' is usable", async ({ page }) => {
+  test('general tab shows correct student data', async ({ page }) => {
     const general = page.getByTestId('ooditable-general')
     await expect(general).toBeVisible()
 
@@ -50,14 +50,14 @@ test.describe('Students', () => {
     )
   })
 
-  test("'Courses tab' is usable", async ({ page }) => {
+  test('courses tab shows courses', async ({ page }) => {
     await page.getByTestId('student-table-tabs').getByText('Courses').click()
     const courses = page.getByTestId('ooditable-courses')
     await expect(courses.getByText('MAT11001')).toBeVisible()
     await expect(courses.getByText('MAT11004')).toBeVisible()
   })
 
-  test("'Modules tab' Displays correct modules based on the selected programme", async ({ page }) => {
+  test('modules tab follows selected curriculum', async ({ page }) => {
     await page.getByTestId('student-table-tabs').getByText('Modules').click()
     const modules = page.getByTestId('ooditable-modules')
 
@@ -73,7 +73,7 @@ test.describe('Students', () => {
     await expect(page.getByTestId('ooditable-modules').getByText('MAT110')).toBeVisible()
   })
 
-  test("Empty 'tags' tab has a link to the page where tags can be created", async ({ page }) => {
+  test('empty tags tab links to tag creation', async ({ page }) => {
     await page.getByTestId('student-table-tabs').getByText('Tags').click()
     await expect(page.getByText('No tags defined. You can define them')).toBeVisible()
     await page.getByRole('link', { name: 'here' }).click()

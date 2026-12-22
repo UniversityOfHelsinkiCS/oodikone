@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Population search', () => {
-  test('Info box works', async ({ page }) => {
+  test('info box opens and closes', async ({ page }) => {
     await expect(page.getByTestId('PopulationSearch-info-box-content')).not.toBeVisible()
     await page.getByTestId('PopulationSearch-info-box-button').click()
     await expect(page.getByTestId('PopulationSearch-info-box-content')).toBeVisible()
@@ -35,7 +35,7 @@ test.describe('Population search', () => {
     await expect(page.getByTestId('PopulationSearch-info-box-content')).not.toBeVisible()
   })
 
-  test('Form is usable', async ({ page }) => {
+  test('form enables search after selecting programme', async ({ page }) => {
     await expect(page.getByText('Search for class')).toBeVisible()
     await expect(page.getByText('See class')).toBeDisabled()
 
@@ -51,7 +51,7 @@ test.describe('Population search', () => {
     await expect(page.getByText('See class')).toBeEnabled()
   })
 
-  test.describe('Correct population is shown for programme', () => {
+  test.describe('Shows correct class for programme', () => {
     test('without study tracks', async ({ page }) => {
       await selectStudyProgramme(page, 'Matematiikan ja tilastotieteen maisteriohjelma')
 

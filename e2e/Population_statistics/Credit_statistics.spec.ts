@@ -7,9 +7,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Credit statistics', () => {
-  test("'Credits gained' tab shows correct statistics for all students of the class and also students grouped by admission type", async ({
-    page,
-  }) => {
+  test('credits gained tab shows correct statistics by admission type', async ({ page }) => {
     await page.goto(pathToMathBSc2020)
     const totalStudents = 27
 
@@ -79,9 +77,7 @@ test.describe('Credit statistics', () => {
     expect(sum).toBe(totalStudents)
   })
 
-  test("'Statistics' tab shows correct statistics for all students of the class and also students grouped by admission type", async ({
-    page,
-  }) => {
+  test('statistics tab shows correct statistics by admission type', async ({ page }) => {
     await page.goto(pathToMathBSc2020)
     await page.getByText('Credit statistics').click()
 
