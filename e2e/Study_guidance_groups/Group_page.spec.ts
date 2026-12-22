@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { initWithGroups } from './helper'
 
-test.describe('without associated degree programme and year', () => {
+test.describe('Without associated degree programme and year', () => {
   test.beforeEach(async ({ page }) => {
     await initWithGroups(page, '/studyguidancegroups/sgg-cypress-2')
   })
 
-  test('shows the correct panes', async ({ page }) => {
+  test('shows correct panes', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Oma ohjausryhmä' })).toBeVisible()
     await expect(page.getByTestId('Credit accumulation (for 2 students)')).toBeVisible()
     await expect(page.getByTestId('Age distribution')).toBeVisible()
@@ -15,12 +15,12 @@ test.describe('without associated degree programme and year', () => {
     await expect(page.getByTestId('Credit statistics')).not.toBeVisible()
   })
 
-  test('students table has the correct tabs', async ({ page }) => {
+  test('students table has correct tabs', async ({ page }) => {
     await page.getByText('Students (2)').click()
     await expect(page.getByTestId('student-table-tabs').getByRole('tab', { name: 'General' })).toBeVisible()
   })
 
-  test('general tab of the students table has the correct columns', async ({ page }) => {
+  test('general tab has correct columns', async ({ page }) => {
     const columns = [
       'Student number',
       'Credits',
@@ -37,18 +37,18 @@ test.describe('without associated degree programme and year', () => {
   })
 })
 
-test.describe('with associated degree programme and year', () => {
+test.describe('With associated degree programme and year', () => {
   test.beforeEach(async ({ page }) => {
     await initWithGroups(page, '/studyguidancegroups/sgg-cypress-1')
   })
 
-  test('shows the correct labels', async ({ page }) => {
+  test('shows associated programme and year', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'MAT kandit 2020' })).toBeVisible()
     await expect(page.getByLabel('Associated degree programme')).toHaveText('Matemaattisten tieteiden kandiohjelma')
     await expect(page.getByLabel('Associated starting academic')).toHaveText('2020 - 2021')
   })
 
-  test('shows the correct panes', async ({ page }) => {
+  test('shows correct panes', async ({ page }) => {
     await expect(page.getByTestId('Credit accumulation (for 3 students)')).toBeVisible()
     await expect(page.getByTestId('Credit statistics')).toBeVisible()
     await expect(page.getByTestId('Age distribution')).toBeVisible()
@@ -56,7 +56,7 @@ test.describe('with associated degree programme and year', () => {
     await expect(page.getByText('Students (3)')).toBeVisible()
   })
 
-  test("clicking the 'Show credits starting from the associated academic year' filter", async ({ page }) => {
+  test('toggles credits from the associated academic year', async ({ page }) => {
     const filter = page.getByTestId('ParticipationDate-filter-card')
     await expect(filter).toHaveAttribute('data-active', 'false')
     await page.getByTestId('Credit accumulation (for 3 students)').click()
@@ -69,7 +69,7 @@ test.describe('with associated degree programme and year', () => {
     await expect(filter).toHaveAttribute('data-active', 'false')
   })
 
-  test('students table has the correct tabs', async ({ page }) => {
+  test('students table has correct tabs', async ({ page }) => {
     await page.getByText('Students (3)').click()
     await expect(page.getByTestId('student-table-tabs').getByRole('tab')).toHaveText([
       'General',
@@ -79,7 +79,7 @@ test.describe('with associated degree programme and year', () => {
     ])
   })
 
-  test('general tab of the students table has the correct columns', async ({ page }) => {
+  test('general tab has correct columns', async ({ page }) => {
     const columns = [
       'Student number',
       'Status',
@@ -112,7 +112,7 @@ test.describe('with associated degree programme and year', () => {
   })
 })
 
-test('has a working back button', async ({ page }) => {
+test('back button returns to overview', async ({ page }) => {
   await initWithGroups(page, '/studyguidancegroups/sgg-cypress-1')
   await page.getByRole('button', { name: 'Back to groups' }).click()
   await expect(page).toHaveURL('/studyguidancegroups')
