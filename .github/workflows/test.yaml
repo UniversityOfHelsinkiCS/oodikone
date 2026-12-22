@@ -490,7 +490,7 @@ jobs:
           - name: 'Language center view'
             spec: e2e/Language_center.spec.ts
           - name: 'Study guidance groups'
-            spec: e2e/Study_guidance_groups.spec.ts
+            spec: e2e/Study_guidance_groups/
           - name: 'Custom population'
             spec: e2e/Custom_population.spec.ts
           - name: 'Filters'
