@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { userHeaders } from '../support/commands'
 import { baseRoutes, type UserInfo } from './helper'
 
+test.describe.configure({ mode: 'parallel' })
+
 for (const user of userHeaders) {
   if (user.uid === 'admin') continue
   test.describe(`${user.displayname}`, () => {

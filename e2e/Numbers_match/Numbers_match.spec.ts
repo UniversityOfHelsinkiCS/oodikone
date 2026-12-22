@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { init } from '../support/commands'
 import { courseData, MAT21003_GROUP_ID, yearlyData, getPercentage, selectCourseStatus, selectYear } from './helper'
 
+test.describe.configure({ mode: 'parallel' })
+
 test.describe('Numbers match', () => {
   test.slow()
   test.setTimeout(180_000) // 3min
