@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { init } from './support/commands'
+import { init } from '../support/commands'
 
 test.describe('Teachers page tests', () => {
   test.beforeEach(async ({ page }) => {

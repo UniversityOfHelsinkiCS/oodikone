@@ -1,23 +1,7 @@
-import { expect, Page } from '@playwright/test'
-import { init } from './support/commands'
-import { test } from './support/fixtures'
-
-const table = (page: Page) => page.locator('[data-cy="close-to-graduation-table"]')
-const summary = (page: Page) => page.locator('[data-cy="close-to-graduation-filter-summary"]')
-
-const selectOption = async (page: Page, filterKey: string, code: string) => {
-  await page.locator(`[data-cy="${filterKey}-selector"] input`).click()
-  await page.locator(`[data-cy="${filterKey}-popper"]`).getByRole('option', { name: code }).click()
-}
-
-const expectShownStudents = async (page: Page, studentNumbers: string[], total: number) => {
-  await expect(summary(page)).toContainText(`Showing ${studentNumbers.length} of ${total} students`)
-  const rows = table(page).locator('tbody tr')
-  await expect(rows).toHaveCount(studentNumbers.length)
-  for (const studentNumber of studentNumbers) {
-    await expect(rows.filter({ hasText: studentNumber })).toHaveCount(1)
-  }
-}
+import { expect } from '@playwright/test'
+import { init } from '../support/commands'
+import { test } from '../support/fixtures'
+import { table, summary, selectOption, expectShownStudents } from './helper'
 
 test.describe('Students close to graduation', () => {
   test(

@@ -480,29 +480,29 @@ jobs:
           - name: 'faculty statistics'
             spec: e2e/Faculty_statistics/
           - name: 'Teachers'
-            spec: e2e/Teachers.spec.ts
+            spec: e2e/Teachers/
           - name: 'Users'
-            spec: e2e/Users.spec.ts
+            spec: e2e/Users/
           - name: 'Access rights'
-            spec: e2e/Routes.spec.ts
+            spec: e2e/Routes/
           - name: 'University'
             spec: e2e/University/
           - name: 'Language center view'
-            spec: e2e/Language_center.spec.ts
+            spec: e2e/Language_center/
           - name: 'Study guidance groups'
             spec: e2e/Study_guidance_groups/
           - name: 'Custom population'
-            spec: e2e/Custom_population.spec.ts
+            spec: e2e/Custom_population/
           - name: 'Filters'
             spec: e2e/Filters/
           - name: 'Students'
             spec: e2e/Students/
           - name: 'Completed courses'
-            spec: e2e/Completed_courses.spec.ts
+            spec: e2e/Completed_courses/
           - name: 'Numbers match'
-            spec: e2e/Numbers_match.spec.ts
+            spec: e2e/Numbers_match/
           - name: 'Close to graduation'
-            spec: e2e/Close_to_graduation.spec.ts
+            spec: e2e/Close_to_graduation/
     name: ${{ matrix.name }}
     steps:
       - name: Checkout

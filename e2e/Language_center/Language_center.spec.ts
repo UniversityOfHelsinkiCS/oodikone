@@ -1,20 +1,6 @@
-import { expect, test, Page } from '@playwright/test'
-import { init } from './support/commands'
-
-const chooseSemester = async (page: Page, semester: string, fromOrTo: 'from' | 'to') => {
-  await page.getByTestId(`semester-${fromOrTo}`).click()
-  await page.getByTestId(`select-opt-${semester}`).click()
-  // The dropdown unmounts its options on close, so wait for it to be gone before reading the table
-  await expect(page.getByRole('listbox')).toHaveCount(0)
-}
-
-const checkNumbers = async (page: Page, numbers: number[], numberOfColumns: number, mode: string) => {
-  const totalRow = page.getByTestId(`ooditable-${mode}`).locator('table tbody tr').first()
-  const cells = totalRow.locator('td')
-
-  await expect(cells).toHaveCount(numberOfColumns)
-  await expect(cells).toHaveText(['Total' + 'All courses total'].concat(numbers.map(number => String(number))))
-}
+import { expect, test } from '@playwright/test'
+import { init } from '../support/commands'
+import { chooseSemester, checkNumbers } from './helper'
 
 test.describe('When language center is opened', () => {
   test.describe('as an admin user', () => {

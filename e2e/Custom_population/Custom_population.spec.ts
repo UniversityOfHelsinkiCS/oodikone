@@ -1,83 +1,21 @@
-import { expect, test, type Page } from '@playwright/test'
-import { init } from './support/commands'
-
-const students1 = ['433237', '457144', '458090', '465136']
-const students2 = ['474270', '479440', '470391', '474789']
-const nonExistentStudentNumbers = ['123', 'X', '-']
-
-const fillForm = async (page: Page, studentNumbers: string[], separator: string) => {
-  // NOTE: This helper uses pressSequentially instead of the normal fill so that it can append to a textfield
-  await page.getByTestId('student-number-input').getByRole('textbox').pressSequentially(studentNumbers.join(separator))
-}
-
-const search = async (page: Page) => {
-  await page.getByTestId('search-button').click()
-}
-
-const searchFor = async (page: Page, studentNumbers: string[], separator: string) => {
-  await fillForm(page, studentNumbers, separator)
-  await search(page)
-}
-
-const hasLanded = async (page: Page) => {
-  await expect(page.getByText('Credit accumulation')).toBeVisible()
-  await expect(page.getByText('Programme distribution')).toBeVisible()
-  await expect(page.getByText('Courses of population')).toBeVisible()
-  await expect(page.getByText('Students (4)')).toBeVisible()
-}
-
-const containsAmountOfStudents = async (page: Page, amount = 0) => {
-  await expect(page.getByText(`Credit accumulation (for ${amount} students)`)).toBeVisible()
-  await expect(page.getByText(`Students (${amount})`)).toBeVisible()
-}
-
-const containsSpecificStudents = async (page: Page, studentNumbers: string[]) => {
-  const studentsTab = page.getByText(`Students (${studentNumbers.length})`)
-  await studentsTab.click()
-  await Promise.all(studentNumbers.map(async number => await expect(page.getByText(number)).toBeVisible()))
-}
-
-const checkRightsNotification = async (page: Page, studentNumbers: string[]) => {
-  const notification = page.getByTestId('rights-notification')
-  await expect(notification).toContainText(
-    'The following students information could not be displayed. This could be either because they do not exist, or you do not have the right to view their information.'
-  )
-  await Promise.all(studentNumbers.map(number => expect(notification.locator('li').getByText(number)).toBeVisible()))
-}
-
-const fillName = async (page: Page) => {
-  const name = `TEST-${Date.now()}`
-  await expect(page.getByText('Insert a name for this custom population if you wish to save it')).toBeVisible()
-  await page.getByTestId('custom-population-name-input').getByRole('textbox').fill(name)
-  return name
-}
-
-const selectSavedPopulation = async (page: Page, name: string) => {
-  const searchInput = page.getByTestId('history-search').getByRole('combobox')
-  await searchInput.fill(name)
-  await searchInput.press('Enter')
-}
-
-const save = async (page: Page, name: string) => {
-  await page.getByRole('button', { name: 'Save' }).click()
-  // Wait for saved custom pop to be visible
-  await page.getByTestId('history-search').click()
-  await expect(page.getByText(name)).toBeVisible()
-}
-
-const deleteAllSearches = async (page: Page) => {
-  if (await page.getByTestId('history-search').isVisible()) {
-    const searchInput = page.getByTestId('history-search')
-    await searchInput.click()
-    const options = page.getByRole('cell')
-
-    while (await options.count()) {
-      await options.first().click()
-      await page.getByRole('button', { name: 'Delete' }).click()
-      await searchInput.click()
-    }
-  }
-}
+import { expect, test } from '@playwright/test'
+import { init } from '../support/commands'
+import {
+  students1,
+  students2,
+  nonExistentStudentNumbers,
+  fillForm,
+  search,
+  searchFor,
+  hasLanded,
+  containsAmountOfStudents,
+  containsSpecificStudents,
+  checkRightsNotification,
+  fillName,
+  selectSavedPopulation,
+  save,
+  deleteAllSearches,
+} from './helper'
 
 test.describe('Custom population tests', () => {
   test.beforeEach(async ({ page }) => {

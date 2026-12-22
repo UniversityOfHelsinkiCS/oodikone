@@ -1,31 +1,6 @@
-import { test, expect, Page } from '@playwright/test'
-import { init } from './support/commands'
-
-const visibleLinks = {
-  norights: ['University', 'Faculties', 'Feedback'],
-  onlycoursestatistics: ['University', 'Courses', 'Special populations', 'Feedback'],
-  basic: [] as string[],
-  admin: [] as string[],
-}
-
-visibleLinks.basic = [...visibleLinks.onlycoursestatistics, 'Faculties', 'Programmes', 'Students']
-visibleLinks.admin = [...visibleLinks.basic, 'Teachers', 'Admin']
-
-const containsLinks = async (page: Page, links: string[]) => {
-  const navBar = page.getByTestId('nav-bar')
-  await Promise.all(links.map(link => expect(navBar.getByText(link)).toBeVisible()))
-}
-
-const userButtonWorks = async (page: Page, username: string, mocking = false) => {
-  await page.getByTestId('nav-bar-user-button').click()
-
-  await expect(page.getByText(mocking ? `Mocking as ${username}` : `Logged in as ${username}`)).toBeVisible()
-  await expect(page.locator("[data-cy='language']")).toBeVisible()
-  await expect(page.getByText('suomi')).toBeVisible()
-  await expect(page.getByText('English')).toBeVisible()
-  await expect(page.getByText('svenska')).toBeVisible()
-  await expect(page.getByText(mocking ? 'Stop mocking' : 'Log out')).toBeVisible()
-}
+import { test, expect } from '@playwright/test'
+import { init } from '../support/commands'
+import { visibleLinks, containsLinks, userButtonWorks } from './helper'
 
 test.describe('Users tests', () => {
   test.describe('Using as user with just grp-oodikone-user, no other rights', () => {
