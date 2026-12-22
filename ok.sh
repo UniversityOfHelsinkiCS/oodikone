@@ -207,8 +207,8 @@ production_images_menu_opts() {
   msg "\nProduction: update images"
   msg "1) oodikone-backend"
   msg "2) oodikone-frontend"
-  msg "3) oodikone-updater-scheduler"
-  msg "4) oodikone-updater-worker"
+  msg "3) updater-scheduler"
+  msg "4) updater-worker"
   msg "5) All"
   msg "q) Go back"
   msg ""
@@ -233,15 +233,15 @@ production_images_menu() {
         production_images_menu_opts
         ;;
       3)
-        import_production_images oodikone-updater-scheduler
+        import_production_images updater-scheduler
         production_images_menu_opts
         ;;
       4)
-        import_production_images oodikone-updater-worker
+        import_production_images updater-worker
         production_images_menu_opts
         ;;
       5)
-        import_production_images oodikone-backend oodikone-frontend oodikone-updater-scheduler oodikone-updater-worker
+        import_production_images oodikone-backend oodikone-frontend updater-scheduler updater-worker
         production_images_menu_opts
         ;;
       q|Q)
