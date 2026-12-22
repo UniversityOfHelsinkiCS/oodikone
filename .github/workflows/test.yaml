@@ -472,7 +472,7 @@ jobs:
       matrix:
         include:
           - name: 'Population statistics'
-            spec: e2e/Population_statistics.spec.ts
+            spec: e2e/Population_statistics/
           - name: 'Course statistics'
             spec: e2e/Course_statistics/
           - name: 'Degree programme overview'
