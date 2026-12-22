@@ -4,7 +4,7 @@ import { baseRoutes, type UserInfo } from './helper'
 
 for (const user of userHeaders) {
   if (user.uid === 'admin') continue
-  test.describe(`${user.displayname} has access only to views that were intended`, () => {
+  test.describe(`${user.displayname}`, () => {
     let userInfo: UserInfo | undefined
 
     test.beforeAll(async ({ request }) => {
@@ -33,7 +33,7 @@ for (const user of userHeaders) {
     })
 
     for (const [route, requirements] of baseRoutes) {
-      test(`Checking access ${route}`, async ({ page }) => {
+      test(`access to ${route} matches rights`, async ({ page }) => {
         // TODO: JAMI mock needed to make this test deterministic
         test.skip(user.uid === 'onlyiamrights' && route === '/coursestatistics')
 

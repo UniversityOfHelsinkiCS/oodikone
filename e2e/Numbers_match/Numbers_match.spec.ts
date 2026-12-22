@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test'
 import { init } from '../support/commands'
 import { courseData, MAT21003_GROUP_ID, yearlyData, getPercentage, selectCourseStatus, selectYear } from './helper'
 
-test.describe('Numbers should match between', () => {
+test.describe('Numbers match', () => {
   test.slow()
   test.setTimeout(180_000) // 3min
 
-  test.describe('Programme courses, Course statistics and Course population (no substitutions, all years)', () => {
-    test('in Programme courses', async ({ page }) => {
+  test.describe('All years without substitutions', () => {
+    test('in programme courses', async ({ page }) => {
       await init(page, '/study-programme')
       await page.getByRole('link', { name: 'Matemaattisten tieteiden kandiohjelma' }).click()
       await page.getByTestId('ProgrammeCoursesTab').click()
@@ -26,7 +26,7 @@ test.describe('Numbers should match between', () => {
       }
     })
 
-    test('in Course statistics', async ({ page }) => {
+    test('in course statistics', async ({ page }) => {
       for (const [
         _courseOrModule,
         _code,
@@ -65,7 +65,7 @@ test.describe('Numbers should match between', () => {
       }
     })
 
-    test('in Course population', async ({ page }) => {
+    test('in course population', async ({ page }) => {
       for (const [
         _courseOrModule,
         code,
@@ -110,8 +110,8 @@ test.describe('Numbers should match between', () => {
     })
   })
 
-  test.describe('Programme courses, Course statistics and Course population (no substitutions, single years, single course)', () => {
-    test('in Programme courses', async ({ page }) => {
+  test.describe('Single year and course without substitutions', () => {
+    test('in programme courses', async ({ page }) => {
       await init(page, '/study-programme')
       await page.getByRole('link', { name: 'Matemaattisten tieteiden kandiohjelma' }).click()
       await page.getByTestId('ProgrammeCoursesTab').click()
@@ -127,7 +127,7 @@ test.describe('Numbers should match between', () => {
       }
     })
 
-    test('in Course statistics', async ({ page }) => {
+    test('in course statistics', async ({ page }) => {
       for (const [year, total, passed, failed, enrolledNoGrade] of yearlyData) {
         await init(page, `/coursestatistics?courses=${MAT21003_GROUP_ID}&substitutions=false`, 'basic')
         await expect(page).toHaveURL(
@@ -159,7 +159,7 @@ test.describe('Numbers should match between', () => {
       }
     })
 
-    test('in Course population', async ({ page }) => {
+    test('in course population', async ({ page }) => {
       for (const [year, _total, passed, failed, enrolledNoGrade] of yearlyData) {
         await init(
           page,

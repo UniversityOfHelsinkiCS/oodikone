@@ -2,65 +2,63 @@ import { expect, test } from '@playwright/test'
 import { init } from '../support/commands'
 import { chooseSemester, checkNumbers } from './helper'
 
-test.describe('When language center is opened', () => {
-  test.describe('as an admin user', () => {
+test.describe('Admin user', () => {
+  test.beforeEach(async ({ page }) => {
+    await init(page, '/languagecenterview', 'admin')
+    await page.getByTestId('completions-button').click()
+  })
+
+  test.describe('Faculties tab', () => {
     test.beforeEach(async ({ page }) => {
-      await init(page, '/languagecenterview', 'admin')
-      await page.getByTestId('completions-button').click()
+      await chooseSemester(page, 'Syksy 2017', 'from')
+      await chooseSemester(page, 'Kevät 2024', 'to')
     })
 
-    test.describe('Faculties tab', () => {
-      test.beforeEach(async ({ page }) => {
-        await chooseSemester(page, 'Syksy 2017', 'from')
-        await chooseSemester(page, 'Kevät 2024', 'to')
-      })
-
-      test('Initial view is correct', async ({ page }) => {
-        await expect(page.getByText('All courses total')).toBeVisible()
-        await expect(
-          page.getByRole('cell', { name: 'AYKK-ENG Academic and Professional Communication in English' })
-        ).toBeVisible()
-        await expect(page.getByText('AYKK-RUKIRJ')).toBeVisible()
-      })
-
-      // FIXME: This changes per updater run
-      // Example case: 	550789 - KK-JAOK15
-      test.skip('Faculties tab shows numbers', async ({ page }) => {
-        await checkNumbers(page, [2074, 36, 9, 33, 758, 15, 40, 6, 51, 1, 24, 1059, 42, 0], 15, 'faculties')
-      })
-
-      test.skip('Faculties tab "exceeding" button works', async ({ page }) => {
-        await page.getByTestId('difference-button').click()
-        await checkNumbers(page, [66, 3, 0, 4, 18, 0, 1, 1, 4, 0, 0, 31, 3, 1], 15, 'faculties')
-      })
-
-      test.skip('Faculties tab semester selector changes numbers', async ({ page }) => {
-        await chooseSemester(page, 'Syksy 2020', 'from')
-        await checkNumbers(page, [1182, 28, 6, 27, 498, 4, 10, 2, 36, 0, 9, 535, 27, 0], 15, 'faculties')
-      })
+    test('shows courses', async ({ page }) => {
+      await expect(page.getByText('All courses total')).toBeVisible()
+      await expect(
+        page.getByRole('cell', { name: 'AYKK-ENG Academic and Professional Communication in English' })
+      ).toBeVisible()
+      await expect(page.getByText('AYKK-RUKIRJ')).toBeVisible()
     })
 
-    test.describe('Semester tab', () => {
-      test.beforeEach(async ({ page }) => {
-        await page.getByText('By semesters').click()
-        await chooseSemester(page, 'Syksy 2017', 'from')
-        await chooseSemester(page, 'Kevät 2024', 'to')
-      })
+    // FIXME: This changes per updater run
+    // Example case: 	550789 - KK-JAOK15
+    test.skip('shows correct numbers', async ({ page }) => {
+      await checkNumbers(page, [2074, 36, 9, 33, 758, 15, 40, 6, 51, 1, 24, 1059, 42, 0], 15, 'faculties')
+    })
 
-      test.skip('Semester tab shows numbers', async ({ page }) => {
-        await checkNumbers(page, [2074, 69, 26, 298, 58, 343, 98, 437, 138, 310, 90, 123, 73, 10, 1], 16, 'semesters')
-      })
+    test.skip('exceeding button shows correct numbers', async ({ page }) => {
+      await page.getByTestId('difference-button').click()
+      await checkNumbers(page, [66, 3, 0, 4, 18, 0, 1, 1, 4, 0, 0, 31, 3, 1], 15, 'faculties')
+    })
+
+    test.skip('semester selector updates the numbers', async ({ page }) => {
+      await chooseSemester(page, 'Syksy 2020', 'from')
+      await checkNumbers(page, [1182, 28, 6, 27, 498, 4, 10, 2, 36, 0, 9, 535, 27, 0], 15, 'faculties')
     })
   })
 
-  test.describe('with a user with no rights', () => {
-    test('"Access denied" is shown', async ({ page }) => {
-      await init(page, '/languagecenterview', 'norights')
-
-      await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible()
-      await expect(page.getByText("You don't currently have permission to view this page.")).toBeVisible()
-
-      await expect(page.getByText('Special populations')).not.toBeVisible()
+  test.describe('Semester tab', () => {
+    test.beforeEach(async ({ page }) => {
+      await page.getByText('By semesters').click()
+      await chooseSemester(page, 'Syksy 2017', 'from')
+      await chooseSemester(page, 'Kevät 2024', 'to')
     })
+
+    test.skip('shows correct numbers', async ({ page }) => {
+      await checkNumbers(page, [2074, 69, 26, 298, 58, 343, 98, 437, 138, 310, 90, 123, 73, 10, 1], 16, 'semesters')
+    })
+  })
+})
+
+test.describe('User without rights', () => {
+  test('sees access denied', async ({ page }) => {
+    await init(page, '/languagecenterview', 'norights')
+
+    await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible()
+    await expect(page.getByText("You don't currently have permission to view this page.")).toBeVisible()
+
+    await expect(page.getByText('Special populations')).not.toBeVisible()
   })
 })
