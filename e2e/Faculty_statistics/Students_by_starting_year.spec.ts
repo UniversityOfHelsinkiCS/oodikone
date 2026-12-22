@@ -9,7 +9,7 @@ test.describe('Students by starting year tab', () => {
     await page.getByText('Students by starting year', { exact: true }).click()
   })
 
-  test('export button exists and works', async ({ page }) => {
+  test('export button works', async ({ page }) => {
     const exportButton = page.getByTestId('faculty-student-table-export-button')
     await expect(exportButton).toBeVisible()
     await expect(exportButton).toBeEnabled()

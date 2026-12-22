@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { openFaculty } from './helper'
 
-test.describe('Basic information tab', () => {
-  test('shows the correct tabs for an admin user', async ({ page }) => {
+test.describe('Faculty tabs', () => {
+  test('admin user sees all tabs', async ({ page }) => {
     await openFaculty(page, 'admin')
     const tabs = page.getByTestId('faculty-tabs')
     await expect(tabs).toContainText('Basic information')
@@ -11,7 +11,7 @@ test.describe('Basic information tab', () => {
     await expect(tabs).toContainText('Update statistics')
   })
 
-  test('shows the correct tabs for Basic user', async ({ page }) => {
+  test("basic user doesn't see update statistics tab", async ({ page }) => {
     await openFaculty(page)
 
     const tabs = page.getByTestId('faculty-tabs')

@@ -7,7 +7,7 @@ test.describe('Graduation times tab', () => {
     await page.getByText('Graduation times', { exact: true }).click()
   })
 
-  test('graphs are visible', async ({ page }) => {
+  test('shows graphs for all degree levels', async ({ page }) => {
     await expect(page.getByTestId('bachelor-graduation-times-section')).toBeVisible()
     await expect(page.getByTestId('master-graduation-times-section')).toBeVisible()
     await expect(page.getByTestId('doctor-graduation-times-section')).toBeVisible()

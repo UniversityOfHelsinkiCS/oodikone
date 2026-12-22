@@ -6,7 +6,7 @@ test.describe('Faculty selection', () => {
     await init(page, '/faculties')
   })
 
-  test('contains faculty names and faculty codes', async ({ page }) => {
+  test('shows faculty names and codes', async ({ page }) => {
     const faculties = [
       ['Teologinen tiedekunta', 'H10'],
       ['Oikeustieteellinen tiedekunta', 'H20'],
@@ -29,7 +29,7 @@ test.describe('Faculty selection', () => {
     }
   })
 
-  test('contains a working link to faculty page', async ({ page }) => {
+  test('faculty link opens faculty page', async ({ page }) => {
     await page.getByRole('link', { name: 'Teologinen tiedekunta' }).click()
     await expect(page).toHaveURL('/faculties/hy-org-1000000580')
     await expect(page.getByText('Teologinen tiedekunta', { exact: true })).toBeVisible()
