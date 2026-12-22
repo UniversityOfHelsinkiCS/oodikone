@@ -486,7 +486,7 @@ jobs:
           - name: 'Access rights'
             spec: e2e/Routes.spec.ts
           - name: 'University'
-            spec: e2e/University.spec.ts
+            spec: e2e/University/
           - name: 'Language center view'
             spec: e2e/Language_center.spec.ts
           - name: 'Study guidance groups'
