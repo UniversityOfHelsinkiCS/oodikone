@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page).toHaveURL('/coursestatistics')
 })
 
-test('Search should work on consecutive searches', async ({ page }) => {
+test('consecutive searches work', async ({ page }) => {
   await searchByCourseCode(page, TKT20003.code)
   await page.getByTestId(`course-${TKT20003.code}`).click()
 
@@ -39,7 +39,7 @@ test('Search should work on consecutive searches', async ({ page }) => {
   await expect(page.getByText(TKT20001.code, { exact: true })).toBeVisible()
 })
 
-test('On searches with multiple courses, has correct links on the Course tab', async ({ page }) => {
+test('multiple course search has correct population links', async ({ page }) => {
   await expect(page.getByTestId('select-multiple-courses-toggle')).not.toBeChecked()
   await page.getByTestId('select-multiple-courses-toggle').click()
   await expect(page.getByTestId('select-multiple-courses-toggle')).toBeChecked()
@@ -77,7 +77,7 @@ test('On searches with multiple courses, has correct links on the Course tab', a
   await expect(page.getByText('Substitutions included, open and normal')).toBeVisible()
 })
 
-test('Searching course by name displays right courses', async ({ page }) => {
+test('searching by name shows correct courses', async ({ page }) => {
   await expect(page.getByText('Search for courses')).toBeVisible()
   await searchByCourseName(page, 'tietokantojen perusteet')
 
@@ -99,7 +99,7 @@ test('Searching course by name displays right courses', async ({ page }) => {
 })
 
 // FIXME
-test('Searching course by name displays right courses, 10 credit courses', async ({ page }) => {
+test('searching by name shows correct 10 credit courses', async ({ page }) => {
   await expect(page.getByText('Search for courses')).toBeVisible()
   await searchByCourseName(page, 'tietorakenteet ja algoritmit')
 
@@ -128,7 +128,7 @@ test('Searching course by name displays right courses, 10 credit courses', async
   await expect(page.getByText('58131', { exact: true })).toBeVisible() // Tietorakenteet
 })
 
-test('Provider organization select works', async ({ page }) => {
+test('provider organization can be selected', async ({ page }) => {
   await expect(page.getByText('Search for courses')).toBeVisible()
   await searchByCourseName(page, 'tietokantojen perusteet')
 

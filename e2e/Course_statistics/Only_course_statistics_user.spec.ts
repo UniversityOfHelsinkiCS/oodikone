@@ -2,15 +2,13 @@ import { expect, test } from '@playwright/test'
 import { init } from '../support/commands'
 import { checkTableContents, openAttemptsTab, searchByCourseCode, TKT10002 } from './helper'
 
-test.describe('Only course statistics', () => {
+test.describe('Course statistics only user', () => {
   test.beforeEach(async ({ page }) => {
     await init(page, '/coursestatistics', 'onlycoursestatistics')
     await expect(page).toHaveURL('/coursestatistics')
   })
 
-  test('Some features of Course Statistics are hidden for courseStatistics-users without other rights', async ({
-    page,
-  }) => {
+  test('features requiring other rights are hidden', async ({ page }) => {
     await searchByCourseCode(page, TKT10002.code)
     await page.getByTestId(`course-${TKT10002.code}`).click()
 

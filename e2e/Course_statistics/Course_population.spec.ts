@@ -7,8 +7,8 @@ test.beforeEach(async ({ page }) => {
   await expect(page).toHaveURL('/coursestatistics')
 })
 
-test.describe('Course populations', () => {
-  test('Can find course population', async ({ page }) => {
+test.describe('Course population', () => {
+  test('opens from course statistics', async ({ page }) => {
     await expect(page.getByText('Search for courses')).toBeVisible()
     await searchByCourseCode(page, 'TKT20003')
     await page.getByTestId(`course-TKT20003`).click()
@@ -28,7 +28,7 @@ test.describe('Course populations', () => {
     await expect(page.getByText('416369')).toBeVisible()
   })
 
-  test('Population of course shows grades for each student', async ({ page }) => {
+  test('shows grades for each student', async ({ page }) => {
     await searchByCourseCode(page, TKT20001.code)
     await page.getByTestId(`course-${TKT20001.code}`).click()
     await expect(page).toHaveURL(url => url.searchParams.get('courses') === TKT20001.groupId)
@@ -57,9 +57,7 @@ test.describe('Course populations', () => {
     ).toBeVisible()
   })
 
-  test("In 'Course population' view, student numbers of students that the user isn't allowed to see are hidden", async ({
-    page,
-  }) => {
+  test('hides student numbers the user is not allowed to see', async ({ page }) => {
     await searchByCourseCode(page, 'TKT20001')
     await page.getByTestId(`course-TKT20001`).click()
 
@@ -82,7 +80,7 @@ test.describe('Course populations', () => {
   })
 })
 
-test('Language distribution is correct', async ({ page }) => {
+test('shows correct language distribution', async ({ page }) => {
   await searchByCourseCode(page, 'TKT20003')
   await page.getByTestId(`course-TKT20003`).click()
   await expect(page.getByText('TKT20003')).toBeVisible() // Käyttöjärjestelmät
@@ -104,7 +102,7 @@ test('Language distribution is correct', async ({ page }) => {
   ).toBeVisible()
 })
 
-test('Has right to see all the students, because course provider is TKT', async ({ page }) => {
+test('shows all students when course provider is TKT', async ({ page }) => {
   await page.goto(`coursestatistics?courses=${encodeURIComponent(TKT10004.groupId)}&separate=false`)
   await page.getByTestId('course-population-for-2021-2022').click()
   await expect(page.getByText('Students (28)')).toBeVisible()

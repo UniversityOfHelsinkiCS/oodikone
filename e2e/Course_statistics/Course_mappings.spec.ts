@@ -15,8 +15,8 @@ test.beforeEach(async ({ page }) => {
   await expect(page).toHaveURL('/coursestatistics')
 })
 
-test.describe('Course mappings work', () => {
-  test('Searching single course having substitution mappings shows course statistics', async ({ page }) => {
+test.describe('Courses with substitution mappings', () => {
+  test('single course search shows statistics', async ({ page }) => {
     await searchByCourseCode(page, TKT20001.code)
     await page.getByTestId(`course-${TKT20001.code}`).click()
 
@@ -36,7 +36,7 @@ test.describe('Course mappings work', () => {
     await expect(page.getByText('Search for courses')).toBeVisible()
   })
 
-  test('Searching multiple courses having substitution mappings shows course statistics', async ({ page }) => {
+  test('multiple course search shows statistics', async ({ page }) => {
     await expect(page.getByTestId('select-multiple-courses-toggle')).not.toBeChecked()
     await page.getByTestId('select-multiple-courses-toggle').click()
     await expect(page.getByTestId('select-multiple-courses-toggle')).toBeChecked()

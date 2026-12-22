@@ -29,7 +29,7 @@ test.describe('Combine substitutions on', () => {
     await expect(page.getByText('A581325')).toBeVisible() //  Avoin yo: Ohjelmoinnin perusteet
   })
 
-  test('Time range', async ({ page }) => {
+  test('time range has correct options', async ({ page }) => {
     await page.getByTestId('FromYearSelector').click()
     await expect(page.getByTestId('FromYearSelectorOption1999-2000')).toHaveAttribute('aria-selected', 'true')
     await expect(page.locator('[data-cy^="FromYearSelectorOption"]')).toHaveCount(25)
@@ -44,7 +44,7 @@ test.describe('Combine substitutions on', () => {
   })
 
   test.describe('Students tab', () => {
-    test('Show grades off, Separate by semesters off', async ({ page }) => {
+    test('Show grades off, separate by semesters off', async ({ page }) => {
       const tableContents = [
         // [Time, Total students, Passed, Failed, Enrolled no grade, Pass rate, Fail rate]
         ['Total', 253, 236, 8, 9, '93.28 %', '6.72 %'],
@@ -77,7 +77,7 @@ test.describe('Combine substitutions on', () => {
       await checkTableContents(page, tableContents)
     })
 
-    test('Show grades off, Separate by semesters on', async ({ page }) => {
+    test('Show grades off, separate by semesters on', async ({ page }) => {
       const tableContents = [
         // [Time, Total students, Passed, Failed, Enrolled no grade, Pass rate, Fail rate]
         ['Total', 254, 236, 9, 9, '92.91 %', '7.09 %'],
@@ -135,7 +135,7 @@ test.describe('Combine substitutions on', () => {
       await checkTableContents(page, tableContents)
     })
 
-    test('Show grades on, Separate by semesters off', async ({ page }) => {
+    test('Show grades on, separate by semesters off', async ({ page }) => {
       const tableContents = [
         // [Time, Total students, Fail, 1, 2, 3, 4, 5, Pass, Enrolled no grade, Pass rate, Fail rate]
         ['Total', 253, 8, 4, 13, 9, 37, 168, 5, 9, '93.28 %', '6.72 %'],
@@ -169,7 +169,7 @@ test.describe('Combine substitutions on', () => {
       await checkTableContents(page, tableContents)
     })
 
-    test('Show grades on, Separate by semesters on', async ({ page }) => {
+    test('Show grades on, separate by semesters on', async ({ page }) => {
       const tableContents = [
         // [Time, Total students, Fail, 1, 2, 3, 4, 5, Pass, Enrolled no grade, Pass rate, Fail rate]
         ['Total', 254, 9, 4, 13, 9, 37, 168, 5, 9, '92.91 %', '7.09 %'],
@@ -234,7 +234,7 @@ test.describe('Combine substitutions on', () => {
       await openAttemptsTab(page)
     })
 
-    test('Show grades off, Separate by semesters off', async ({ page }) => {
+    test('Show grades off, separate by semesters off', async ({ page }) => {
       const tableContents = [
         // [Time, Total attempts, Passed, Failed, Pass rate, Enrollments]
         ['Total', 266, 241, 25, '90.60 %', 90],
@@ -267,7 +267,7 @@ test.describe('Combine substitutions on', () => {
       await checkTableContents(page, tableContents)
     })
 
-    test('Show grades off, Separate by semesters on', async ({ page }) => {
+    test('Show grades off, separate by semesters on', async ({ page }) => {
       const tableContents = [
         // [Time, Total attempts, Passed, Failed, Enrolled no grade, Pass rate, Fail rate]
         ['Total', 254, 236, 9, 9, '92.91 %', '7.09 %'],
@@ -325,7 +325,7 @@ test.describe('Combine substitutions on', () => {
       await checkTableContents(page, tableContents)
     })
 
-    test('Show grades on, Separate by semesters off', async ({ page }) => {
+    test('Show grades on, separate by semesters off', async ({ page }) => {
       const tableContents = [
         // [Time, Total attempts, 0, 1, 2, 3, 4, 5, Pass]
         ['Total', 266, 25, 6, 15, 9, 37, 169, 5],
@@ -359,7 +359,7 @@ test.describe('Combine substitutions on', () => {
       await checkTableContents(page, tableContents)
     })
 
-    test('Show grades on, Separate by semesters on', async ({ page }) => {
+    test('Show grades on, separate by semesters on', async ({ page }) => {
       const tableContents = [
         // [Time, Total attempts, 0, 1, 2, 3, 4, 5, Pass, Enrolled no grade, Pass rate, Fail rate]
         ['Total', 254, 9, 4, 13, 9, 37, 168, 5, 9, '92.91 %', '7.09 %'],
@@ -419,7 +419,7 @@ test.describe('Combine substitutions on', () => {
     })
   })
 
-  test('After changing time range shows correct options', async ({ page }) => {
+  test('changing time range limits year options', async ({ page }) => {
     await page.getByTestId('FromYearSelector').click()
     await page.getByTestId('FromYearSelectorOption2016-2017').click()
     await expect(page.getByTestId('FromYearSelectorOption2016-2017')).toHaveAttribute('aria-selected', 'true')

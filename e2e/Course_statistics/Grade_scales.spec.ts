@@ -7,8 +7,8 @@ test.beforeEach(async ({ page }) => {
   await expect(page).toHaveURL('/coursestatistics')
 })
 
-test.describe('Course table can show non-standard grades', () => {
-  test('Course table can show HT-TT grade scales', async ({ page }) => {
+test.describe('Non-standard grade scales', () => {
+  test('shows HT-TT grades', async ({ page }) => {
     await searchByCourseCode(page, KK_RUKIRJ.code)
     await page.getByTestId(`course-${KK_RUKIRJ.code}`).click()
 
@@ -26,7 +26,7 @@ test.describe('Course table can show non-standard grades', () => {
     await checkGradeTable(page, gradesTableContents)
   })
 
-  test("Course table can show old master's thesis grade scales", async ({ page }) => {
+  test("shows old master's thesis grades", async ({ page }) => {
     await searchByCourseCode(page, course50131.code)
     await page.getByTestId(`course-${course50131.code}`).click()
 
@@ -51,7 +51,7 @@ test.describe('Course table can show non-standard grades', () => {
     await checkGradeTable(page, gradesTableContents)
   })
 
-  test('Shows correct statistics for courses with scale passed-failed', async ({ page }) => {
+  test('shows passed-failed grades', async ({ page }) => {
     await searchByCourseCode(page, course200012.code)
     await page.getByTestId(`course-${course200012.code}`).click()
 
