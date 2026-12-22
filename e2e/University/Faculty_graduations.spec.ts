@@ -9,24 +9,24 @@ test.describe('Faculty graduations tab', () => {
     await page.getByTestId('faculty-graduations-tab').click()
   })
 
-  test.describe('Different modes work', () => {
-    test('Breakdown', async ({ page }) => {
+  test.describe('Charts render in mode', () => {
+    test('breakdown', async ({ page }) => {
       await page.getByTestId('graduation-mode-selector').getByTestId('select-breakdown').click()
       await checkGraduationCharts(page, 'breakdown')
     })
 
-    test('Median', async ({ page }) => {
+    test('median', async ({ page }) => {
       await page.getByTestId('graduation-mode-selector').getByTestId('select-median').click()
       await checkGraduationCharts(page, 'median')
     })
 
-    test('Average', async ({ page }) => {
+    test('average', async ({ page }) => {
       await page.getByTestId('graduation-mode-selector').getByTestId('select-average').click()
       await checkGraduationCharts(page, 'average')
     })
   })
 
-  test('info boxes contain correct information', async ({ page }) => {
+  test('info box shows correct content', async ({ page }) => {
     await page.getByTestId('average-graduation-times-info-box-button').click()
     await expect(page.getByTestId('average-graduation-times-info-box-content')).toContainText(
       'Opiskelijoiden keskimääräiset valmistumisajat'

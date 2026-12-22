@@ -8,21 +8,21 @@ test.describe('Faculty progress tab', () => {
     await openUniversity(page)
   })
 
-  test('contains all the correct progress bar charts', async ({ page }) => {
+  test('shows progress bar charts', async ({ page }) => {
     await checkProgressBarCharts(page)
   })
 
-  test('contains all the correct progress tables', async ({ page }) => {
+  test('shows progress tables', async ({ page }) => {
     await checkProgressTables(page)
   })
 
-  test("'All study rights / Special study rights excluded' toggle works", async ({ page }) => {
+  test('excluding special study rights shows charts and tables', async ({ page }) => {
     await page.getByTestId('study-right-toggle').click()
     await checkProgressBarCharts(page)
     await checkProgressTables(page)
   })
 
-  test('info boxes contain correct information', async ({ page }) => {
+  test('info boxes show correct content', async ({ page }) => {
     await page.getByTestId('faculty-progress-info-box-button').click()
     await expect(page.getByTestId('faculty-progress-info-box-content')).toContainText(
       'Yliopistoon kuuluvien eri tiedekunnissa'
