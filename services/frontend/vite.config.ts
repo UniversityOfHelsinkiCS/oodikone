@@ -6,6 +6,7 @@ import path from 'path'
 import { defineConfig } from 'vite'
 
 const inStaging = process.env.REACT_APP_STAGING === 'true'
+const runningTests = process.env.REACT_RUNNING_TESTS === 'true'
 const viteCacheDir = process.env.VITE_CACHE_DIR ?? 'node_modules/.vite'
 
 // https://vitejs.dev/config/
@@ -18,6 +19,8 @@ export default defineConfig({
         reactCompilerPreset({
           logger: {
             logEvent(filename, event) {
+              if (runningTests) return
+
               if (event.kind === 'CompileError') {
                 console.error(`\nCompilation failed: ${filename}`)
                 console.error(`Reason: ${event.detail.reason}`)

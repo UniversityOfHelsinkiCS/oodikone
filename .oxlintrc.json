@@ -423,7 +423,7 @@
       "files": [
         "services/frontend/tests/**/*.{ts,tsx}",
         "services/frontend/playwright/**/*.{ts,tsx}",
-        "services/frontend/playwright-ct.config.ts"
+        "services/frontend/playwright-components.config.ts"
       ],
       "rules": {
         "react/jsx-filename-extension": "off",

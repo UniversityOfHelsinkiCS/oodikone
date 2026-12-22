@@ -1,0 +1,124 @@
+import { test, expect } from '../../fixtures'
+import type { Page } from '@playwright/test'
+
+const card = (page: Page, key: string) => page.getByTestId(`${key}-filter-card`)
+const shownStudents = (page: Page) => page.getByTestId('filtered-student-numbers').locator('li')
+const resetAll = (page: Page) => page.getByTestId('reset-all-filters')
+
+const openCard = (page: Page, key: string) => page.getByTestId(`${key}-header`).getByRole('button').first().click()
+
+const selectGender = async (page: Page, option: string) => {
+  await openCard(page, 'genderFilter')
+  await card(page, 'genderFilter').getByRole('combobox').click()
+  await page.getByRole('option', { name: option }).click()
+  await page.keyboard.press('Escape')
+}
+
+const selectHetu = async (page: Page, option: string) => {
+  await openCard(page, 'hetuFilter')
+  await card(page, 'hetuFilter').getByRole('radio', { name: option }).check()
+}
+
+test.describe('FilterView', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setSystemTime('2026-06-15')
+  })
+
+  test('shows every student when no filter is active', async ({ mount, page }) => {
+    await mount('FilterView/FilterView/AllFilters')
+
+    await expect(page.getByText('Showing 6 out of 6 students')).toBeVisible()
+    await expect(shownStudents(page)).toHaveCount(6)
+    await expect(resetAll(page)).toBeDisabled()
+    for (const key of ['genderFilter', 'ageFilter', 'hetuFilter']) {
+      await expect(card(page, key)).toHaveAttribute('data-active', 'false')
+    }
+  })
+
+  test('lists the filters alphabetically by title', async ({ mount, page }) => {
+    await mount('FilterView/FilterView/AllFilters')
+
+    await expect(page.getByTestId(/-header$/)).toHaveText(['Age', 'Gender', 'Personal identity code'])
+  })
+
+  test('counts the students of each option and filters by the selected one', async ({ mount, page }) => {
+    await mount('FilterView/FilterView/AllFilters')
+
+    await openCard(page, 'genderFilter')
+    await card(page, 'genderFilter').getByRole('combobox').click()
+    await expect(page.getByRole('option')).toHaveText(['Female (2)', 'Male (2)', 'Other (1)', 'Unknown (1)'])
+    await page.getByRole('option', { name: 'Female (2)' }).click()
+    await page.keyboard.press('Escape')
+
+    await expect(page.getByText('Showing 2 out of 6 students')).toBeVisible()
+    await expect(shownStudents(page)).toHaveText(['001', '002'])
+    await expect(card(page, 'genderFilter')).toHaveAttribute('data-active', 'true')
+    await expect(resetAll(page)).toBeEnabled()
+  })
+
+  test('filters by an age range', async ({ mount, page }) => {
+    await mount('FilterView/FilterView/AllFilters')
+
+    await openCard(page, 'ageFilter')
+    await card(page, 'ageFilter').getByTestId('FilterRangeStart').locator('input').fill('25')
+    await card(page, 'ageFilter').getByTestId('FilterRangeEnd').locator('input').fill('32')
+
+    await expect(shownStudents(page)).toHaveText(['001', '002', '003'])
+    await expect(card(page, 'ageFilter')).toHaveAttribute('data-active', 'true')
+  })
+
+  test('combines active filters', async ({ mount, page }) => {
+    await mount('FilterView/FilterView/AllFilters')
+
+    await selectGender(page, 'Female (2)')
+    await selectHetu(page, 'Has hetu')
+
+    await expect(page.getByText('Showing 1 out of 6 students')).toBeVisible()
+    await expect(shownStudents(page)).toHaveText(['001'])
+  })
+
+  test('clears a single filter and keeps the others', async ({ mount, page }) => {
+    await mount('FilterView/FilterView/AllFilters')
+
+    await selectGender(page, 'Female (2)')
+    await selectHetu(page, 'Has hetu')
+    await page.getByTestId('genderFilter-clear').click()
+
+    await expect(card(page, 'genderFilter')).toHaveAttribute('data-active', 'false')
+    await expect(shownStudents(page)).toHaveText(['001', '003', '004', '006'])
+  })
+
+  test('resets every filter', async ({ mount, page }) => {
+    await mount('FilterView/FilterView/AllFilters')
+
+    await selectGender(page, 'Female (2)')
+    await selectHetu(page, 'Has hetu')
+    await resetAll(page).click()
+
+    await expect(page.getByText('Showing 6 out of 6 students')).toBeVisible()
+    await expect(resetAll(page)).toBeDisabled()
+    await expect(card(page, 'genderFilter')).toHaveAttribute('data-active', 'false')
+    await expect(card(page, 'hetuFilter')).toHaveAttribute('data-active', 'false')
+  })
+
+  test('shows the default radio option again after a reset', async ({ mount, page }) => {
+    await mount('FilterView/FilterView/AllFilters')
+
+    await selectHetu(page, 'Has hetu')
+    await resetAll(page).click()
+    await expect(card(page, 'hetuFilter').getByRole('radio', { name: 'All' })).toBeChecked()
+
+    await card(page, 'hetuFilter').getByRole('radio', { name: 'Has hetu' }).check()
+    await expect(shownStudents(page)).toHaveText(['001', '003', '004', '006'])
+  })
+
+  test('shows the default radio option again after clearing the filter', async ({ mount, page }) => {
+    await mount('FilterView/FilterView/AllFilters')
+
+    await selectHetu(page, 'Does not have hetu')
+    await page.getByTestId('hetuFilter-clear').click()
+
+    await expect(card(page, 'hetuFilter').getByRole('radio', { name: 'All' })).toBeChecked()
+    await expect(shownStudents(page)).toHaveCount(6)
+  })
+})
