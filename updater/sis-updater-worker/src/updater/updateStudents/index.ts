@@ -141,7 +141,7 @@ const updateEnrollments = async (enrollments, personIdToStudentNumber, studyRigh
   await bulkCreate(Enrollment, mappedEnrollments)
 }
 
-const createModuleGroupIdToCodeMap = async studyRights => {
+const getModuleVersionsByGroupId = async studyRights => {
   const groupIds = new Set<string>()
 
   for (const { accepted_selection_path } of studyRights) {
@@ -159,10 +159,7 @@ const createModuleGroupIdToCodeMap = async studyRights => {
     'group_id'
   )
 
-  return programmesAndStudyTracks.reduce((acc, curr) => {
-    acc[curr.group_id] = curr.code
-    return acc
-  }, {})
+  return groupBy(programmesAndStudyTracks, 'group_id')
 }
 
 export const updateStudents = async (personIds, iteration = 0) => {
@@ -204,7 +201,9 @@ export const updateStudents = async (personIds, iteration = 0) => {
 
   const groupedSISStudyRightSnapshots = groupSISStudyRightSnapshots(studyrightSnapshots)
 
-  const moduleGroupIdToCode = await createModuleGroupIdToCodeMap(flatten(Object.values(groupedSISStudyRightSnapshots)))
+  const moduleVersionsByGroupId = await getModuleVersionsByGroupId(
+    flatten(Object.values(groupedSISStudyRightSnapshots))
+  )
 
   const createdStudyRights = await updateSISStudyRights(
     groupedSISStudyRightSnapshots,
@@ -214,7 +213,7 @@ export const updateStudents = async (personIds, iteration = 0) => {
 
   await updateSISStudyRightElements(
     Object.values(groupedSISStudyRightSnapshots),
-    moduleGroupIdToCode,
+    moduleVersionsByGroupId,
     createdStudyRights
   )
 

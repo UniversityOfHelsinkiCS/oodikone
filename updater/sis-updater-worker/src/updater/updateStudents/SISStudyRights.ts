@@ -1,4 +1,6 @@
-import { selectAllFrom, bulkCreate, selectOneById, selectLastById } from '../../db/index'
+import { orderBy } from 'lodash-es'
+
+import { selectAllFrom, bulkCreate } from '../../db/index'
 import { SISStudyRight, SISStudyRightElement } from '../../db/models/index'
 import logger from '../../utils/logger'
 import { termRegistrationTypeToEnrollmenttype } from '../mapper'
@@ -89,30 +91,37 @@ const getCorrectStartDateForProgramme = (
     : startDateFromSnapshot
 }
 
+// Versions of a module share a group id, but can have different codes and names
+const getModuleVersionAt = (moduleVersions: any[], date: Date) => {
+  const getStartDate = module => new Date(module.validity_period?.startDate ?? 0)
+  const newestFirst = orderBy(moduleVersions, getStartDate, 'desc')
+  return newestFirst.find(version => getStartDate(version) <= date) ?? newestFirst.at(-1)
+}
+
 // Each programme (educationPhase1/2GroupId) has their own study right element.
 // Study tracks (educationPhase1/2ChildGroupId) belong to the corresponding study right element.
 const studyRightElementMapper =
-  (phase: number, latestSnapshot) =>
-  async ([groupId, { startDate, endDate, code, studyTrack: elementStudyTrack, graduated }]: [string, any]) => {
-    const educationInfo = await selectOneById('modules', groupId.replace('EDU', 'DP'), 'group_id')
+  (phase: number, latestSnapshot, moduleVersionsByGroupId) =>
+  ([groupId, { startDate, endDate, studyTrackGroupId, graduated }]: [string, any]) => {
+    // Graduated students keep the version they graduated from
+    const versionDate = graduated ? endDate : startDate
+    const educationInfo = getModuleVersionAt(moduleVersionsByGroupId[groupId], versionDate)
+    const code = educationInfo.code
 
-    let studyTrack = elementStudyTrack ?? null
-    if (studyTrack) {
-      const studyTrackInfo = await selectLastById('modules', studyTrack.id, 'group_id')
-      studyTrack = { code: studyTrack.code, name: studyTrackInfo?.name }
-    }
+    const studyTrackInfo = getModuleVersionAt(moduleVersionsByGroupId[studyTrackGroupId] ?? [], versionDate)
+    const studyTrack = studyTrackGroupId ? { code: studyTrackInfo?.code, name: studyTrackInfo?.name } : null
 
     return {
       startDate,
       endDate,
       code,
-      name: educationInfo?.name,
+      name: educationInfo.name,
       id: `${latestSnapshot.id}-${code}`,
       phase,
       studyRightId: latestSnapshot.id,
       studyTrack,
       graduated: !!graduated,
-      degreeProgrammeType: educationInfo?.degree_program_type_urn,
+      degreeProgrammeType: educationInfo.degree_program_type_urn,
     }
   }
 
@@ -152,9 +161,9 @@ export const updateSISStudyRights = async (groupedStudyRights, personIdToStudent
  *
  * This iterates through the snapshots in *best guess™* chronological order and creates relevant entities from that.
  *
- * @returns phase 1/2 studyRightElement skeletons containing programme/studytrack codes, start/end dates, graduation info, but missing some education metadata.
+ * @returns phase 1/2 studyRightElement skeletons containing programme/studytrack group ids, start/end dates, graduation info, but missing some education metadata.
  */
-const buildStudyRightElements = (studyRightSnapshots, groupIdToCode) => {
+const buildStudyRightElements = (studyRightSnapshots, moduleVersionsByGroupId) => {
   const phase1Elements = {}
   const phase2Elements = {}
 
@@ -187,12 +196,11 @@ const buildStudyRightElements = (studyRightSnapshots, groupIdToCode) => {
 
     const addElementToMap = (phase: number, phaseElements, groupId: string) => {
       // Skip elements that don't have id matching to a programme
-      if (!(groupId in groupIdToCode)) return
+      if (!(groupId in moduleVersionsByGroupId)) return
 
       const isNewGroupId = !(groupId in phaseElements)
       if (isNewGroupId) {
         phaseElements[groupId] = {
-          code: groupIdToCode[groupId],
           startDate: getCorrectStartDateForProgramme(
             phase,
             Object.keys(phaseElements).length === 0,
@@ -270,12 +278,9 @@ const buildStudyRightElements = (studyRightSnapshots, groupIdToCode) => {
     const addStudyTracks = (groupId: string, childGroupId: string, phaseElements) => {
       if (!phaseElements[groupId]) return
       if (childGroupId) {
-        phaseElements[groupId].studyTrack = {
-          id: childGroupId,
-          code: groupIdToCode[childGroupId],
-        }
-      } else if (!childGroupId && 'studyTrack' in phaseElements[groupId]) {
-        delete phaseElements[groupId].studyTrack
+        phaseElements[groupId].studyTrackGroupId = childGroupId
+      } else {
+        delete phaseElements[groupId].studyTrackGroupId
       }
     }
 
@@ -305,7 +310,7 @@ const buildStudyRightElements = (studyRightSnapshots, groupIdToCode) => {
 
 export const updateSISStudyRightElements = async (
   groupedStudyRights,
-  moduleGroupIdToCode,
+  moduleVersionsByGroupId,
   createdStudyRights: Set<string>
 ) => {
   const studyRightElements: any[] = []
@@ -315,16 +320,16 @@ export const updateSISStudyRightElements = async (
     // This means that no study right with this id was created, so we don't want to create any study right elements for it either
     if (!createdStudyRights.has(latestSnapshot.id)) continue
 
-    const { phase1Elements, phase2Elements } = buildStudyRightElements(group, moduleGroupIdToCode)
+    const { phase1Elements, phase2Elements } = buildStudyRightElements(group, moduleVersionsByGroupId)
 
     if (phase1Elements.length) {
-      const mapper = studyRightElementMapper(1, latestSnapshot)
-      studyRightElements.push(...(await Promise.all(phase1Elements.map(mapper))))
+      const mapper = studyRightElementMapper(1, latestSnapshot, moduleVersionsByGroupId)
+      studyRightElements.push(...phase1Elements.map(mapper))
     }
 
     if (phase2Elements.length) {
-      const mapper = studyRightElementMapper(2, latestSnapshot)
-      studyRightElements.push(...(await Promise.all(phase2Elements.map(mapper))))
+      const mapper = studyRightElementMapper(2, latestSnapshot, moduleVersionsByGroupId)
+      studyRightElements.push(...phase2Elements.map(mapper))
     }
   }
 

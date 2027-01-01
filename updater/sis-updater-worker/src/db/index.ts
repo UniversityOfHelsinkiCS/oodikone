@@ -14,16 +14,6 @@ export const selectOneById = async (table: string, id: string, col = 'id') =>
 
 /**
  * @param {string} table - Table this function is trying to query against
- * @param {string} id - Single id
- * @param {string} [col] - Id column in the table
- *
- * @returns {Promise<T>} Where T is the query result object
- */
-export const selectLastById = async (table: string, id: string, col = 'id') =>
-  (await dbConnections.knex(table).where(col, id)).at(-1)
-
-/**
- * @param {string} table - Table this function is trying to query against
  * @param {string[]} ids - Array of ids
  * @param {string} [col] - Id column in the table
  *
