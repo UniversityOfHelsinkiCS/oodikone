@@ -9,8 +9,7 @@ import { getStudentHetuStateMap } from './studyProgramme/studentGetters'
 import { defineYear } from './studyProgramme/studyProgrammeHelpers'
 import { getSISStudyRightsOfStudents } from './studyProgramme/studyRightFinders'
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const assertUnreachable = (x: never) => {
+const assertUnreachable = (_x: never) => {
   throw new Error("Didn't expect to get here")
 }
 
