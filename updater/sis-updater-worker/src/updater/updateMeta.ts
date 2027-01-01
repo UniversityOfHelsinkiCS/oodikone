@@ -26,7 +26,7 @@ const updateCourses = async (courseIdToAttainments, groupIdToCourse) => {
     const now = new Date()
     const { id: primaryCourseId } = courses.reduce(
       (acc, cur) => {
-        const start = new Date(cur.validity_period.startDate)
+        const start = new Date(cur.validity_period?.startDate)
         if (start > acc.startDate && start < now) {
           acc.id = cur.id
           acc.startDate = start
