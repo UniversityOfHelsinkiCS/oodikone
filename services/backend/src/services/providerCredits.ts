@@ -1,9 +1,9 @@
 import { SISStudyRight } from '@oodikone/shared/models'
 import { EnrollmentType, ExtentCode } from '@oodikone/shared/types'
 import { CreditStats } from '@oodikone/shared/types/studyProgramme'
-import { mapToProviders } from '@oodikone/shared/util'
+import { programmeCodeToProviderCode } from '@oodikone/shared/util'
 import { getCreditStats, setCreditStats } from './analyticsService'
-import { getCourseIdsOfProvider } from './providers'
+import { getCourseIdsOfProvider, getOrganizationIds as getOrganizationsOfProvider } from './providers'
 import { getCreditsForProvider, getTransferredCredits } from './studyProgramme/creditGetters'
 import { getStudentHetuStateMap } from './studyProgramme/studentGetters'
 import { defineYear } from './studyProgramme/studyProgrammeHelpers'
@@ -105,9 +105,11 @@ const getBasicDegreeStudyRight = (
 /* Calculates credits produced by provider (programme or faculty) */
 export const computeCreditsProduced = async (providerCode: string, isAcademicYear: boolean): Promise<CreditStats> => {
   const since = new Date('2017-01-01')
-  const rapoFormattedProviderCode = mapToProviders([providerCode])[0]
-  const courseIds = await getCourseIdsOfProvider(rapoFormattedProviderCode)
-  const credits = await getCreditsForProvider(rapoFormattedProviderCode, courseIds, since)
+
+  const { organizationIds, validityPeriod } = await getOrganizationsOfProvider(providerCode)
+  const courseIds = await getCourseIdsOfProvider(organizationIds)
+  const credits = await getCreditsForProvider(organizationIds, courseIds, validityPeriod, since)
+  const transferredCredits = await getTransferredCredits(organizationIds, validityPeriod, since)
 
   // This part also adds oikis Vaasa which is provided by a different organization.
   // Unknown if there are other similar cases!
@@ -116,11 +118,18 @@ export const computeCreditsProduced = async (providerCode: string, isAcademicYea
     '200-M001': '200-M0012',
   } as const
   const vaasaProvider =
-    rapoFormattedProviderCode in vaasaCodes ? vaasaCodes[rapoFormattedProviderCode as keyof typeof vaasaCodes] : null
+    programmeCodeToProviderCode(providerCode) in vaasaCodes
+      ? vaasaCodes[programmeCodeToProviderCode(providerCode)]
+      : null
   if (vaasaProvider) {
-    const vaasaCourseIds = await getCourseIdsOfProvider(vaasaProvider)
-    const vaasaCredits = await getCreditsForProvider(vaasaProvider, vaasaCourseIds, since)
+    const { organizationIds: vaasaOrganizationIds, validityPeriod: vaasaValidityPeriod } =
+      await getOrganizationsOfProvider(vaasaProvider)
+    const vaasaCourseIds = await getCourseIdsOfProvider(vaasaOrganizationIds)
+    const vaasaCredits = await getCreditsForProvider(vaasaOrganizationIds, vaasaCourseIds, vaasaValidityPeriod, since)
     credits.push(...vaasaCredits)
+
+    const vaasaTransferredCredits = await getTransferredCredits(vaasaOrganizationIds, vaasaValidityPeriod, since)
+    transferredCredits.push(...vaasaTransferredCredits)
   }
 
   const students = [...new Set(credits.map(({ studentNumber }) => studentNumber))]
@@ -164,11 +173,6 @@ export const computeCreditsProduced = async (providerCode: string, isAcademicYea
     stats[attainmentYear][category] += numOfCredits
   }
 
-  const transferredCredits = await getTransferredCredits(rapoFormattedProviderCode, since)
-  if (vaasaProvider) {
-    const vaasaTransferredCredits = await getTransferredCredits(vaasaProvider, since)
-    transferredCredits.push(...vaasaTransferredCredits)
-  }
   transferredCredits.forEach(({ createdate, credits }) => {
     const attainmentYear = defineYear(createdate, isAcademicYear)
     stats[attainmentYear] ??= {}

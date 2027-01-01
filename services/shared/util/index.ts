@@ -9,14 +9,14 @@ dayjsExtend(isBetween)
 dayjsExtend(isSameOrAfter)
 dayjsExtend(isSameOrBefore)
 
-const handleUnderscoreProgrammeCode = (programmeCode: string) => {
+export const handleUnderscoreProgrammeCode = (programmeCode: string) => {
   const [left, right] = programmeCode.split('_')
   const prefix = [...left].filter(char => !Number.isNaN(Number(char))).join('')
   const suffix = `${left[0]}${right}`
   return `${prefix}0-${suffix}`
 }
 
-const handleDoctoralProgrammeCode = (programmeCode: string) => {
+export const handleOldDoctoralProgrammeCode = (programmeCode: string) => {
   const numbers = programmeCode.substring(1)
   const courseProvider = Number(`7${numbers}`)
   if (courseProvider < 7920111 && courseProvider > 7920102) {
@@ -28,12 +28,17 @@ const handleDoctoralProgrammeCode = (programmeCode: string) => {
   return `${courseProvider}`
 }
 
-const programmeCodeToProviderCode = (programmeCode: string) => {
+export const handleDoctoralProgrammeCode = (programmeCode: string) => {
+  return programmeCode.replace('DP', 'DS')
+}
+
+export const programmeCodeToProviderCode = (programmeCode: string) => {
   if (programmeCode.includes('_')) {
     return handleUnderscoreProgrammeCode(programmeCode)
   }
+  if (/^(DP)[0-9]{3}/.test(programmeCode)) return handleDoctoralProgrammeCode(programmeCode)
   if (/^(T)[0-9]{6}$/.test(programmeCode)) {
-    return handleDoctoralProgrammeCode(programmeCode)
+    return handleOldDoctoralProgrammeCode(programmeCode)
   }
   return programmeCode
 }

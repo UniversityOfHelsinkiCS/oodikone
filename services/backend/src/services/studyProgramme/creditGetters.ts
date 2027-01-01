@@ -3,8 +3,15 @@ import { Op } from 'sequelize'
 import { CreditTypeCode } from '@oodikone/shared/types'
 import { CourseModel, CourseProviderModel, CreditModel, OrganizationModel } from '../../models'
 import { formatCredit } from './format'
+import { now } from '@/util/clock'
+import { dateMaxFromList } from '@oodikone/shared/util/datetime'
 
-export const getCreditsForProvider = async (provider: string, courseIds: string[], since: Date) => {
+export const getCreditsForProvider = async (
+  organizationIds: string[],
+  courseIds: string[],
+  validityPeriod: { from: Date | null; to: Date | null },
+  since: Date
+) => {
   const credits = await CreditModel.findAll({
     include: {
       model: CourseModel,
@@ -12,7 +19,10 @@ export const getCreditsForProvider = async (provider: string, courseIds: string[
     },
     where: {
       course_id: { [Op.in]: courseIds },
-      attainment_date: { [Op.gte]: since },
+      attainment_date: {
+        [Op.gte]: validityPeriod.from ? dateMaxFromList(validityPeriod.from, new Date(since)) : new Date(since),
+        [Op.lt]: validityPeriod.to ?? now(),
+      },
       isStudyModule: { [Op.not]: true },
       credittypecode: CreditTypeCode.PASSED,
     },
@@ -20,38 +30,23 @@ export const getCreditsForProvider = async (provider: string, courseIds: string[
     nest: true,
   })
 
-  const courseGroupIds = credits.map(cr => cr.course.groupId)
-
   const providers = await CourseProviderModel.findAll({
-    where: {
-      coursecode: { [Op.in]: courseGroupIds },
-    },
-    raw: true,
-  })
-  const organizationIds = providers.map(p => p.organizationcode)
-  const organizations = await OrganizationModel.findAll({
-    where: {
-      id: {
-        [Op.in]: organizationIds,
-      },
-    },
+    where: { coursecode: { [Op.in]: credits.map(cr => cr.course.groupId) } },
     raw: true,
   })
 
-  const organizationIdToCodeMap = organizations.reduce<Record<string, string>>((obj, org) => {
-    obj[org.id] = org.code
-    return obj
-  }, {})
-
-  const courseGroupIdToShareMap = providers.reduce<Record<string, CourseProviderModel[]>>((obj, provider) => {
-    obj[provider.coursecode] ??= []
-    obj[provider.coursecode].push(provider)
-    return obj
-  }, {})
+  if (providers.length === 0) return []
+  // NOTE: If providers is not empty array, we know groupBy will not be empty object => not Partial
+  // For more information, see https://github.com/microsoft/TypeScript/issues/47171
+  const courseGroupIdToProvider = Object.groupBy(providers, provider => provider.coursecode) as Record<
+    string,
+    CourseProviderModel[]
+  >
 
   const courseGroupIdToShare = (courseGroupId: string, attainmentDate: Date) => {
-    const providers = courseGroupIdToShareMap[courseGroupId]
-    const relevantProvider = providers?.find(p => organizationIdToCodeMap[p.organizationcode] === provider)
+    const providers = courseGroupIdToProvider[courseGroupId]
+    const relevantProvider = providers?.find(p => organizationIds.includes(p.organizationcode))
+
     if (!relevantProvider?.shares) return 0
     const relevantShare = relevantProvider.shares
       .filter(share => {
@@ -64,16 +59,12 @@ export const getCreditsForProvider = async (provider: string, courseIds: string[
       // This isn't pretty and it may not be 100% correct but because the
       // data is all over the place, this is best approximation for now.
       .sort((a, b) => {
-        if (!b.startDate || !a.startDate) return 0
-        const bTime = b.startDate ? new Date(b.startDate).getTime() : 0
-        const aTime = a.startDate ? new Date(a.startDate).getTime() : 0
-        return bTime - aTime
+        if (!b?.startDate || !a?.startDate) return 0
+        return new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
       })
       .sort((a, b) => {
-        if (!b.endDate || !a.endDate) return 0
-        const bTime = b.endDate ? new Date(b.endDate).getTime() : 0
-        const aTime = a.endDate ? new Date(a.endDate).getTime() : 0
-        return bTime - aTime
+        if (!b?.endDate || !a?.endDate) return 0
+        return new Date(b.endDate).getTime() - new Date(a.endDate).getTime()
       })[0]
 
     // Odd logic, but if there are multiple providers for same course group, if no fitting dates are
@@ -91,7 +82,11 @@ export const getCreditsForProvider = async (provider: string, courseIds: string[
     .map(formatCredit)
 }
 
-export const getTransferredCredits = async (provider: string, since: Date) =>
+export const getTransferredCredits = async (
+  organizationIds: string[],
+  validityPeriod: { from: Date | null; to: Date | null },
+  since: Date
+) =>
   await CreditModel.findAll({
     attributes: ['id', 'course_code', 'credits', 'attainment_date', 'createdate'],
     include: {
@@ -103,7 +98,7 @@ export const getTransferredCredits = async (provider: string, since: Date) =>
           model: OrganizationModel,
           required: true,
           where: {
-            code: provider,
+            id: { [Op.in]: organizationIds },
           },
         },
       ],
@@ -114,7 +109,8 @@ export const getTransferredCredits = async (provider: string, since: Date) =>
         [Op.not]: true,
       },
       createdate: {
-        [Op.gte]: since,
+        [Op.gte]: validityPeriod.from ? dateMaxFromList(validityPeriod.from, new Date(since)) : new Date(since),
+        [Op.lt]: validityPeriod.to ?? now(),
       },
     },
   })
