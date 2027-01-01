@@ -3,7 +3,7 @@ import { Op } from 'sequelize'
 import { CreditTypeCode } from '@oodikone/shared/types'
 import { CourseModel, CourseProviderModel, CreditModel, OrganizationModel } from '../../models'
 import { formatCredit } from './format'
-import { now } from '@/util/clock'
+import { now } from '../../util/clock'
 import { dateMaxFromList } from '@oodikone/shared/util/datetime'
 
 export const getCreditsForProvider = async (
