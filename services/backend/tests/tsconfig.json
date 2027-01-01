@@ -1,0 +1,3 @@
+// Oxlint looks for only tsconfig.json and nothing else
+// so we need to keep this file here
+{ "extends": "../tsconfig.test.json" }

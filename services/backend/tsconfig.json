@@ -9,7 +9,6 @@
     "emitDecoratorMetadata": true,
     "outDir": "dist",
     "paths": {
-      "@/*": ["./src/*"],
       "*": ["./*"]
     },
     "esModuleInterop": true,
@@ -22,6 +21,6 @@
     "inlineSources": true,
     "resolveJsonModule": true
   },
-  "include": ["index.ts", "src", "tests", "vitest.config.ts"],
+  "include": ["index.ts", "src", "vitest.config.ts"],
   "exclude": ["../frontend"]
 }

@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "tsc",
+    "build:test": "tsc -p tsconfig.test.json",
     "test:all": "vitest",
     "test:access": "vitest ./tests/access",
     "test:api": "vitest ./tests/api",
