@@ -137,7 +137,7 @@ Some useful commands are defined in `package.json` and can be run with `npm run 
 - `npm run both:real`: starts Oodikone and updater with real data
 - `npm run docker:down`: stops the whole environment
 - `npm run testupdater`: runs tests for updater
-- `npm run flushredis`: clears Redis, which forces big calculations to be redone in e.g. studyprogramme overview and faculty views
+- `npm run flushredis`: clears Redis, which forces big calculations to be redone in e.g. studyprogramme overview and faculty views. Running e2e tests with `CI=true` also clears Redis before the first test
 - `npm run install:local`: installs `node_modules` for each package (backend, frontend, sis-updater-scheduler and sis-updater-worker) locally
 - `npm run ci:local`: same as above, but sticks to the package versions pinned in package-lock
 - `npm run ci:docker`: installs `node_modules` for each package inside containers

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { userHeaders } from '../support/commands'
+import { testMockTime, userHeaders } from '../support/commands'
 import { baseRoutes, type UserInfo } from './helper'
 
 test.describe.configure({ mode: 'parallel' })
@@ -23,6 +23,7 @@ for (const user of userHeaders) {
           headers: {
             ...route.request().headers(),
             ...user,
+            'x-test-now': testMockTime,
           },
         })
         expect(response.status(), `${route.request().method()} ${route.request().url()}`).toBeLessThan(500)

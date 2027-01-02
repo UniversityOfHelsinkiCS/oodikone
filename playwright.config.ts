@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 // oxlint-disable-next-line no-default-export
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: process.env.CI === 'true' ? './e2e/support/globalSetup.ts' : undefined,
   testMatch: ['**/*.spec.ts'],
   testIgnore: ['**/support/**', '**/plugins/**'],
 
