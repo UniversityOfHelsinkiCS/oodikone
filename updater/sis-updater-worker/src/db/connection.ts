@@ -1,7 +1,6 @@
 import { EventEmitter } from 'events'
 import knex, { type Knex } from 'knex'
-import { Sequelize } from 'sequelize'
-import { Sequelize as SequelizeTypescript } from 'sequelize-typescript'
+import { Sequelize } from 'sequelize-typescript'
 import { Umzug, SequelizeStorage } from 'umzug'
 
 import {
@@ -26,11 +25,11 @@ class DbConnections extends EventEmitter {
   seqConnection = false
   /** @type {import('knex').Knex | undefined} */
   knex!: Knex
-  sequelize: SequelizeTypescript
+  sequelize: Sequelize
 
   constructor() {
     super()
-    this.sequelize = new SequelizeTypescript(DB_URL!, {
+    this.sequelize = new Sequelize(DB_URL!, {
       dialect: 'postgres',
       pool: {
         max: 25,
