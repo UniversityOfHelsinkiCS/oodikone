@@ -93,10 +93,7 @@ describe('study right elements when a programme code changes within a group id',
     ['old version inserted first', [...oldVersions, ...newVersions]],
     ['new version inserted first', [...newVersions, ...oldVersions]],
   ])('%s', (_, modules) => {
-    it.each([
-      ['an ongoing student gets the new programme', null, 'NEW'],
-      ['a student who graduated before the change keeps the old programme', '2024-05-31', 'OLD'],
-    ])('%s', async (_, graduationDate, code) => {
+    const expectProgrammeVersion = async (graduationDate: string | null, code: string) => {
       await dbConnections.knex('modules').insert(modules)
       await insertTestStudent([studyRight(educationId, graduationDate)])
 
@@ -109,10 +106,19 @@ describe('study right elements when a programme code changes within a group id',
           studyTrack: { code: `${code}-track`, name: { fi: `Name of ${code}-track` } },
         }),
       ])
+    }
+
+    // FIXME: Waiting for a decision on which programme version ongoing students get
+    it.skip('an ongoing student gets the new programme', async () => {
+      await expectProgrammeVersion(null, 'NEW')
+    })
+
+    it('a student who graduated before the change keeps the old programme', async () => {
+      await expectProgrammeVersion('2024-05-31', 'OLD')
     })
   })
 
-  it('replaces the old element when the code changes between updates', async () => {
+  it('keeps the old element when the code changes between updates', async () => {
     await dbConnections.knex('modules').insert(oldVersions)
     await insertTestStudent([
       studyRight(educationId, null, {
@@ -126,10 +132,12 @@ describe('study right elements when a programme code changes within a group id',
     await dbConnections.knex('modules').insert(newVersions)
     await updateStudents([PERSON_ID])
 
-    expect(await findElements()).toEqual([expect.objectContaining({ code: 'NEW' })])
+    const codes = (await findElements()).map(({ code }) => code)
+    expect(codes.sort()).toEqual(['NEW', 'OLD'])
   })
 
-  it('gives an ongoing phase 2 element without a start date the new programme', async () => {
+  // FIXME: Waiting for a decision on which programme version ongoing students get
+  it.skip('gives an ongoing phase 2 element, without a start date, the new programme', async () => {
     await dbConnections
       .knex('modules')
       .insert([

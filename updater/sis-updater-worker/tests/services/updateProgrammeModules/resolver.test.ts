@@ -5,6 +5,12 @@ import { ModuleResolver } from '@/updater/updateProgrammeModules/resolver'
 
 import { closeConnections, connectToDatabases } from '../utils'
 
+const REFERS_TO_EXISTING_COURSE = `exists (
+  select 1
+  from jsonb_path_query(modules.rule::jsonb, '$.**.courseUnitGroupId') as course_group_id
+  join course_units on course_units.group_id = course_group_id #>> '{}'
+)`
+
 const findCourses = (node: any): any[] => {
   if (Array.isArray(node)) return node.flatMap(findCourses)
   if (node?.type === 'course') return [node]
@@ -24,8 +30,9 @@ describe('ModuleResolver', () => {
     const studyModule = await dbConnections
       .knex('modules')
       .where({ type: 'StudyModule' })
-      .whereRaw('rule::text like ?', ['%"CourseUnitRule"%'])
       .whereNot('code', 'like', 'KK-%')
+      .whereRaw(REFERS_TO_EXISTING_COURSE)
+      .orderBy('id')
       .first()
 
     const resolved = await new ModuleResolver(dbConnections.knex).resolve({

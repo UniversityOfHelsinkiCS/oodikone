@@ -104,7 +104,7 @@ const studyRightElementMapper =
   (phase: number, latestSnapshot, moduleVersionsByGroupId) =>
   ([groupId, { startDate, endDate, studyTrackGroupId, graduated }]: [string, any]) => {
     // Graduated students keep the version they graduated from
-    const versionDate = graduated ? endDate : new Date()
+    const versionDate = graduated ? endDate : startDate
     const educationInfo = getModuleVersionAt(moduleVersionsByGroupId[groupId], versionDate)
     const code = educationInfo.code
 
