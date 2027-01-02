@@ -153,11 +153,13 @@ const getModuleVersionsByGroupId = async studyRights => {
     groupIds.add(educationPhase2ChildGroupId)
   }
 
-  const programmesAndStudyTracks = await selectFromByIds(
-    'modules',
-    [...groupIds].filter(a => !!a),
-    'group_id'
-  )
+  const programmesAndStudyTracks = (
+    await selectFromByIds(
+      'modules',
+      [...groupIds].filter(a => !!a),
+      'group_id'
+    )
+  ).filter(elem => elem.document_state !== 'DELETED')
 
   return groupBy(programmesAndStudyTracks, 'group_id')
 }
