@@ -159,7 +159,7 @@ const getModuleVersionsByGroupId = async studyRights => {
       [...groupIds].filter(a => !!a),
       'group_id'
     )
-  ).filter(elem => elem.document_state !== 'DELETED')
+  ).filter(elem => elem.document_state === 'ACTIVE')
 
   return groupBy(programmesAndStudyTracks, 'group_id')
 }

@@ -112,6 +112,23 @@ describe('study right elements when a programme code changes within a group id',
     })
   })
 
+  it('replaces the old element when the code changes between updates', async () => {
+    await dbConnections.knex('modules').insert(oldVersions)
+    await insertTestStudent([
+      studyRight(educationId, null, {
+        snapshot_date_time: '2025-09-01',
+        valid: { startDate: '2025-09-01', endDate: '2099-08-01' },
+      }),
+    ])
+    await updateStudents([PERSON_ID])
+    expect(await findElements()).toEqual([expect.objectContaining({ code: 'OLD' })])
+
+    await dbConnections.knex('modules').insert(newVersions)
+    await updateStudents([PERSON_ID])
+
+    expect(await findElements()).toEqual([expect.objectContaining({ code: 'NEW' })])
+  })
+
   it('gives an ongoing phase 2 element without a start date the new programme', async () => {
     await dbConnections
       .knex('modules')
@@ -139,7 +156,7 @@ describe('study right elements when a programme code changes within a group id',
     ])
   })
 
-  it.each(['DELETED'])('ignores a newer %s version of the programme', async documentState => {
+  it.each(['DRAFT', 'DELETED'])('ignores a newer %s version of the programme', async documentState => {
     await dbConnections
       .knex('modules')
       .insert([...oldVersions, moduleVersion(PROGRAMME_GROUP_ID, 'UNPUBLISHED', '2024-08-01', null, documentState)])
