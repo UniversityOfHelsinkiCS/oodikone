@@ -1,42 +1,30 @@
-import { Model, DATE, JSONB, STRING } from 'sequelize'
+import { Column, CreatedAt, DataType, ForeignKey, Model, Table, UpdatedAt } from 'sequelize-typescript'
 
-import { dbConnections } from '../connection'
+import type { OrganizationShare } from '../../types'
+import { Organization } from './organization'
 
-class CourseProvider extends Model {
-  [key: string]: any
+@Table({
+  underscored: true,
+  modelName: 'course_provider',
+  tableName: 'course_providers',
+})
+export class CourseProvider extends Model {
+  // NB: course group id, not course code
+  @Column(DataType.STRING)
+  declare coursecode: string | null
+
+  @Column(DataType.JSONB)
+  declare shares: OrganizationShare[] | null
+
+  @ForeignKey(() => Organization)
+  @Column(DataType.STRING)
+  declare organizationcode: string | null
+
+  @CreatedAt
+  @Column(DataType.DATE)
+  declare createdAt: Date | null
+
+  @UpdatedAt
+  @Column(DataType.DATE)
+  declare updatedAt: Date | null
 }
-
-CourseProvider.init(
-  {
-    // NB: course group id, not course code
-    coursecode: {
-      type: STRING,
-    },
-    shares: {
-      type: JSONB,
-    },
-    organizationcode: {
-      type: STRING,
-      references: {
-        model: 'organization',
-        key: 'id',
-      },
-      onUpdate: 'cascade',
-      onDelete: 'cascade',
-    },
-    createdAt: {
-      type: DATE,
-    },
-    updatedAt: {
-      type: DATE,
-    },
-  },
-  {
-    underscored: true,
-    sequelize: dbConnections.sequelize,
-    modelName: 'course_provider',
-    tableName: 'course_providers',
-  }
-)
-
-export default CourseProvider

@@ -174,7 +174,7 @@ const initializeDatabaseConnection = async () => {
     const migrator = new Umzug({
       storage: new SequelizeStorage({ sequelize: seq, tableName: 'migrations', schema }),
       migrations: {
-        glob: `${process.cwd()}${conf.isProduction || conf.isStaging ? '/dist' : ''}/src/database/${migrationsFolder}/*.js`,
+        glob: [`${migrationsFolder}/*.js`, { cwd: __dirname }],
       },
       context: seq.getQueryInterface(),
       logger: console,

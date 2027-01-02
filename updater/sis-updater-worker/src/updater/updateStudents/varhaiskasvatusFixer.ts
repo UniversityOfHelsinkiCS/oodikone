@@ -47,7 +47,8 @@ export const fixVarhaiskasvatusStudyRights = async (studentsToBeFixed: string[])
       if (bachelorElement) {
         bachelorElement.startDate = new Date(studentInfo!.started)
         await bachelorElement.save()
-        if (bachelorElement.graduated) {
+        // NOTE: End date is guaranteed when graduated
+        if (bachelorElement.graduated && bachelorElement.endDate) {
           const masterElement = studyRight.SISStudyRightElements.find(element => element.code === 'MH60_001')
           if (masterElement) {
             const bscEndDate = new Date(bachelorElement.endDate)
