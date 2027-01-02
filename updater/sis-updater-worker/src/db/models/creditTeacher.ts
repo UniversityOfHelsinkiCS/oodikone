@@ -11,17 +11,17 @@ import { Teacher } from './teacher'
 export class CreditTeacher extends Model {
   @ForeignKey(() => Credit)
   @Column(DataType.STRING)
-  declare credit_id: string
+  declare credit_id: string | null
 
   @ForeignKey(() => Teacher)
   @Column(DataType.STRING)
-  declare teacher_id: string
+  declare teacher_id: string | null
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

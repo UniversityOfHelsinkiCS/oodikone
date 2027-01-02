@@ -13,6 +13,7 @@ import {
   UpdatedAt,
 } from 'sequelize-typescript'
 
+import type { Name, ValidityPeriod } from '../../types'
 import { CourseProvider } from './courseProvider'
 import { CourseType } from './courseType'
 import { Credit } from './credit'
@@ -29,19 +30,19 @@ export class Course extends Model {
   declare id: string
 
   @Column(DataType.STRING)
-  declare groupId: string
+  declare groupId: string | null
 
   @Column(DataType.STRING)
-  declare code: string
+  declare code: string | null
 
   @Column(DataType.JSONB)
-  declare name: Record<string, string>
+  declare name: Name | null
 
   @Column(DataType.BOOLEAN)
-  declare isStudyModule: boolean
+  declare isStudyModule: boolean | null
 
   @Column(DataType.BOOLEAN)
-  declare isPrimary: boolean
+  declare isPrimary: boolean | null
 
   @Default(false)
   @Column({ type: DataType.BOOLEAN, allowNull: false })
@@ -49,7 +50,7 @@ export class Course extends Model {
 
   @ForeignKey(() => CourseType)
   @Column(DataType.STRING)
-  declare coursetypecode: string
+  declare coursetypecode: string | null
 
   @BelongsTo(() => CourseType, { foreignKey: 'coursetypecode', targetKey: 'coursetypecode' })
   declare course_type: CourseType
@@ -66,25 +67,25 @@ export class Course extends Model {
   declare credits: Credit[]
 
   @Column(DataType.DATE)
-  declare maxAttainmentDate: Date
+  declare maxAttainmentDate: Date | null
 
   @Column(DataType.DATE)
-  declare minAttainmentDate: Date
+  declare minAttainmentDate: Date | null
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 
   @Column(DataType.JSONB)
-  declare substitutionGroups: unknown
+  declare substitutionGroups: string[][] | null
 
   @Column(DataType.JSONB)
-  declare validityPeriod: unknown
+  declare validityPeriod: ValidityPeriod | null
 
   @Column(DataType.STRING)
-  declare courseUnitType: string
+  declare courseUnitType: string | null
 }

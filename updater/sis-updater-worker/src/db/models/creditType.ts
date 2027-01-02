@@ -1,5 +1,7 @@
 import { Column, CreatedAt, DataType, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
+import type { Name } from '../../types'
+
 @Table({
   underscored: true,
   modelName: 'credit_type',
@@ -11,13 +13,13 @@ export class CreditType extends Model {
   declare credittypecode: number
 
   @Column(DataType.JSONB)
-  declare name: Record<string, string>
+  declare name: Name | null
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

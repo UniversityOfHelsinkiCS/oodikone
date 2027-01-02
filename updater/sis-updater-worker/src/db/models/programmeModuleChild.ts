@@ -14,16 +14,16 @@ export class ProgrammeModuleChild extends Model {
 
   @ForeignKey(() => ProgrammeModule)
   @Column(DataType.STRING)
-  declare parentId: string
+  declare parentId: string | null
 
   @Column(DataType.STRING)
-  declare childId: string
+  declare childId: string | null
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

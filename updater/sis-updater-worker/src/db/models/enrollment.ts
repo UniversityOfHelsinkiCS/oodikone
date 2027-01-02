@@ -25,39 +25,39 @@ export class Enrollment extends Model {
 
   @ForeignKey(() => Student)
   @Column(DataType.STRING)
-  declare studentnumber: string
+  declare studentnumber: string | null
 
   @BelongsTo(() => Student, { foreignKey: 'studentnumber', targetKey: 'studentnumber' })
   declare student: Student
 
   @Column(DataType.STRING)
-  declare course_code: string
+  declare course_code: string | null
 
   @Column(DataType.STRING)
-  declare state: string
+  declare state: string | null
 
   @Column(DataType.DATE)
-  declare enrollment_date_time: Date
+  declare enrollment_date_time: Date | null
 
   @Column(DataType.STRING)
-  declare course_id: string
+  declare course_id: string | null
 
   @Column(DataType.STRING)
-  declare semester_composite: string
+  declare semester_composite: string | null
 
   @Column(DataType.INTEGER)
-  declare semestercode: number
+  declare semestercode: number | null
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 
   @Column(DataType.BOOLEAN)
-  declare is_open: boolean
+  declare is_open: boolean | null
 
   @Column({ type: DataType.STRING, allowNull: true })
   declare studyright_id: string | null

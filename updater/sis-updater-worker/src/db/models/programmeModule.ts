@@ -11,6 +11,7 @@ import {
   UpdatedAt,
 } from 'sequelize-typescript'
 
+import type { Name } from '../../types'
 import { Organization } from './organization'
 import { ProgrammeModuleChild } from './programmeModuleChild'
 
@@ -41,50 +42,50 @@ export class ProgrammeModule extends Model {
   declare children: ProgrammeModule[]
 
   @Column(DataType.STRING)
-  declare group_id: string
+  declare group_id: string | null
 
   @Column(DataType.STRING)
-  declare code: string
+  declare code: string | null
 
   @Column(DataType.JSONB)
-  declare name: Record<string, string>
+  declare name: Name | null
 
   @Column(DataType.STRING)
-  declare type: string
+  declare type: string | null
 
   @Column(DataType.INTEGER)
-  declare order: number
+  declare order: number | null
 
   @Column(DataType.STRING)
-  declare studyLevel: string
+  declare studyLevel: string | null
 
   @ForeignKey(() => Organization)
   @Column(DataType.STRING)
-  declare organization_id: string
+  declare organization_id: string | null
 
   @BelongsTo(() => Organization, { foreignKey: 'organization_id' })
   declare organization: Organization
 
   @Column(DataType.DATE)
-  declare valid_from: Date
+  declare valid_from: Date | null
 
   @Column(DataType.DATE)
-  declare valid_to: Date
+  declare valid_to: Date | null
 
   @Column(DataType.ARRAY(DataType.TEXT))
-  declare curriculum_period_ids: string[]
+  declare curriculum_period_ids: string[] | null
 
   @Column(DataType.STRING)
-  declare degreeProgrammeType: string
+  declare degreeProgrammeType: string | null
 
   @Column(DataType.INTEGER)
-  declare minimumCredits: number
+  declare minimumCredits: number | null
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

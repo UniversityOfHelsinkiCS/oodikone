@@ -1,5 +1,6 @@
 import { Column, CreatedAt, DataType, ForeignKey, Model, Table, UpdatedAt } from 'sequelize-typescript'
 
+import type { OrganizationShare } from '../../types'
 import { Organization } from './organization'
 
 @Table({
@@ -10,20 +11,20 @@ import { Organization } from './organization'
 export class CourseProvider extends Model {
   // NB: course group id, not course code
   @Column(DataType.STRING)
-  declare coursecode: string
+  declare coursecode: string | null
 
   @Column(DataType.JSONB)
-  declare shares: unknown
+  declare shares: OrganizationShare[] | null
 
   @ForeignKey(() => Organization)
   @Column(DataType.STRING)
-  declare organizationcode: string
+  declare organizationcode: string | null
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

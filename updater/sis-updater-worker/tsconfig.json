@@ -7,7 +7,6 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
 
     "outDir": "dist",
     "paths": {

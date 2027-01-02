@@ -30,37 +30,37 @@ export class Credit extends Model {
   declare id: string
 
   @Column(DataType.STRING)
-  declare grade: string
+  declare grade: string | null
 
   @ForeignKey(() => Student)
   @Column(DataType.STRING)
-  declare student_studentnumber: string
+  declare student_studentnumber: string | null
 
   @BelongsTo(() => Student, { foreignKey: 'student_studentnumber', targetKey: 'studentnumber' })
   declare student: Student
 
   @Column(DataType.DOUBLE)
-  declare credits: number
+  declare credits: number | null
 
   @Column(DataType.DATE)
-  declare createdate: Date
+  declare createdate: Date | null
 
   @ForeignKey(() => CreditType)
   @Column(DataType.INTEGER)
-  declare credittypecode: number
+  declare credittypecode: number | null
 
   @BelongsTo(() => CreditType, { foreignKey: 'credittypecode', targetKey: 'credittypecode' })
   declare credit_type: CreditType
 
   @Column(DataType.DATE)
-  declare attainment_date: Date
+  declare attainment_date: Date | null
 
   @Column(DataType.STRING)
-  declare course_code: string
+  declare course_code: string | null
 
   @ForeignKey(() => Course)
   @Column(DataType.STRING)
-  declare course_id: string
+  declare course_id: string | null
 
   @BelongsTo(() => Course, { foreignKey: 'course_id' })
   declare course: Course
@@ -73,27 +73,27 @@ export class Credit extends Model {
   declare semester: Semester
 
   @Column(DataType.INTEGER)
-  declare semestercode: number
+  declare semestercode: number | null
 
   @Column(DataType.BOOLEAN)
-  declare isStudyModule: boolean
+  declare isStudyModule: boolean | null
 
   @Column(DataType.STRING)
-  declare org: string
+  declare org: string | null
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 
   @Column(DataType.STRING)
-  declare language: string
+  declare language: string | null
 
   @Column(DataType.BOOLEAN)
-  declare is_open: boolean
+  declare is_open: boolean | null
 
   @Column({ type: DataType.STRING, allowNull: true })
   declare studyright_id: string | null
@@ -103,4 +103,12 @@ export class Credit extends Model {
 
   @BelongsToMany(() => Teacher, { through: () => CreditTeacher, foreignKey: 'credit_id', otherKey: 'teacher_id' })
   declare teachers: Teacher[]
+
+  static notUnnecessary: (credit: Pick<Credit, 'credits'>) => boolean
+
+  static passed: (credit: Pick<Credit, 'credittypecode'>) => boolean
+
+  static failed: (credit: Pick<Credit, 'credittypecode'>) => boolean
+
+  static improved: (credit: Pick<Credit, 'credittypecode'>) => boolean
 }

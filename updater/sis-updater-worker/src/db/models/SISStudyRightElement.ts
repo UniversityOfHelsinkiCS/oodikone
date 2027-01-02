@@ -10,6 +10,7 @@ import {
   UpdatedAt,
 } from 'sequelize-typescript'
 
+import type { Name, StudyTrack } from '../../types'
 import { SISStudyRight } from './SISStudyRight'
 
 @Table({
@@ -22,41 +23,41 @@ export class SISStudyRightElement extends Model {
   declare id: string
 
   @Column(DataType.DATE)
-  declare startDate: Date
+  declare startDate: Date | null
 
   @Column(DataType.DATE)
-  declare endDate: Date
+  declare endDate: Date | null
 
   @Column(DataType.BOOLEAN)
-  declare graduated: boolean
+  declare graduated: boolean | null
 
   @Column(DataType.INTEGER)
-  declare phase: number
+  declare phase: number | null
 
   @ForeignKey(() => SISStudyRight)
   @Column(DataType.STRING)
-  declare studyRightId: string
+  declare studyRightId: string | null
 
   @BelongsTo(() => SISStudyRight, { foreignKey: 'studyRightId', targetKey: 'id' })
   declare SISStudyRight: SISStudyRight
 
   @Column(DataType.STRING)
-  declare code: string
+  declare code: string | null
 
   @Column(DataType.JSONB)
-  declare name: Record<string, string>
+  declare name: Name | null
 
   @Column(DataType.JSONB)
-  declare studyTrack: unknown
+  declare studyTrack: StudyTrack | null
 
   @Column(DataType.STRING)
-  declare degreeProgrammeType: string
+  declare degreeProgrammeType: string | null
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

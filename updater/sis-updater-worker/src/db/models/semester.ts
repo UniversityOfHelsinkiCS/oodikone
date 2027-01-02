@@ -1,5 +1,7 @@
 import { Column, CreatedAt, DataType, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
+import type { Name } from '../../types'
+
 @Table({
   underscored: true,
   modelName: 'semester',
@@ -11,37 +13,37 @@ export class Semester extends Model {
   declare composite: string
 
   @Column(DataType.INTEGER)
-  declare semestercode: number
+  declare semestercode: number | null
 
   @Column(DataType.JSONB)
-  declare name: Record<string, string>
+  declare name: Name | null
 
   @Column(DataType.DATE)
-  declare startdate: Date
+  declare startdate: Date | null
 
   @Column(DataType.DATE)
-  declare enddate: Date
+  declare enddate: Date | null
 
   @Column(DataType.INTEGER)
-  declare yearcode: number
+  declare yearcode: number | null
 
   @Column(DataType.STRING)
-  declare org: string
+  declare org: string | null
 
   @Column(DataType.STRING)
-  declare yearname: string
+  declare yearname: string | null
 
   @Column(DataType.INTEGER)
-  declare termIndex: number
+  declare termIndex: number | null
 
   @Column(DataType.INTEGER)
-  declare startYear: number
+  declare startYear: number | null
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

@@ -1,5 +1,7 @@
 import { Column, CreatedAt, DataType, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
+import type { Name } from '../../types'
+
 @Table({
   underscored: true,
   modelName: 'curriculum_period',
@@ -11,7 +13,7 @@ export class CurriculumPeriod extends Model {
   declare id: string
 
   @Column({ type: DataType.JSONB, allowNull: false })
-  declare name: Record<string, string>
+  declare name: Name
 
   @Column({ type: DataType.STRING, allowNull: false })
   declare universityOrgId: string

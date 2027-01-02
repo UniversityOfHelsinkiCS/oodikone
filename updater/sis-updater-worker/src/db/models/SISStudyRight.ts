@@ -11,6 +11,7 @@ import {
   UpdatedAt,
 } from 'sequelize-typescript'
 
+import type { SemesterEnrollment, TransferInfo } from '../../types'
 import { Credit } from './credit'
 import { Enrollment } from './enrollment'
 import { SISStudyRightElement } from './SISStudyRightElement'
@@ -27,44 +28,44 @@ export class SISStudyRight extends Model {
   declare id: string
 
   @Column(DataType.DATE)
-  declare startDate: Date
+  declare startDate: Date | null
 
   @Column(DataType.DATE)
-  declare endDate: Date
+  declare endDate: Date | null
 
   @Column(DataType.DATE)
-  declare studyStartDate: Date
+  declare studyStartDate: Date | null
 
   @Column(DataType.BOOLEAN)
-  declare cancelled: boolean
+  declare cancelled: boolean | null
 
   @ForeignKey(() => Student)
   @Column(DataType.STRING)
-  declare studentNumber: string
+  declare studentNumber: string | null
 
   @BelongsTo(() => Student, { foreignKey: 'studentNumber', targetKey: 'studentnumber' })
   declare student: Student
 
   @Column(DataType.INTEGER)
-  declare extentCode: number
+  declare extentCode: number | null
 
   @Column(DataType.STRING)
-  declare admissionType: string
+  declare admissionType: string | null
 
   @Column(DataType.JSONB)
-  declare semesterEnrollments: unknown
+  declare semesterEnrollments: SemesterEnrollment[] | null
 
   @Column(DataType.JSONB)
-  declare transferInfo: unknown
+  declare transferInfo: TransferInfo | null
 
   @Column(DataType.STRING)
-  declare facultyCode: string
+  declare facultyCode: string | null
 
   @Column(DataType.ARRAY(DataType.STRING))
-  declare expirationRuleUrns: string[]
+  declare expirationRuleUrns: string[] | null
 
   @Column(DataType.BOOLEAN)
-  declare tvex: boolean
+  declare tvex: boolean | null
 
   @HasMany(() => Credit, { foreignKey: 'studyright_id', constraints: false })
   declare credits: Credit[]
@@ -80,9 +81,9 @@ export class SISStudyRight extends Model {
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

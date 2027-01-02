@@ -14,16 +14,16 @@ export class Teacher extends Model {
   declare id: string
 
   @Column(DataType.STRING)
-  declare name: string
+  declare name: string | null
 
   @BelongsToMany(() => Credit, { through: () => CreditTeacher, foreignKey: 'teacher_id', otherKey: 'credit_id' })
   declare credits: Credit[]
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

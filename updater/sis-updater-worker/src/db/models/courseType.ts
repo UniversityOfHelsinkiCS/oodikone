@@ -1,5 +1,6 @@
 import { Column, CreatedAt, DataType, HasMany, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
+import type { Name } from '../../types'
 import { Course } from './course'
 
 @Table({
@@ -13,16 +14,16 @@ export class CourseType extends Model {
   declare coursetypecode: string
 
   @Column(DataType.JSONB)
-  declare name: Record<string, string>
+  declare name: Name | null
 
   @HasMany(() => Course, { foreignKey: 'coursetypecode', sourceKey: 'coursetypecode' })
   declare courses: Course[]
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

@@ -25,6 +25,12 @@ const CREDIT_TYPE_CODES = {
   FAILED: 10,
 } as const
 
+Credit.notUnnecessary = ({ credits }) => credits !== null && credits > 0 && credits <= 12
+Credit.passed = ({ credittypecode }) =>
+  credittypecode === CREDIT_TYPE_CODES.PASSED || credittypecode === CREDIT_TYPE_CODES.APPROVED
+Credit.failed = ({ credittypecode }) => credittypecode === CREDIT_TYPE_CODES.FAILED
+Credit.improved = ({ credittypecode }) => credittypecode === CREDIT_TYPE_CODES.IMPROVED
+
 export const models = [
   Course,
   CourseProvider,

@@ -10,6 +10,7 @@ import {
   UpdatedAt,
 } from 'sequelize-typescript'
 
+import type { Name } from '../../types'
 import { Course } from './course'
 import { CourseProvider } from './courseProvider'
 import { ProgrammeModule } from './programmeModule'
@@ -25,13 +26,13 @@ export class Organization extends Model {
   declare id: string
 
   @Column(DataType.STRING)
-  declare code: string
+  declare code: string | null
 
   @Column(DataType.JSONB)
-  declare name: Record<string, string>
+  declare name: Name | null
 
   @Column(DataType.STRING)
-  declare parent_id: string
+  declare parent_id: string | null
 
   @HasMany(() => Organization, { foreignKey: 'parent_id', as: 'children' })
   declare children: Organization[]
@@ -49,9 +50,9 @@ export class Organization extends Model {
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

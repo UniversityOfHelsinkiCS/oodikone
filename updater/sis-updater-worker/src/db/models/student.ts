@@ -1,5 +1,6 @@
 import { Column, CreatedAt, DataType, HasMany, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript'
 
+import type { Name } from '../../types'
 import { Credit } from './credit'
 import { Enrollment } from './enrollment'
 import { SISStudyRight } from './SISStudyRight'
@@ -16,49 +17,49 @@ export class Student extends Model {
   declare studentnumber: string
 
   @Column(DataType.STRING)
-  declare lastname: string
+  declare lastname: string | null
 
   @Column(DataType.STRING)
-  declare firstnames: string
+  declare firstnames: string | null
 
   @Column(DataType.STRING)
-  declare abbreviatedname: string
+  declare abbreviatedname: string | null
 
   @Column(DataType.DATE)
-  declare birthdate: Date
+  declare birthdate: Date | null
 
   @Column(DataType.INTEGER)
-  declare creditcount: number
+  declare creditcount: number | null
 
   @Column(DataType.DATE)
-  declare dateofuniversityenrollment: Date
+  declare dateofuniversityenrollment: Date | null
 
   @Column(DataType.STRING)
-  declare email: string
+  declare email: string | null
 
   @Column(DataType.STRING)
-  declare phone_number: string
+  declare phone_number: string | null
 
   @Column(DataType.STRING)
-  declare secondary_email: string
+  declare secondary_email: string | null
 
   @Column(DataType.STRING)
-  declare national_student_number: string
+  declare national_student_number: string | null
 
   @Column(DataType.JSONB)
-  declare citizenships: unknown
+  declare citizenships: Name[] | null
 
   @Column(DataType.STRING)
-  declare gender_code: string
+  declare gender_code: string | null
 
   @Column(DataType.STRING)
-  declare sis_person_id: string
+  declare sis_person_id: string | null
 
   @Column(DataType.BOOLEAN)
-  declare hasPersonalIdentityCode: boolean
+  declare hasPersonalIdentityCode: boolean | null
 
   @Column(DataType.STRING)
-  declare preferredLanguage: string
+  declare preferredLanguage: string | null
 
   @HasMany(() => Credit, { foreignKey: 'student_studentnumber', sourceKey: 'studentnumber' })
   declare credits: Credit[]
@@ -74,9 +75,9 @@ export class Student extends Model {
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }

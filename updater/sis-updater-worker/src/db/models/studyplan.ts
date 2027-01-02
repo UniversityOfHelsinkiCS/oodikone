@@ -34,31 +34,31 @@ export class Studyplan extends Model {
   declare programme_code: string
 
   @Column(DataType.ARRAY(DataType.STRING))
-  declare included_courses: string[]
+  declare included_courses: string[] | null
 
   @Column({ type: DataType.ARRAY(DataType.TEXT), field: 'included_modules' })
-  declare includedModules: string[]
+  declare includedModules: string[] | null
 
   @Column(DataType.STRING)
-  declare sisu_id: string
+  declare sisu_id: string | null
 
   @Column(DataType.DOUBLE)
-  declare completed_credits: number
+  declare completed_credits: number | null
 
   @Column(DataType.ARRAY(DataType.STRING))
-  declare curriculum_period_ids: string[]
+  declare curriculum_period_ids: string[] | null
 
   @Column(DataType.STRING)
-  declare sis_study_right_id: string
+  declare sis_study_right_id: string | null
 
   @BelongsTo(() => SISStudyRight, { foreignKey: 'sis_study_right_id', targetKey: 'id' })
   declare SISStudyRight: SISStudyRight
 
   @CreatedAt
   @Column(DataType.DATE)
-  declare createdAt: Date
+  declare createdAt: Date | null
 
   @UpdatedAt
   @Column(DataType.DATE)
-  declare updatedAt: Date
+  declare updatedAt: Date | null
 }
