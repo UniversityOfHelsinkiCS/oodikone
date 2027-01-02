@@ -46,6 +46,11 @@ const initDaysToSemesters = async () => {
   await setRedisJSON(
     localMapToRedisKey.daysToSemesters,
     semesters.reduce((res, curr) => {
+      // If there is a semester with no start date, it will devour all other
+      // semesters to its end date,
+      // NOTE: This can be removed if semester's dates are always defined
+      if (!curr.startdate || !curr.enddate) return res
+
       const start = new Date(curr.startdate).getTime()
       const end = new Date(curr.enddate).getTime() - 1
 
@@ -132,6 +137,8 @@ export const getUniOrgId = (orgId: string) => localMaps.orgToUniOrgId[orgId]
 const initStartYearToSemesters = async () => {
   const semesters = await Semester.findAll()
   const startingYearToSemesterObj = semesters.reduce((acc, { startYear, termIndex, semestercode }) => {
+    if (startYear === null || termIndex === null) return acc
+
     acc[startYear] ??= [semestercode, semestercode]
     acc[startYear][termIndex] = semestercode
 
