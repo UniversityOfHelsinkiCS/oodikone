@@ -3,6 +3,7 @@ import { cloneDeep } from 'lodash-es'
 
 import { SpecialGroups } from '@oodikone/shared/types'
 import { rootOrgId } from '../../config'
+import { now } from '../../util/clock'
 import { getStudyTrackStats, setStudyTrackStats } from '../analyticsService'
 import { getYearsArray } from '../studyProgramme/studyProgrammeHelpers'
 import { getStudyRightsInProgramme } from '../studyProgramme/studyRightFinders'
@@ -65,7 +66,7 @@ const calculateProgressStats = (
   const allYears = Object.keys(creditCounts)
   const limitsForYears = allYears.reduce<Record<string, CreditLimits>>((acc, year) => {
     const startDate = new Date(`${year.slice(0, 4)}-08-01`)
-    const lastDayOfMonth = dayjs().endOf('month')
+    const lastDayOfMonth = dayjs(now()).endOf('month')
     const months = Math.round(dayjs(lastDayOfMonth).diff(startDate, 'months', true))
     const goalMonths = goalMonthsForLevels[level]
 

@@ -240,7 +240,8 @@
       "excludeFiles": ["services/backend/src/util/clock.ts"],
       "rules": {
         "oodikone/no-new-date": "error",
-        "oodikone/no-date-now": "error"
+        "oodikone/no-date-now": "error",
+        "oodikone/no-empty-dayjs": "error"
       }
     },
     {

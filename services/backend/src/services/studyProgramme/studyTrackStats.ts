@@ -248,7 +248,7 @@ const getMainStatsByTrackAndYear = async (
   const { semesters } = await getSemestersAndYears()
   const { semestercode: currentSemester } = Object.values(semesters).find(semester => semester.enddate >= now())!
 
-  const yearAgo = dayjs().subtract(1, 'year')
+  const yearAgo = dayjs(now()).subtract(1, 'year')
 
   const graduationTimes: Record<string, Record<string, number[]>> = {}
   const graduationTimesCombo: Record<string, Record<string, number[]>> = {}

@@ -52,5 +52,26 @@ module.exports = {
         }
       },
     },
+    'no-empty-dayjs': {
+      meta: {
+        type: 'suggestion',
+        docs: {
+          description: 'Require the backend clock helper for the current date in dayjs',
+        },
+        schema: [],
+        messages: {
+          useNow: 'Use dayjs(now()) instead of dayjs() so the current time can be controlled in tests.',
+        },
+      },
+      create(context) {
+        return {
+          CallExpression(node) {
+            if (node.callee.type === 'Identifier' && node.callee.name === 'dayjs' && node.arguments.length === 0) {
+              context.report({ node, messageId: 'useNow' })
+            }
+          },
+        }
+      },
+    },
   },
 }
